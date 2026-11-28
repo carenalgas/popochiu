@@ -372,7 +372,7 @@ func _on_room_transition_finished() -> void:
         await _play_storm_sequence()
 
 func _should_trigger_storm() -> bool:
-    return state.visited_times > 2 and not Globals.storm_happened
+    return visited_times > 2 and not Globals.storm_happened
 
 func _play_storm_sequence() -> void:
     await E.cutscene([
