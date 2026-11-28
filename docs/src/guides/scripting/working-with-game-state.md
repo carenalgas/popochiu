@@ -52,7 +52,7 @@ The engine owns a [PopochiuGameState](scripting-reference/engine/PopochiuGameSta
 - When a room is unloaded, `PopochiuGameState` captures its custom properties, children, character transforms, and visit counter.
 - When the room is loaded again, `PopochiuGameState` applies that snapshot and then discards it.
 - Save/load asks `PopochiuGameState` for a merged snapshot of live and stored objects.
-- `visited_times` is owned by `PopochiuGameState` and exposed through [member PopochiuRoom.visited_times].
+- [member PopochiuRoom.visited_times] is a room property; the room snapshot includes it like any other room-level state.
 
 There are no `R.rooms_states`, `C.characters_states`, or `I.items_states` containers anymore, and no per-object data resources. Use the live objects, or `E.game_state` when you need to inspect persistence snapshots.
 
@@ -313,7 +313,9 @@ Both mechanisms work together seamlessly: changes you make to state are preserve
 
 ### Cross-room persistence
 
-When the player leaves a room, Popochiu stores a snapshot of the room script's custom properties and of all its children (props, hotspots, regions, walkable areas, characters). When the player returns, the room loads and restores that snapshot. For rooms that are not loaded, `R.<Room>` returns a cached instance whose custom properties are restored from the stored snapshot.
+When the player leaves a room, Popochiu stores a snapshot of the room script's custom properties and of all its children (props, hotspots, regions, walkable areas, characters). When the player returns, the room loads and restores that snapshot.
+
+For rooms that are not loaded, `R.<Room>` instantiates the room and caches it until the next room change. Its room-level custom properties and [member PopochiuRoom.visited_times] are restored from the stored snapshot. Changes to those room-level properties are written back to the snapshot when the game is saved or the room is disposed. Child object state remains in the snapshot until the room becomes current, and custom `on_load()` logic runs when the room becomes current.
 
 This means you can rely on state changes surviving room transitions without explicitly saving the game:
 
