@@ -111,7 +111,9 @@ func get_characters_count() -> int:
 
 
 ## Returns the runtime instance of the [PopochiuRoom] identified by [param script_name], or
-## [code]null[/code] if it cannot be found.
+## [code]null[/code] if it cannot be found.[br]
+## Rooms instantiated this way restore their room-level custom properties and
+## [member PopochiuRoom.visited_times] from the stored snapshot.
 ##
 ## Used by [b]res://game/autoloads/r.gd[/b] to instantiate room variables at runtime for
 ## autocompletion.
@@ -124,7 +126,11 @@ func get_runtime_room(script_name: String) -> PopochiuRoom:
 		room = get_instance(script_name)
 
 		if room:
+			if room == current:
+				return room
+
 			_room_instances[room.script_name] = room
+			_game_state().track_cached_room(room)
 
 	return room
 
@@ -148,8 +154,11 @@ func get_instance(script_name: String) -> PopochiuRoom:
 	return room
 
 
-## Clears all the [PopochiuRoom] instances to free memory and orphan children.
+## Clears all the [PopochiuRoom] instances to free memory and orphan children.[br]
+## Cached room-level state is merged into its snapshot before the instances are freed.
 func clear_instances() -> void:
+	_game_state().capture_cached_rooms()
+
 	for room_name: String in _room_instances:
 		var room: PopochiuRoom = _room_instances[room_name]
 		room.free()
@@ -250,6 +259,7 @@ func room_readied(room: PopochiuRoom) -> void:
 
 	var game_state := _game_state()
 	if not game_state.has_room_snapshot(room.script_name):
+		game_state.apply_room_level_snapshot(current)
 		game_state.capture_room(current)
 
 	# Update the core state
@@ -260,7 +270,7 @@ func room_readied(room: PopochiuRoom) -> void:
 	game_state.apply_room_snapshot(current)
 
 	if not PopochiuUtils.e.loaded_game:
-		game_state.increment_room_visits(room.script_name)
+		current.visited_times += 1
 
 	# If the room must have the player character but it is not part of its $Characters node, then
 	# add the PopochiuCharacter to the room
