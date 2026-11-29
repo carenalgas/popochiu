@@ -244,6 +244,7 @@ func _on_scene_closed(filepath: String) -> void:
 	PopochiuEditorHelper.signal_bus.scene_closed.emit(filepath)
 
 
+# Connects to the script editor so opening or activating a script triggers a state check.
 func _connect_script_editor() -> void:
 	var script_editor := EditorInterface.get_script_editor()
 	if not is_instance_valid(script_editor):
@@ -253,15 +254,18 @@ func _connect_script_editor() -> void:
 		script_editor.editor_script_changed.connect(_on_editor_script_changed)
 
 
+# Checks the script that became active, including scripts restored when the editor starts.
 func _on_editor_script_changed(script: Script) -> void:
 	_check_state_script(script)
 
 
+# Checks scripts after they are saved, so newly written untyped state is reported.
 func _on_resource_saved(resource: Resource) -> void:
 	if resource is Script:
 		_check_state_script(resource as Script)
 
 
+# Checks scripts that were already open when the plugin was enabled.
 func _check_open_scripts() -> void:
 	var script_editor := EditorInterface.get_script_editor()
 	if not is_instance_valid(script_editor):
@@ -271,6 +275,14 @@ func _check_open_scripts() -> void:
 		_check_state_script(script)
 
 
+# Warns when a state-bearing script declares public untyped variables, since save/load skips
+# Variants.
+#
+# The issue cache stores the last reported property names per script. An unchanged set is skipped,
+# and an empty set clears the entry so a later regression warns again.
+#
+# TODO: Document a generic plugin reporting API, or make the reporting helpers aware of this cache,
+# so other editor checks can reuse it instead of implementing their own deduplication.
 func _check_state_script(script: Script) -> void:
 	if not is_instance_valid(script):
 		return
