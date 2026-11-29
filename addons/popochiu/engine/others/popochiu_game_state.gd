@@ -14,6 +14,13 @@ extends RefCounted
 ## - Room transitions and save/load use the same snapshot service.
 ## - Snapshots only contain JSON-supported values.
 
+## Key of the room snapshots section in save data.
+const SNAPSHOT_ROOMS := "rooms"
+## Key of the character snapshots section in save data.
+const SNAPSHOT_CHARACTERS := "characters"
+## Key of the inventory item snapshots section in save data.
+const SNAPSHOT_INVENTORY_ITEMS := "inventory_items"
+
 const _ROOM_CHILD_CONTAINERS := {
 	"props": "Props",
 	"hotspots": "Hotspots",
@@ -274,11 +281,12 @@ func get_snapshot() -> Dictionary:
 	_prune_empty_snapshots(characters_snapshot)
 	_prune_empty_snapshots(inventory_items_snapshot)
 
-	return {
-		rooms = rooms_snapshot,
-		characters = characters_snapshot,
-		inventory_items = inventory_items_snapshot,
-	}
+	var snapshot := {}
+	snapshot[SNAPSHOT_ROOMS] = rooms_snapshot
+	snapshot[SNAPSHOT_CHARACTERS] = characters_snapshot
+	snapshot[SNAPSHOT_INVENTORY_ITEMS] = inventory_items_snapshot
+
+	return snapshot
 
 
 ## Loads object snapshots from a save file, including saves produced before this service existed.
@@ -288,7 +296,7 @@ func load_snapshot(snapshot: Dictionary) -> void:
 	clear_snapshots()
 	_live_rooms.clear()
 
-	var rooms_snapshot: Variant = snapshot.get("rooms", {})
+	var rooms_snapshot: Variant = snapshot.get(SNAPSHOT_ROOMS, {})
 	if rooms_snapshot is Dictionary:
 		for room_name: String in rooms_snapshot:
 			var room_snapshot: Variant = rooms_snapshot[room_name]
@@ -297,14 +305,14 @@ func load_snapshot(snapshot: Dictionary) -> void:
 
 			_rooms[room_name] = room_snapshot.duplicate(true)
 
-	var characters_snapshot: Variant = snapshot.get("characters", {})
+	var characters_snapshot: Variant = snapshot.get(SNAPSHOT_CHARACTERS, {})
 	if characters_snapshot is Dictionary:
 		for character_name: String in characters_snapshot:
 			var character_snapshot: Variant = characters_snapshot[character_name]
 			if character_snapshot is Dictionary:
 				_characters[character_name] = character_snapshot.duplicate(true)
 
-	var inventory_items_snapshot: Variant = snapshot.get("inventory_items", {})
+	var inventory_items_snapshot: Variant = snapshot.get(SNAPSHOT_INVENTORY_ITEMS, {})
 	if inventory_items_snapshot is Dictionary:
 		for item_name: String in inventory_items_snapshot:
 			var item_snapshot: Variant = inventory_items_snapshot[item_name]
