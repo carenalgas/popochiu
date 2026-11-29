@@ -22,7 +22,7 @@ extends Node
 ## Provides access to the current [PopochiuRoom].
 var current: PopochiuRoom = null : set = set_current
 
-var _room_instances := {}
+var _detached_room_instances := {}
 var _use_transition_on_room_change := true
 # Stores characters that should be transferred to the target room when following across rooms.
 # Each entry is a dictionary: { character: PopochiuCharacter, followed_script_name: String, offset: Vector2 }
@@ -120,8 +120,8 @@ func get_characters_count() -> int:
 func get_runtime_room(script_name: String) -> PopochiuRoom:
 	var room: PopochiuRoom = null
 
-	if _room_instances.has(script_name):
-		room = _room_instances[script_name]
+	if _detached_room_instances.has(script_name):
+		room = _detached_room_instances[script_name]
 	else:
 		room = get_instance(script_name)
 
@@ -129,8 +129,8 @@ func get_runtime_room(script_name: String) -> PopochiuRoom:
 			if room == current:
 				return room
 
-			_room_instances[room.script_name] = room
-			_game_state().track_cached_room(room)
+			_detached_room_instances[room.script_name] = room
+			_game_state().track_detached_room(room)
 
 	return room
 
@@ -155,15 +155,15 @@ func get_instance(script_name: String) -> PopochiuRoom:
 
 
 ## Clears all the [PopochiuRoom] instances to free memory and orphan children.[br]
-## Cached room-level state is merged into its snapshot before the instances are freed.
+## Detached room-level state is merged into its snapshot before the instances are freed.
 func clear_instances() -> void:
-	_game_state().capture_cached_rooms()
+	_game_state().capture_detached_rooms()
 
-	for room_name: String in _room_instances:
-		var room: PopochiuRoom = _room_instances[room_name]
+	for room_name: String in _detached_room_instances:
+		var room: PopochiuRoom = _detached_room_instances[room_name]
 		room.free()
 
-	_room_instances.clear()
+	_detached_room_instances.clear()
 
 
 ## Loads the room identified by [param script_name].
@@ -259,7 +259,7 @@ func room_readied(room: PopochiuRoom) -> void:
 
 	var game_state := _game_state()
 	if not game_state.has_room_snapshot(room.script_name):
-		game_state.apply_room_level_snapshot(current)
+		game_state.apply_partial_room_snapshot(current)
 		game_state.capture_room(current)
 
 	# Update the core state

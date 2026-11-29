@@ -10,7 +10,7 @@ extends RefCounted
 ## - A live object is never read from its stored snapshot.
 ## - A room snapshot is invalidated as soon as the room becomes live.
 ## - Room snapshots include [PopochiuRoom.visited_times] alongside room custom properties.
-## - Lazily instantiated rooms mirror room-level state from their snapshot until they become live.
+## - Detached rooms mirror room-level state from their snapshot until they become live.
 ## - Room transitions and save/load use the same snapshot service.
 ## - Snapshots only contain JSON-supported values.
 
@@ -55,8 +55,8 @@ const _CHARACTER_FACING_VECTORS := [
 ]
 
 var _rooms: Dictionary = {}
-# Lazily instantiated rooms keyed by script_name, tracked so room-level changes are written back.
-var _cached_rooms: Dictionary = {}
+# Detached rooms keyed by script_name, tracked so room-level changes are written back.
+var _detached_rooms: Dictionary = {}
 var _characters: Dictionary = {}
 var _inventory_items: Dictionary = {}
 var _live_rooms: Dictionary = {}
@@ -82,7 +82,7 @@ func clear() -> void:
 ## loaded snapshots can be applied to objects that are already alive.
 func clear_snapshots() -> void:
 	_rooms.clear()
-	_cached_rooms.clear()
+	_detached_rooms.clear()
 	_characters.clear()
 	_inventory_items.clear()
 
@@ -117,7 +117,7 @@ func capture_room(room: PopochiuRoom) -> void:
 		return
 
 	_rooms[room.script_name] = _build_room_snapshot(room)
-	_cached_rooms.erase(room.script_name)
+	_detached_rooms.erase(room.script_name)
 	_live_rooms.erase(room.script_name)
 
 
@@ -135,7 +135,7 @@ func apply_room_snapshot(room: PopochiuRoom) -> void:
 			_apply_room_snapshot(room, snapshot)
 
 	_rooms.erase(room.script_name)
-	_cached_rooms.erase(room.script_name)
+	_detached_rooms.erase(room.script_name)
 	_live_rooms[room.script_name] = weakref(room)
 
 
@@ -144,38 +144,39 @@ func mark_room_unloaded(room_name: String) -> void:
 	_live_rooms.erase(room_name)
 
 
-# ---- Cached room state -------------------------------------------------------------------------
-# Rooms accessed through R.<Room> are instantiated off-tree and cached until the next room change.
+# ---- Detached room state -----------------------------------------------------------------------
+# Rooms accessed through R.<Room> are instantiated off-tree and kept detached until the next
+# room change.
 # These methods restore their room-level state from the stored snapshot and write it back before the
-# cached instance is freed.
+# detached instance is freed.
 # @popochiu-docs-ignore
 ## Registers a lazily instantiated room and restores its room-level state from the snapshot.
-func track_cached_room(room: PopochiuRoom) -> void:
+func track_detached_room(room: PopochiuRoom) -> void:
 	if not is_instance_valid(room):
 		return
 
-	_cached_rooms[room.script_name] = weakref(room)
+	_detached_rooms[room.script_name] = weakref(room)
 	var snapshot: Variant = _rooms.get(room.script_name, {})
 	if snapshot is Dictionary and not snapshot.is_empty():
-		_restore_room_level_snapshot(room, snapshot)
+		_restore_room_state_snapshot(room, snapshot)
 
 
 # @popochiu-docs-ignore
 ## Applies partial room-level state to a room that is about to become live.
-func apply_room_level_snapshot(room: PopochiuRoom) -> void:
+func apply_partial_room_snapshot(room: PopochiuRoom) -> void:
 	if not is_instance_valid(room):
 		return
 
 	var snapshot: Variant = _rooms.get(room.script_name, {})
 	if snapshot is Dictionary and bool(snapshot.get(_ROOM_PARTIAL_KEY, false)):
-		_restore_room_level_snapshot(room, snapshot)
+		_restore_room_state_snapshot(room, snapshot)
 
 
 # @popochiu-docs-ignore
-## Merges cached room-level state into stored snapshots and drops the cached references.
-func capture_cached_rooms() -> void:
-	_merge_cached_rooms()
-	_cached_rooms.clear()
+## Merges detached room-level state into stored snapshots and drops the detached references.
+func capture_detached_rooms() -> void:
+	_merge_detached_rooms()
+	_detached_rooms.clear()
 
 
 # Internal unload primitive. Characters are not unloaded by the current engine lifecycle; this
@@ -242,7 +243,7 @@ func apply_inventory_item_snapshot(item: PopochiuInventoryItem) -> void:
 ## The returned [Dictionary] has the [code]rooms[/code], [code]characters[/code], and
 ## [code]inventory_items[/code] sections used by save/load.
 func get_snapshot() -> Dictionary:
-	_merge_cached_rooms()
+	_merge_detached_rooms()
 	_prune_live_refs()
 
 	var rooms_snapshot := _rooms.duplicate(true)
@@ -621,7 +622,7 @@ func _restore_node_property(node: Node2D, property: String, value: Variant) -> v
 	node[property] = value
 
 
-func _build_room_level_snapshot(room: PopochiuRoom) -> Dictionary:
+func _build_room_state_snapshot(room: PopochiuRoom) -> Dictionary:
 	var snapshot := {}
 	PopochiuResources.store_custom_properties(snapshot, room)
 	snapshot.visited_times = room.visited_times
@@ -629,7 +630,7 @@ func _build_room_level_snapshot(room: PopochiuRoom) -> Dictionary:
 	return snapshot
 
 
-func _restore_room_level_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
+func _restore_room_state_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
 	for property_name: String in snapshot:
 		if property_name == "custom_data":
 			continue
@@ -641,34 +642,34 @@ func _restore_room_level_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> v
 	room.visited_times = int(snapshot.get("visited_times", 0))
 
 
-func _merge_cached_rooms() -> void:
-	_prune_cached_rooms()
+func _merge_detached_rooms() -> void:
+	_prune_detached_rooms()
 
-	for room_name: String in _cached_rooms:
-		var room: PopochiuRoom = _get_live_object(_cached_rooms[room_name]) as PopochiuRoom
+	for room_name: String in _detached_rooms:
+		var room: PopochiuRoom = _get_live_object(_detached_rooms[room_name]) as PopochiuRoom
 		if is_instance_valid(room):
-			_store_cached_room_level(room)
+			_store_detached_room_state(room)
 
 
-func _store_cached_room_level(room: PopochiuRoom) -> void:
+func _store_detached_room_state(room: PopochiuRoom) -> void:
 	var room_name := room.script_name
-	var level := _build_room_level_snapshot(room)
+	var room_state := _build_room_state_snapshot(room)
 
 	if _rooms.has(room_name):
 		var existing: Variant = _rooms[room_name]
 		if existing is Dictionary and not bool(existing.get(_ROOM_PARTIAL_KEY, false)):
-			for property_name: String in level:
-				existing[property_name] = level[property_name]
+			for property_name: String in room_state:
+				existing[property_name] = room_state[property_name]
 			return
 
-	level[_ROOM_PARTIAL_KEY] = true
-	_rooms[room_name] = level
+	room_state[_ROOM_PARTIAL_KEY] = true
+	_rooms[room_name] = room_state
 
 
-func _prune_cached_rooms() -> void:
-	for room_name: String in _cached_rooms.keys():
-		if not is_instance_valid(_get_live_object(_cached_rooms[room_name])):
-			_cached_rooms.erase(room_name)
+func _prune_detached_rooms() -> void:
+	for room_name: String in _detached_rooms.keys():
+		if not is_instance_valid(_get_live_object(_detached_rooms[room_name])):
+			_detached_rooms.erase(room_name)
 
 
 func _apply_pending_snapshots_to_live_objects() -> void:
