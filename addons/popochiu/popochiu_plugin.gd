@@ -19,8 +19,15 @@ var _input_actions := preload("res://addons/popochiu/engine/others/input_actions
 var _export_plugin: EditorExportPlugin = null
 var _translation_parser_plugin: EditorTranslationParserPlugin = null
 var _inspector_plugins := []
-# Tracks the last reported untyped variables per script to avoid repeating warnings.
-var _untyped_state_scripts := {}
+# Maps script paths to the last reported issues. Introduced for #602 under the #600 epic to keep
+# repeated editor scans from spamming the Output panel with the same untyped-state warning.
+#
+# Values are currently Array[String] of untyped variable names, one entry per script. If other
+# checks need several issue types per script, store a nested dictionary instead of expanding it.
+#
+# TODO: Audit existing error and warning reporting, including error-code messages, for places that
+# can use this deduplication.
+var _reported_script_issues := {}
 
 
 #region Godot ######################################################################################
@@ -272,13 +279,13 @@ func _check_state_script(script: Script) -> void:
 	var untyped_properties := PopochiuEditorHelper.get_untyped_state_properties(script)
 
 	if untyped_properties.is_empty():
-		_untyped_state_scripts.erase(script_path)
+		_reported_script_issues.erase(script_path)
 		return
 
-	if _untyped_state_scripts.get(script_path, []) == untyped_properties:
+	if _reported_script_issues.get(script_path, []) == untyped_properties:
 		return
 
-	_untyped_state_scripts[script_path] = untyped_properties
+	_reported_script_issues[script_path] = untyped_properties
 
 	var names := PackedStringArray(untyped_properties)
 	var message := (
