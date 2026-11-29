@@ -343,7 +343,7 @@ func _build_room_children_snapshot(room: PopochiuRoom, category: String) -> Dict
 	if not is_instance_valid(container):
 		return snapshot
 
-	var ignore: Array = PopochiuResources["%s_IGNORE" % category.to_upper()]
+	var ignore := _get_ignored_properties(category)
 
 	for child: Node in container.get_children():
 		if not _is_room_child_of_type(child, category):
@@ -471,7 +471,7 @@ func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
 				continue
 
 			for property_name: String in properties:
-				if not _has_restorable_property(child, property_name):
+				if not _has_restorable_property(child, category, property_name):
 					continue
 
 				_restore_node_property(child, property_name, properties[property_name])
@@ -595,10 +595,19 @@ func _get_object_name(node: Node) -> String:
 	return String(node.name)
 
 
-func _has_restorable_property(node: Node2D, property: String) -> bool:
+func _has_restorable_property(node: Node2D, category: String, property: String) -> bool:
+	# Snapshots written before a property was ignored still carry it.
+	if property in _get_ignored_properties(category):
+		return false
+
 	return property in _ROOM_CHILD_ENGINE_PROPERTIES or PopochiuResources.has_property(
 		node, property
 	)
+
+
+func _get_ignored_properties(category: String) -> Array:
+	var ignore: Array = PopochiuResources["%s_IGNORE" % category.to_upper()]
+	return ignore
 
 
 func _restore_node_property(node: Node2D, property: String, value: Variant) -> void:
