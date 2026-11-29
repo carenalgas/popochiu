@@ -52,7 +52,6 @@ The engine owns a [PopochiuGameState](scripting-reference/engine/PopochiuGameSta
 - When a room is unloaded, `PopochiuGameState` captures its custom properties, children, character transforms, and visit counter.
 - When the room is loaded again, `PopochiuGameState` applies that snapshot and then discards it.
 - Save/load asks `PopochiuGameState` for a merged snapshot of live and stored objects.
-- [member PopochiuRoom.visited_times] is a room property; the room snapshot includes it like any other room-level state.
 
 There are no `R.rooms_states`, `C.characters_states`, or `I.items_states` containers anymore, and no per-object data resources. Use the live objects, or `E.game_state` when you need to inspect persistence snapshots.
 
