@@ -97,6 +97,20 @@ const GDSCRIPT_RESERVED_NAMES: Array[String] = [
 ]
 
 
+# ---- Save/load state validation ------------------------------------------------------------------
+# Scripts whose custom properties are persisted by save/load.
+const STATE_SCRIPT_BASES := [
+	"PopochiuRoom",
+	"PopochiuCharacter",
+	"PopochiuProp",
+	"PopochiuHotspot",
+	"PopochiuWalkableArea",
+	"PopochiuRegion",
+	"PopochiuInventoryItem",
+	"PopochiuDialog",
+]
+
+
 #region Public #####################################################################################
 static func select_node(node: Node) -> void:
 	ei.get_selection().clear()
@@ -472,19 +486,6 @@ static func is_valid_function_name(name: String, check_snake_case: bool = false)
 	return true
 
 
-# Scripts whose custom properties are persisted by save/load.
-const STATE_SCRIPT_BASES := [
-	"PopochiuRoom",
-	"PopochiuCharacter",
-	"PopochiuProp",
-	"PopochiuHotspot",
-	"PopochiuWalkableArea",
-	"PopochiuRegion",
-	"PopochiuInventoryItem",
-	"PopochiuDialog",
-]
-
-
 # Returns the public untyped variables on a state-bearing script. Save/load cannot persist them.
 static func get_untyped_state_properties(script: Script) -> Array[String]:
 	var result: Array[String] = []
@@ -526,6 +527,10 @@ static func is_state_script(script: Script) -> bool:
 	return false
 
 
+#endregion #########################################################################################
+
+
+#region Private ####################################################################################
 # Collects property names declared by Popochiu base scripts so they are not reported.
 static func _get_engine_property_names(script: Script) -> Dictionary:
 	var names := {}
