@@ -238,8 +238,8 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 
 ## Replaces [param item] in [param character]'s inventory (default:
 ## [member PopochiuICharacter.player]) with [param new_item] and waits until the GUI swap has
-## finished. Replacing removes the whole collected quantity of [param item] and adds exactly one
-## quantity of [param new_item].
+## finished. Only the player's inventory is rendered by the GUI. Replacing removes the whole
+## collected quantity of [param item] and adds exactly one quantity of [param new_item].
 func replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, character: PopochiuCharacter = null) -> void:
 	var target := _resolve_character(character)
 	if not is_instance_valid(target):
@@ -261,7 +261,12 @@ func replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, 
 		_apply_stack_add(new_item, 1, target)
 
 	item_replaced.emit(item, new_item, target)
-	await item_replace_done
+
+	# Same as item removal: only the GUI of the player's inventory emits item_replace_done.
+	if target == PopochiuUtils.c.player:
+		await item_replace_done
+	else:
+		item_replace_done.emit()
 
 
 ## Registers an inventory item that is already present in a GUI scene without running the full
