@@ -55,10 +55,13 @@ const _CHARACTER_FACING_VECTORS := [
 ]
 
 var _rooms: Dictionary = {}
-# Detached rooms keyed by script_name, tracked so room-level changes are written back.
+# Detached rooms are owned by PopochiuIRoom's instance map. Track them weakly so this service can
+# write back room-level state without becoming a second owner.
 var _detached_rooms: Dictionary = {}
 var _characters: Dictionary = {}
 var _inventory_items: Dictionary = {}
+# Live objects are owned by the scene tree. Weak references let this service observe them without
+# becoming a second owner and let it drop entries after the objects are freed.
 var _live_rooms: Dictionary = {}
 var _live_characters: Dictionary = {}
 var _live_inventory_items: Dictionary = {}
