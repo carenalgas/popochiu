@@ -100,17 +100,17 @@ func _init() -> void:
 #region Public #####################################################################################
 ## Removes all items from [param character]'s inventory (default: [member PopochiuICharacter.player]).
 ## When items are removed the GUI lifecycle gets triggered once for each item, so the GUI may play
-## animations if necessary.
+## animations if necessary. Only the player's inventory is rendered by the GUI.
 func clean_inventory(character: PopochiuCharacter = null) -> void:
 	var target := _resolve_character(character)
 	if not is_instance_valid(target):
 		return
 	
-	# Remove each item through its full GUI lifecycle.
+	# Remove each item through its full lifecycle, from the inventory of the target character.
 	for item_name: String in target.inventory.keys():
 		var pii: PopochiuInventoryItem = target.inventory[item_name] as PopochiuInventoryItem
 		if is_instance_valid(pii) and pii.quantity_owned > 0:
-			await pii.remove()
+			await pii.remove(0, target)
 
 
 ## Removes all items from [param character]'s inventory (default: [member PopochiuICharacter.player])
@@ -222,7 +222,13 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 	if qty_to_remove >= item.quantity_owned:
 		_apply_full_removal(item, target)
 		item_removed.emit(item, target)
-		await item_remove_done
+
+		# Only the player's inventory is rendered by the GUI, which is the only emitter of
+		# item_remove_done. Other characters would wait forever for an animation that never runs.
+		if target == PopochiuUtils.c.player:
+			await item_remove_done
+		else:
+			item_remove_done.emit(item, target)
 		return
 
 	_apply_partial_removal(item, qty_to_remove, target)
