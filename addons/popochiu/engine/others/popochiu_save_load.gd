@@ -69,12 +69,18 @@ func save_game(slot := 1, description := "") -> bool:
 			# New saves use character_inventories below.
 			inventory = _build_legacy_inventory_save_data(),
 		},
-		rooms = game_state_snapshot.get("rooms", {}),
-		characters = game_state_snapshot.get("characters", {}),
-		inventory_items = game_state_snapshot.get("inventory_items", {}),
 		dialogs = {},
 		globals = {},
 	}
+	data[PopochiuGameState.SNAPSHOT_ROOMS] = game_state_snapshot.get(
+		PopochiuGameState.SNAPSHOT_ROOMS, {}
+	)
+	data[PopochiuGameState.SNAPSHOT_CHARACTERS] = game_state_snapshot.get(
+		PopochiuGameState.SNAPSHOT_CHARACTERS, {}
+	)
+	data[PopochiuGameState.SNAPSHOT_INVENTORY_ITEMS] = game_state_snapshot.get(
+		PopochiuGameState.SNAPSHOT_INVENTORY_ITEMS, {}
+	)
 	
 	if PopochiuUtils.c.player:
 		data.player.id = PopochiuUtils.c.player.script_name
