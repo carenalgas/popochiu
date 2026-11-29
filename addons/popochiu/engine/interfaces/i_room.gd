@@ -354,9 +354,7 @@ func room_readied(room: PopochiuRoom) -> void:
 			var node_dic: Dictionary =\
 			rooms_states[room.script_name][type][script_name]
 
-			for property in node_dic:
-				if not PopochiuResources.has_property(node, property): continue
-				_restore_node_property(node, property, node_dic[property])
+			_restore_node_state(type, node, node_dic)
 
 	for c in get_tree().get_nodes_in_group("PopochiuClickable"):
 		c.room = current
@@ -560,6 +558,20 @@ func _add_cross_room_followers() -> void:
 		follower.start_following_character(followed)
 
 	_pending_cross_room_followers.clear()
+
+# Applies stored state to one room child. Ignored properties can come from saves written before
+# they were ignored, such as a stale is_moving flag.
+func _restore_node_state(category: String, node: Node2D, state: Dictionary) -> void:
+	var ignore: Array = PopochiuResources["%s_IGNORE" % category.to_upper()]
+
+	for property: String in state:
+		if property in ignore:
+			continue
+		if not PopochiuResources.has_property(node, property):
+			continue
+
+		_restore_node_property(node, property, state[property])
+
 
 # Restores one node property from stored room state while preserving runtime types.
 func _restore_node_property(node: Node2D, property: String, value) -> void:

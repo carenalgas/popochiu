@@ -87,6 +87,7 @@ const VALID_TYPES = [
 	TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY,
 	TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY
 ]
+# These lists keep scene configuration and transient runtime flags out of stored room state.
 const PROPS_IGNORE = [
 	"description",
 	"baseline",
@@ -97,6 +98,7 @@ const PROPS_IGNORE = [
 	"v_frames",
 	"link_to_item",
 	"last_click_button",
+	"is_moving",
 	"_has_double_click",
 ]
 const HOTSPOTS_IGNORE = [
@@ -106,6 +108,7 @@ const HOTSPOTS_IGNORE = [
 	"cursor",
 	"always_on_top",
 	"last_click_button",
+	"is_moving",
 	"_has_double_click",
 ]
 const WALKABLE_AREAS_IGNORE = [
