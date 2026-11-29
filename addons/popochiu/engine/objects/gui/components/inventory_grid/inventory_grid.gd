@@ -148,9 +148,9 @@ func populate(character: PopochiuCharacter) -> void:
 	var was_restoring := PopochiuUtils.i.is_restoring
 	PopochiuUtils.i.is_restoring = true
 	
-	for item: PopochiuInventoryItem in character.inventory.values():
-		if is_instance_valid(item):
-			await show_item(item)
+	for entry: PopochiuInventoryEntry in character.inventory.values():
+		if is_instance_valid(entry.item):
+			await show_item(entry.item)
 	
 	PopochiuUtils.i.is_restoring = was_restoring
 

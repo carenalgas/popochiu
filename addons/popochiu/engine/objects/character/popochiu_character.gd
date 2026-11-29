@@ -211,10 +211,10 @@ var current_animation: String: get = get_current_animation
 ## [member walk_speed_override] if active) with the perspective scale factor from the current
 ## [PopochiuRegion]. Read-only.
 var current_walk_speed: float: get = get_current_walk_speed
-## Dictionary containing this character's inventory items. The key is the item's
-## [member PopochiuInventoryItem.script_name] and the value is the [PopochiuInventoryItem]
-## instance. Use the methods in [PopochiuIInventory] (singleton [b]I[/b]) or the convenience
-## methods on this character to manage inventory.
+## Dictionary containing this character's inventory. The key is the item's
+## [member PopochiuInventoryItem.script_name] and the value is a [PopochiuInventoryEntry] with the
+## item and the quantity this character owns. Use the methods in [PopochiuIInventory] (singleton
+## [b]I[/b]) or the convenience methods on this character to manage inventory.
 var inventory: Dictionary = {}
 ## Opacity of the character. Range: [code]0.0[/code] (fully transparent) to [code]1.0[/code] (fully opaque).
 ## Setting this value will modulate the alpha channel of the [b]$Sprite2D[/b] child.
@@ -1414,14 +1414,15 @@ func has_inventory_item(item_name: String) -> bool:
 ## Returns the [PopochiuInventoryItem] instance for [param item_name] from this character's
 ## inventory, or [code]null[/code] if not found.
 func get_inventory_item(item_name: String) -> PopochiuInventoryItem:
-	return inventory.get(item_name, null) as PopochiuInventoryItem
+	var entry := inventory.get(item_name, null) as PopochiuInventoryEntry
+	return entry.item if entry else null
 
 
 ## Returns the quantity of [param item_name] owned by this character.
 ## Returns [code]0[/code] if the item is not in the inventory.
 func get_inventory_quantity(item_name: String) -> int:
-	var item: PopochiuInventoryItem = get_inventory_item(item_name)
-	return item.quantity_owned if is_instance_valid(item) else 0
+	var entry := inventory.get(item_name, null) as PopochiuInventoryEntry
+	return entry.quantity if entry else 0
 
 
 ## Returns [code]true[/code] if this character's inventory has reached the limit configured in
