@@ -6,16 +6,16 @@ weight: 2031
 
 Characters are one of the basic elements of Popochiu, being the bread and butter of every adventure game.
 
-Let's start creating the player character. In the Popochiu main dock, click the **Create character** button (_1_).
+Let's start by creating the player character. In the Popochiu main dock, click the **Create character** button (_1_).
 
 ![Create Character button](../../assets/images/getting-started/game_stub-character-1-create-button.png "Press the button to create a new character")
 
-A popup will appear, asking for the character name. This is the machine name of your character, not the one the player will see ingame, and it needs to be written in `PascalCase` (no spaces or punctuation and all capitalized words).  
-Once you entered the name, click the **OK** button (_2_).
+A popup will appear, asking for the character name. This is the machine name of your character, not the one the player will see in game, and it needs to be written in `PascalCase` (no spaces or punctuation and all capitalized words).  
+Once you have entered the name, click the **OK** button (_2_).
 
 ![Confirmation button](../../assets/images/getting-started/game_stub-character-2-creation-popup.png "Confirm the character's name")
 
-As you can see the editor is giving you a preview of the files and assets that will be created. If everything went well, your editor should look like this now:
+As you can see, the editor is giving you a preview of the files and assets that will be created. If everything went well, your editor should look like this now:
 
 ![New character created](../../assets/images/getting-started/game_stub-character-3-editor.png "Your editor after creating a new character")
 
@@ -28,7 +28,7 @@ Now click on the scene's root node (it should be named `Character<YourCharacterN
 Set the **Flips when** parameter (_5_) to `Looking Left`, and leave the rest untouched.
 
 !!! warning
-    The suggested value is based on the example sprite direction (right). If you are using a self-made sprite for your character and it's facing left, you should set this property to `Looking right` instead.
+    The suggested value is based on the example sprite direction (right). If you are using a self-made sprite for your character and it's facing left, you should set this property to `Looking Right` instead.
 
 The character scene shows nothing. That's because we've set no sprite for our character. Popochiu characters support a full set of standard and custom animations, but since we are only stubbing the game, we'll just set a static sprite for now.
 
@@ -46,7 +46,7 @@ You can see from the screenshot that the entire image is now visible in the Char
 
 ![Set Character's sprite frames](../../assets/images/getting-started/game_stub-character-7-set_frames.png "The example asset is a four-by-four matrix of sprites, so we are setting horizontal and vertical frames accordingly")
 
-Now the sprite on the scene should be OK, showing your character in the standing position. We just miss a little change to make things work as intended: when a new character is created, its sprite is centered on the scene origin:
+Now the sprite on the scene should be OK, showing your character in the standing position. We just need one more small change to make things work as intended: when a new character is created, its sprite is centered on the scene origin:
 
 ![Set Character's sprite position](../../assets/images/getting-started/game_stub-character-8-set_feet_center.png "Move the Character so its feet are in the scene's origin")
 
@@ -60,14 +60,14 @@ Fixing this is as simple as selecting the **Sprite2D** node in the character sce
 
     In the case of floating characters (ghosts, fairies, anti-gravity-powered mad scientists, etc), you should leave some vertical space between the scene's center and your character. Try to envision the scene line as the "floor" and decide how high above the floor the character should float.
 
-The last thing to do is to position the place where the dialog text will be shown for the talking character. Popochiu can be customized to show dialog lines in many different positions or fashions.  
-The GUI template we selected shows the dialog lines as a caption at the bottom of the screen, but other ones show the dialogue lines somewhere above the character's head. We are going to see how to position the text for those interfaces that use the _over head_ dialogues style.
+The last thing to do is to set the position where the dialog text will be shown for the talking character. Popochiu can be customized to show dialogue lines in many different positions or fashions.  
+The GUI template we selected shows the dialogue lines as a caption at the bottom of the screen, but other ones show the dialog lines somewhere above the character's head. We are going to see how to position the text for those interfaces that use the _over-head_ dialogs style.
 
 Since the engine doesn't know how high your sprite is (see "Under the hood" note below), that's for you to decide.
 
-For this, select the character's root node in the scene tree, and you will see a small purple square at the scene's origin. Drag it somewhere above the character's head (or wherever makes sense to you). As you see the square is labeled and connects to the element it refers to.
+For this, select the character's root node in the scene tree, and you will see a small magenta square at the scene's origin. Drag it somewhere above the character's head (or wherever makes sense to you). As you see, the square is labeled and connects to the element it refers to.
 
-If you see no square, make sure the **Dialogue Position Gizmo** is visible by checking the state of the button in the toolbar (_11_).
+If you see no square, make sure the **Dialog Position Gizmo** is visible by checking the state of the button in the toolbar (_11_).
 
 ![Correct Character's text position](../../assets/images/getting-started/game_stub-character-10-set_dialog_position.png "Position the dialogue where it's more convenient")
 
@@ -79,4 +79,4 @@ Finding the best positioning for the "voice" of each character may require a bit
     1. The baseline of the text will always match the vertical position identified by the gizmo, so the text will be rendered vertically **right above** that point.
     2. The dialog line length is calculated and the text is centered on the horizontal position of gizmo, so the text will be rendered horizontally **around** that point.
     3. If the text spans multiple lines, Popochiu will expand it **towards the top**, so that it doesn't cover your character (this means if you want your text under the character for some reason, multiple lines will cover your character).
-    4. If the character is near the window or screen border, the text will be repositioned so that it will be entirely visible, so you don't have to worry about it becoming unreadable. This is true both for horizontal and vertical coordinates. Of course, long texts may overlap the character sprint in that case, but it's for good.
+    4. If the character is near the window or screen border, the text will be repositioned so that it will be entirely visible, so you don't have to worry about it becoming unreadable. This is true both for horizontal and vertical coordinates. Of course, long texts may overlap the character sprite in that case, but it's for the best.
