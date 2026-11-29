@@ -572,6 +572,10 @@ func _restore_node_state(category: String, node: Node2D, state: Dictionary) -> v
 
 		_restore_node_property(node, property, state[property])
 
+	# Mirror the on_save() call made when the room state was captured.
+	if state.has("custom_data") and node.has_method("on_load"):
+		node.call("on_load", state.custom_data)
+
 
 # Restores one node property from stored room state while preserving runtime types.
 func _restore_node_property(node: Node2D, property: String, value) -> void:
