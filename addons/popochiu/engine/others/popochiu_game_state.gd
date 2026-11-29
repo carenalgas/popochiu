@@ -476,6 +476,10 @@ func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
 
 				_restore_node_property(child, property_name, properties[property_name])
 
+			# Mirror the on_save() call made when the snapshot was captured.
+			if properties.has("custom_data") and child.has_method("on_load"):
+				child.call("on_load", properties.custom_data)
+
 	var characters_snapshot: Variant = snapshot.get("characters", {})
 	if characters_snapshot is Dictionary:
 		_apply_room_characters_snapshot(room, characters_snapshot)
