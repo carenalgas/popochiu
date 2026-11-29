@@ -88,6 +88,7 @@ const VALID_TYPES = [
 	TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY
 ]
 # These lists keep scene configuration and transient runtime flags out of stored room state.
+# Polygons are written into the .tscn by the editor, and JSON cannot round-trip them.
 const PROPS_IGNORE = [
 	"description",
 	"baseline",
@@ -99,6 +100,7 @@ const PROPS_IGNORE = [
 	"link_to_item",
 	"last_click_button",
 	"is_moving",
+	"obstacle_polygon",
 	"_has_double_click",
 ]
 const HOTSPOTS_IGNORE = [
@@ -113,6 +115,7 @@ const HOTSPOTS_IGNORE = [
 ]
 const WALKABLE_AREAS_IGNORE = [
 	"description",
+	"interaction_polygon",
 	"tint"
 ]
 const REGIONS_IGNORE = [
