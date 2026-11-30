@@ -262,6 +262,11 @@ func on_double_click() -> void:
 	_reset_double_click()
 	await _on_double_click()
 
+	# Single clicks clear the target when their command ends. Do the same here, or the stale
+	# target would block every later click on this object (#624).
+	if PopochiuUtils.e.clicked == self:
+		PopochiuUtils.e.clicked = null
+
 
 ## Called by the engine when the object is right clicked.
 func on_right_click() -> void:
@@ -530,6 +535,11 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 
 	if not await _is_click_pressed(event): return
 
+	# A click on an object while its command is still running would start a second, concurrent
+	# command (#624). The target is set to this object for the whole command.
+	if PopochiuUtils.e.clicked == self:
+		return
+
 	var event_index := PopochiuUtils.get_click_button_index(event)
 	PopochiuUtils.e.clicked = self
 	last_click_button = event_index
@@ -553,7 +563,10 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 			elif event_index == MOUSE_BUTTON_MIDDLE:
 				times_middle_clicked += 1
 
-	PopochiuUtils.e.clicked = null
+	# Only release the target if it still points here. Another object may have been clicked
+	# while this command was running.
+	if PopochiuUtils.e.clicked == self:
+		PopochiuUtils.e.clicked = null
 
 
 # Instantly move the clickable to the node position
