@@ -255,7 +255,7 @@ func copy_image(texture_path: String) -> int:
 	result_code = game_tl_image_dir.copy(
 		texture_path, PopochiuResources.TRANSITION_LAYER_MASKS + file_name
 	)
-	await PopochiuEditorHelper.filesystem_scanned()
+	await PopochiuEngineHelper.refresh_filesystem()
 
 	return ResultCodes.SUCCESS if result_code == OK else ResultCodes.FAILURE
 

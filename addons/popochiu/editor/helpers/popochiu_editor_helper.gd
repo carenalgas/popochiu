@@ -25,7 +25,6 @@ const DELETE_CONFIRMATION_SCENE = preload(
 const PROGRESS_DIALOG_SCENE = preload(POPUPS_FOLDER + "progress/progress.tscn")
 const SETUP_SCENE = preload("res://addons/popochiu/editor/popups/setup/setup.tscn")
 # ---- Identifiers ---------------------------------------------------------------------------------
-const POPOCHIU_OBJECT_POLYGON_GROUP = "popochiu_object_polygon"
 const MIGRATIONS_PANEL_SCENE = preload(
 	"res://addons/popochiu/editor/popups/migrations_panel/migrations_panel.tscn"
 )
@@ -290,7 +289,7 @@ static func is_marker(node: Node) -> bool:
 
 
 static func is_popochiu_obj_polygon(node: Node) -> bool:
-	return node.is_in_group(POPOCHIU_OBJECT_POLYGON_GROUP)
+	return node.is_in_group(PopochiuEngineHelper.POPOCHIU_OBJECT_POLYGON_GROUP)
 
 
 static func is_popochiu_obstacle_polygon(node: Node) -> bool:
@@ -346,14 +345,10 @@ static func filesystem_scanned() -> void:
 	await EditorInterface.get_resource_filesystem().filesystem_changed
 
 
+# Kept for the editor tools and migrations that call it. The implementation lives in
+# PopochiuEngineHelper because engine scripts also need to pack scenes (#614).
 static func pack_scene(node: Node, path := "") -> int:
-	var packed_scene := PackedScene.new()
-	packed_scene.pack(node)
-
-	if path.is_empty():
-		path = node.scene_file_path
-
-	return ResourceSaver.save(packed_scene, path)
+	return PopochiuEngineHelper.pack_scene(node, path)
 
 
 # Helper function to recursively remove all folders and files inside [param folder_path].

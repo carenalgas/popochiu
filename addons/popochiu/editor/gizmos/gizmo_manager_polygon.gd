@@ -63,7 +63,7 @@ func _scan_polygons(node: Node2D) -> void:
 	# The false, false arguments restrict the search to direct children only
 	# and do not require nodes to be owned by the scene root.
 	for child in node.find_children("*", "CollisionPolygon2D", false, false):
-		if not child.is_in_group(PopochiuEditorHelper.POPOCHIU_OBJECT_POLYGON_GROUP):
+		if not child.is_in_group(PopochiuEngineHelper.POPOCHIU_OBJECT_POLYGON_GROUP):
 			continue
 		var gizmo := GizmoPolygon2D.new(child, GizmoPolygon2D.PolygonCategory.INTERACTION)
 		_set_gizmo_theme(gizmo)
@@ -72,7 +72,7 @@ func _scan_polygons(node: Node2D) -> void:
 	# Walkable area perimeters: NavigationRegion2D children in the polygon group.
 	# One gizmo is created per outline stored in the NavigationPolygon resource.
 	for child in node.find_children("*", "NavigationRegion2D", false, false):
-		if not child.is_in_group(PopochiuEditorHelper.POPOCHIU_OBJECT_POLYGON_GROUP):
+		if not child.is_in_group(PopochiuEngineHelper.POPOCHIU_OBJECT_POLYGON_GROUP):
 			continue
 		var nav_poly: NavigationPolygon = child.navigation_polygon
 		if not nav_poly:
