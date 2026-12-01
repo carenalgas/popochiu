@@ -101,10 +101,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	):
 		return
 
+	# Fix #613
 	# Touch taps and clicks that land right after a pointer jump reach the room before physics
 	# picking has updated the hovered object, so a click on a clickable looks like a ground click.
 	# Wait for the picking pass: otherwise the character walks and the GUI resets the selected
-	# verb to Walk to (#613). `physics_frame` is emitted before picking, so one frame is not enough.
+	# verb to "Walk to". `physics_frame` is emitted before picking, so one frame is not enough.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if PopochiuUtils.e.hovered:
