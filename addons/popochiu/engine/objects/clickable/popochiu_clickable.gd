@@ -74,7 +74,7 @@ func _ready():
 		# Add interaction polygon to the proper group
 		if (get_node_or_null("InteractionPolygon") != null):
 			get_node("InteractionPolygon").add_to_group(
-				PopochiuEditorHelper.POPOCHIU_OBJECT_POLYGON_GROUP
+				PopochiuEngineHelper.POPOCHIU_OBJECT_POLYGON_GROUP
 			)
 
 		# Ignore assigning the polygon when:

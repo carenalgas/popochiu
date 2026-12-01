@@ -65,7 +65,7 @@ func _ready() -> void:
 
 		# Add interaction polygon to the proper group
 		interaction_polygon_node.add_to_group(
-			PopochiuEditorHelper.POPOCHIU_OBJECT_POLYGON_GROUP
+			PopochiuEngineHelper.POPOCHIU_OBJECT_POLYGON_GROUP
 		)
 
 		if interaction_polygon.is_empty():
