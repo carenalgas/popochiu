@@ -611,9 +611,10 @@ func _toggle_input() -> void:
 # The delay must cover the platform double-click window. Godot uses the OS setting on Windows
 # (GetDoubleClickTime, 500 ms by default and user adjustable) and on macOS (NSEvent.clickCount,
 # also 500 ms by default), while Linux, Wayland, and Web use a hardcoded 400 ms. Godot does not
-# expose that value, so `popochiu/input/double_click_delay` lets each project choose a window that
-# fits its audience. A window shorter than the OS one means a slow double click arrives after the
-# single click was committed: #622 drops it only while the single command is still running.
+# expose the value read by (or set after) the environment, so `popochiu/input/double_click_delay` lets
+# each project choose a window that fits its audience. A window shorter than the OS one means a
+# slow double click arrives after the single click was committed: #622 drops it only while the single
+# command is still running.
 #
 # This delay cannot live in PopochiuUtils. Its click predicates are synchronous and are used by
 # dialog text, popups, GUI templates, inventory items, and room ground clicks, all of which must
