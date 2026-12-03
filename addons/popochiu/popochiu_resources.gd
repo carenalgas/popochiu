@@ -97,7 +97,6 @@ const PROPS_IGNORE = [
 	"v_frames",
 	"link_to_item",
 	"last_click_button",
-	"_double_click_delay",
 	"_has_double_click",
 ]
 const HOTSPOTS_IGNORE = [
@@ -107,7 +106,6 @@ const HOTSPOTS_IGNORE = [
 	"cursor",
 	"always_on_top",
 	"last_click_button",
-	"_double_click_delay",
 	"_has_double_click",
 ]
 const WALKABLE_AREAS_IGNORE = [

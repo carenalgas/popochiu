@@ -13,6 +13,9 @@ var text_speed := 0.0
 ## If [code]true[/code], then dialog lines should auto continue once the animation that shows them
 ## finishes. Otherwise, players will have to click the screen in order to continue.
 var auto_continue_text := false
+## Seconds a click waits before being accepted as a single click. It must cover the platform
+## double-click window, or a slow double click runs both the single and the double handlers.
+var double_click_delay := 0.4
 ## An array with the [code]script_name[/code] of the inventory items that will be added to the
 ## inventory when the game starts. You can use the context menu in front of each inventory item in
 ## Popochiu's Main tab to add or remove items from start with the
@@ -76,6 +79,9 @@ func _init() -> void:
 	text_speed = PopochiuConfig.get_text_speed()
 	auto_continue_text = PopochiuConfig.is_auto_continue_text()
 	dialog_style = PopochiuConfig.get_dialog_style()
+	
+	# ---- Input -----------------------------------------------------------------------------------
+	double_click_delay = PopochiuConfig.get_double_click_delay()
 	
 	# ---- Inventory -------------------------------------------------------------------------------
 	inventory_limit = PopochiuConfig.get_inventory_limit()

@@ -32,6 +32,15 @@ const GIBBERISH_SPOKEN_TEXT = 'popochiu/dialogs/gibberish_spoken_text'
 const GIBBERISH_DIALOG_OPTIONS = 'popochiu/dialogs/gibberish_dialog_options'
 const DIALOG_STYLE = "popochiu/dialogs/dialog_style"
 
+# ---- Input ---------------------------------------------------------------------------------------
+# Seconds a click waits before being accepted as a single click. It must cover the platform
+# double-click window, because the OS flags a double click on the second press only: with a
+# shorter delay the single click is already committed when the double event arrives, and both
+# handlers run. Godot uses the OS setting on Windows and macOS (500 ms by default, user
+# adjustable) and a hardcoded 400 ms on Linux, Wayland, and Web, but does not expose the value.
+# Set it to 0 to accept that single and double click handlers may both run.
+const DOUBLE_CLICK_DELAY = "popochiu/input/double_click_delay"
+
 # ---- Translations --------------------------------------------------------------------------------
 const TRANSLATION_EXTRA_SCAN_PATHS = "popochiu/translations/extra_scan_paths"
 const TRANSLATION_EXTRA_FUNCTION_NAMES = "popochiu/translations/extra_function_names"
@@ -98,6 +107,7 @@ static var defaults := {
 	GIBBERISH_SPOKEN_TEXT: false,
 	GIBBERISH_DIALOG_OPTIONS: false,
 	DIALOG_STYLE: DialogStyle.ABOVE_CHARACTER,
+	DOUBLE_CLICK_DELAY: 0.4,
 	INVENTORY_LIMIT: 0,
 	INVENTORY_ITEMS_ON_START: [],
 	ASEPRITE_IMPORT_ANIMATION: true,
@@ -186,6 +196,11 @@ static func initialize_project_settings() -> void:
 	#)
 	_initialize_project_setting(GIBBERISH_SPOKEN_TEXT, TYPE_BOOL)
 	_initialize_project_setting(GIBBERISH_DIALOG_OPTIONS, TYPE_BOOL)
+
+	# ---- Input -----------------------------------------------------------------------------------
+	_initialize_project_setting(
+		DOUBLE_CLICK_DELAY, TYPE_FLOAT, PROPERTY_HINT_RANGE, "0.0,1.0,0.01"
+	)
 
 	# ---- Inventory -------------------------------------------------------------------------------
 	_initialize_project_setting(INVENTORY_LIMIT, TYPE_INT)
@@ -313,6 +328,11 @@ static func should_talk_gibberish() -> bool:
 
 static func should_dialog_options_be_gibberish() -> bool:
 	return _get_project_setting(GIBBERISH_DIALOG_OPTIONS)
+
+
+# ---- Input ---------------------------------------------------------------------------------------
+static func get_double_click_delay() -> float:
+	return _get_project_setting(DOUBLE_CLICK_DELAY)
 
 
 # ---- Inventory -----------------------------------------------------------------------------------
