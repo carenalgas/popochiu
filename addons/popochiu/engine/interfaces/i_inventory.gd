@@ -108,9 +108,9 @@ func clean_inventory(character: PopochiuCharacter = null) -> void:
 	
 	# Remove each item through its full GUI lifecycle.
 	for item_name: String in target.inventory.keys():
-		var pii: PopochiuInventoryItem = target.inventory[item_name] as PopochiuInventoryItem
-		if is_instance_valid(pii) and pii.quantity_owned > 0:
-			await pii.remove()
+		var entry := target.inventory[item_name] as PopochiuInventoryEntry
+		if is_instance_valid(entry) and is_instance_valid(entry.item) and entry.quantity > 0:
+			await entry.item.remove()
 
 
 ## Removes all items from [param character]'s inventory (default: [member PopochiuICharacter.player])
@@ -120,12 +120,10 @@ func clean_inventory_bg(character: PopochiuCharacter = null) -> void:
 	if not is_instance_valid(target):
 		return
 	
-	# refs #349: In background mode, reset quantity_owned directly and clear the inventory dict
+	# refs #349: In background mode, reset quantities directly and clear the inventory dict
 	# to avoid signal emissions and GUI awaits.
-	for item_name: String in target.inventory.keys():
-		var pii: PopochiuInventoryItem = target.inventory[item_name] as PopochiuInventoryItem
-		if is_instance_valid(pii):
-			pii.quantity_owned = 0
+	for entry: PopochiuInventoryEntry in target.inventory.values():
+		entry.quantity = 0
 	target.inventory.clear()
 	set_active_item(null)
 	clicked = null
@@ -154,7 +152,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 		return
 
 	# If character doesn't own the item yet...
-	if item.quantity_owned == 0:
+	if target.get_inventory_quantity(item.script_name) == 0:
 		# Stop if the inventory is full.
 		if is_full(target):
 			PopochiuUtils.print_warning(
@@ -182,7 +180,8 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 		await get_tree().process_frame
 		return
 
-	var actual := _get_addable_quantity(item, quantity, item.max_quantity - item.quantity_owned)
+	var owned_quantity := target.get_inventory_quantity(item.script_name)
+	var actual := _get_addable_quantity(item, quantity, item.max_quantity - owned_quantity)
 	# Stop if there is no room left for this item.
 	if actual <= 0:
 		PopochiuUtils.print_warning(
@@ -218,8 +217,16 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 		await get_tree().process_frame
 		return
 
-	var qty_to_remove := quantity if quantity > 0 else item.quantity_owned
-	if qty_to_remove >= item.quantity_owned:
+	if not target.inventory.has(item.script_name):
+		PopochiuUtils.print_warning(
+			"Couldn't remove %s. %s doesn't own it." % [item.script_name, target.script_name]
+		)
+		await get_tree().process_frame
+		return
+
+	var owned_quantity := target.get_inventory_quantity(item.script_name)
+	var qty_to_remove := quantity if quantity > 0 else owned_quantity
+	if qty_to_remove >= owned_quantity:
 		_apply_full_removal(item, target)
 		item_removed.emit(item, target)
 		await item_remove_done
@@ -249,7 +256,7 @@ func replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, 
 
 	_apply_full_removal(item, target)
 
-	if new_item.quantity_owned == 0:
+	if target.get_inventory_quantity(new_item.script_name) == 0:
 		_apply_first_add(new_item, 1, target)
 	else:
 		_apply_stack_add(new_item, 1, target)
@@ -266,7 +273,7 @@ func register_existing_item(item: PopochiuInventoryItem, character: PopochiuChar
 	if not is_instance_valid(target) or not is_instance_valid(item):
 		return
 
-	if item.quantity_owned == 0:
+	if target.get_inventory_quantity(item.script_name) == 0:
 		_apply_first_add(item, 1, target)
 		return
 
@@ -283,7 +290,7 @@ func set_item_in_inventory_bg(item: PopochiuInventoryItem, value: bool, characte
 		return
 
 	if value:
-		if item.quantity_owned == 0:
+		if target.get_inventory_quantity(item.script_name) == 0:
 			_apply_first_add(item, 1, target)
 			return
 
@@ -421,8 +428,7 @@ func get_item_quantity(item_name: String, character: PopochiuCharacter = null) -
 	var target := _resolve_character(character)
 	if not is_instance_valid(target):
 		return 0
-	var item: PopochiuInventoryItem = target.inventory.get(item_name, null) as PopochiuInventoryItem
-	return item.quantity_owned if is_instance_valid(item) else 0
+	return target.get_inventory_quantity(item_name)
 
 
 #endregion
@@ -481,7 +487,7 @@ func _can_replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryI
 	var item_name := item.script_name if is_instance_valid(item) else "<invalid item>"
 	var new_item_name := new_item.script_name if is_instance_valid(new_item) else "<invalid item>"
 
-	if not is_instance_valid(item) or item.quantity_owned <= 0:
+	if not is_instance_valid(item) or character.get_inventory_quantity(item.script_name) <= 0:
 		PopochiuUtils.print_warning(
 			"Couldn't replace %s. Item is not in %s's inventory." % [item_name, character.script_name]
 		)
@@ -499,10 +505,11 @@ func _can_replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryI
 		)
 		return false
 
-	if new_item.quantity_owned == 0:
+	var new_item_quantity := character.get_inventory_quantity(new_item.script_name)
+	if new_item_quantity == 0:
 		return true
 
-	if new_item.max_quantity > 1 and new_item.quantity_owned < new_item.max_quantity:
+	if new_item.max_quantity > 1 and new_item_quantity < new_item.max_quantity:
 		return true
 
 	PopochiuUtils.print_warning(
@@ -514,12 +521,17 @@ func _can_replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryI
 
 func _register_item(item: PopochiuInventoryItem, character: PopochiuCharacter) -> void:
 	if not character.inventory.has(item.script_name):
-		character.inventory[item.script_name] = item
+		var entry := PopochiuInventoryEntry.new()
+		entry.item = item
+		entry.quantity = 1
+		character.inventory[item.script_name] = entry
 
 
 func _apply_first_add(item: PopochiuInventoryItem, quantity: int, character: PopochiuCharacter) -> void:
-	_register_item(item, character)
-	item.quantity_owned = quantity
+	var entry := PopochiuInventoryEntry.new()
+	entry.item = item
+	entry.quantity = quantity
+	character.inventory[item.script_name] = entry
 	item.ever_collected = true
 	# Also mark the global cached instance so has_item_been_collected() works globally.
 	var global_instance: PopochiuInventoryItem = _item_instances.get(item.script_name, null)
@@ -530,26 +542,27 @@ func _apply_first_add(item: PopochiuInventoryItem, quantity: int, character: Pop
 
 
 func _apply_stack_add(item: PopochiuInventoryItem, quantity: int, character: PopochiuCharacter) -> void:
-	var old_qty := item.quantity_owned
-	item.quantity_owned += quantity
-	item._on_quantity_changed(old_qty, item.quantity_owned)  # Call to Virtual, not Private
-	character.inventory_item_quantity_updated.emit(item, old_qty, item.quantity_owned)
-	item_quantity_updated.emit(item, item.quantity_owned, character)
+	var entry := character.inventory[item.script_name] as PopochiuInventoryEntry
+	var old_qty := entry.quantity
+	entry.quantity += quantity
+	item._on_quantity_changed(old_qty, entry.quantity)  # Call to Virtual, not Private
+	character.inventory_item_quantity_updated.emit(item, old_qty, entry.quantity)
+	item_quantity_updated.emit(item, entry.quantity, character)
 
 
 func _apply_full_removal(item: PopochiuInventoryItem, character: PopochiuCharacter) -> void:
-	item.quantity_owned = 0
 	character.inventory.erase(item.script_name)
 	character.inventory_item_removed.emit(item, 0)
 	set_active_item(null)
 
 
 func _apply_partial_removal(item: PopochiuInventoryItem, quantity: int, character: PopochiuCharacter) -> void:
-	var old_qty := item.quantity_owned
-	item.quantity_owned -= quantity
-	item._on_quantity_changed(old_qty, item.quantity_owned) # Call to Virtual, not Private
-	character.inventory_item_quantity_updated.emit(item, old_qty, item.quantity_owned)
-	item_quantity_updated.emit(item, item.quantity_owned, character)
+	var entry := character.inventory[item.script_name] as PopochiuInventoryEntry
+	var old_qty := entry.quantity
+	entry.quantity -= quantity
+	item._on_quantity_changed(old_qty, entry.quantity) # Call to Virtual, not Private
+	character.inventory_item_quantity_updated.emit(item, old_qty, entry.quantity)
+	item_quantity_updated.emit(item, entry.quantity, character)
 
 
 #endregion
