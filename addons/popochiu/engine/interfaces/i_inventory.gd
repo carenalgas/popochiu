@@ -541,7 +541,11 @@ func _apply_full_removal(item: PopochiuInventoryItem, character: PopochiuCharact
 	item.quantity_owned = 0
 	character.inventory.erase(item.script_name)
 	character.inventory_item_removed.emit(item, 0)
-	set_active_item(null)
+
+	# Only the removed item can invalidate the active one. Clearing it on any removal dropped
+	# the player's held item when another character lost theirs.
+	if item == active:
+		set_active_item(null)
 
 
 func _apply_partial_removal(item: PopochiuInventoryItem, quantity: int, character: PopochiuCharacter) -> void:
