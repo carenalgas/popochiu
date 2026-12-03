@@ -542,6 +542,10 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 
 	var event_index := PopochiuUtils.get_click_button_index(event)
 
+	# Record the button even for clicks that end up ignored, so game code can still tell which
+	# event was the last one on this object.
+	last_click_button = event_index
+
 	# Active inventory items are used with left clicks only. Ignore right and middle clicks before
 	# setting the target, or it stays set and the running-command guard ignores later clicks on
 	# this object.
@@ -550,7 +554,6 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 		return
 
 	PopochiuUtils.e.clicked = self
-	last_click_button = event_index
 
 	get_viewport().set_input_as_handled()
 
