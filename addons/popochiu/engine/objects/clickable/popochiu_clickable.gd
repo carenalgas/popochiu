@@ -541,6 +541,14 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 		return
 
 	var event_index := PopochiuUtils.get_click_button_index(event)
+
+	# Active inventory items are used with left clicks only. Ignore right and middle clicks before
+	# setting the target, or it stays set and the running-command guard ignores later clicks on
+	# this object.
+	if event_index != MOUSE_BUTTON_LEFT and PopochiuUtils.i.active:
+		get_viewport().set_input_as_handled()
+		return
+
 	PopochiuUtils.e.clicked = self
 	last_click_button = event_index
 
@@ -554,8 +562,6 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 				await handle_command(event_index)
 				times_clicked += 1
 		MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
-			if PopochiuUtils.i.active: return
-
 			await handle_command(event_index)
 
 			if event_index == MOUSE_BUTTON_RIGHT:
