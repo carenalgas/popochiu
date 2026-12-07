@@ -1909,6 +1909,7 @@ func _update_navigation_path(character: PopochiuCharacter, start_position: Vecto
 	var current_room = PopochiuUtils.r.current
 	if not current_room:
 		PopochiuUtils.print_error("No current room found for character navigation")
+		_clear_navigation_path.call_deferred()
 		return
 
 	# Get navigation path from room, passing both flags
@@ -1920,6 +1921,13 @@ func _update_navigation_path(character: PopochiuCharacter, start_position: Vecto
 	)
 
 	if _navigation_path.is_empty():
+		PopochiuUtils.print_warning(
+			"Character '%s' found no path to %s. Is a walkable area active and drawn?" %
+			[script_name, end_position]
+		)
+		# Fixes #634: walk() awaits movement_ended right after emitting started_walk_to, which runs
+		# this handler synchronously. Deferring ends the movement once walk() is awaiting it.
+		_clear_navigation_path.call_deferred()
 		return
 
 	# If the path is not empty it has at least two points: the start and the end.
