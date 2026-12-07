@@ -1420,7 +1420,7 @@ func get_inventory_item(item_name: String) -> PopochiuInventoryItem:
 
 ## Returns the quantity of [param item_name] owned by this character.
 ## Returns [code]0[/code] if the item is not in the inventory.
-func get_inventory_quantity(item_name: String) -> int:
+func get_item_quantity(item_name: String) -> int:
 	var entry := inventory.get(item_name, null) as PopochiuInventoryEntry
 	return entry.quantity if entry else 0
 

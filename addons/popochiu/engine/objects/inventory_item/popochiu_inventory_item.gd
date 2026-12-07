@@ -35,7 +35,7 @@ signal unselected
 var quantity_owned: int:
 	get:
 		var player := PopochiuUtils.c.player
-		return player.get_inventory_quantity(script_name) if is_instance_valid(player) else 0
+		return player.get_item_quantity(script_name) if is_instance_valid(player) else 0
 ## @deprecated Available in 2.2 - Will be removed in 2.3. Use [member quantity_owned] instead. Kept
 ## for backward compatibility.
 ## Reading returns [code]true[/code] if [member quantity_owned] is greater than [code]0[/code].[br]

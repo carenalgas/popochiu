@@ -316,7 +316,7 @@ func _build_character_inventories_save_data() -> Dictionary:
 			continue
 		var entries: Array = []
 		for item_name: String in character.inventory:
-			var quantity := character.get_inventory_quantity(item_name)
+			var quantity := character.get_item_quantity(item_name)
 			if quantity > 0:
 				entries.append({
 					"name": item_name,
@@ -336,7 +336,7 @@ func _build_legacy_inventory_save_data() -> Array:
 	for item_name: String in PopochiuUtils.c.player.inventory:
 		result.append({
 			"name": item_name,
-			"qty": PopochiuUtils.c.player.get_inventory_quantity(item_name),
+			"qty": PopochiuUtils.c.player.get_item_quantity(item_name),
 		})
 	return result
 
