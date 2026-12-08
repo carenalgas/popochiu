@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+
+<html class="writer-html5" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="The Carenalgas Community" name="author"/>
+<link href="../../../assets/images/_other/theme/favicon.ico" rel="shortcut icon"/>
+<title>How Popochiu Works - Popochiu Documentation</title>
+<link href="../../../css/theme.css" rel="stylesheet"/>
+<link href="../../../css/theme_extra.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" rel="stylesheet"/>
+<link href="../../../assets/css/custom.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tomorrow-night-bright.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+<script>
+        // Current page data
+        var mkdocs_page_name = "How Popochiu Works";
+        var mkdocs_page_input_path = "getting-started/understanding-popochiu/how-popochiu-works.md";
+        var mkdocs_page_url = null;
+      </script>
+<!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</head>
+<body class="wy-body-for-nav" role="document">
+<div class="wy-grid-for-nav">
+<nav class="wy-nav-side stickynav" data-toggle="wy-nav-shift">
+<div class="wy-side-scroll">
+<div class="wy-side-nav-search">
+<a href="../../..">
+<img alt="Logo" class="logo" src="../../../assets/images/_other/theme/logo.svg"/>
+</a><div role="search">
+<form action="../../../search.html" class="wy-form" id="rtd-search-form" method="get">
+<input aria-label="Search docs" name="q" placeholder="Search docs" title="Type search term here" type="text"/>
+</form>
+</div>
+</div>
+<div aria-label="Navigation menu" class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Getting Started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../what-is-popochiu/">What is Popochiu?</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../installing-popochiu/">Installing Popochiu</a>
+</li>
+<li class="toctree-l1 current"><a class="reference internal current" href="#">Understanding Popochiu</a>
+<ul class="current">
+<li class="toctree-l2 current"><a class="reference internal current" href="./">How Popochiu Works</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../popochiu-editor-atlas/">The Popochiu Editor Atlas</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../understanding-game-objects/">Understanding Game Objects</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-help/">Getting help</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorials/">Tutorials</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../example-resources/">Example resources</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Your First Adventure</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../your-first-adventure/introduction/">Introduction</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Game Setup</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/game-setup/game-setup/">Game setup</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/game-setup/set-game-resolution/">Set game resolution</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/game-setup/select-game-gui/">Select Game GUI</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/game-setup/setup-touchscreen/">Touchscreen Support</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Characters</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/characters/create-characters/">Create characters</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/characters/add-another-character/">Add another character</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/characters/select-the-main-character/">Select the main character</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Rooms and Interactions</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/rooms-and-interactions/create-the-first-room/">Create the first room</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/rooms-and-interactions/add-a-walkable-area/">Add a walkable area</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/rooms-and-interactions/add-a-hotspot/">Add a hotspot</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/rooms-and-interactions/script-your-first-interaction/">Script your first interaction</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/rooms-and-interactions/add-a-prop/">Add a prop</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Inventory</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/inventory/add-an-inventory-item/">Add an inventory item</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/inventory/use-inventory-items/">Use inventory items</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Dialogues</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/dialogues/script-your-first-dialogue/">Script your first dialogue</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Audio</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/audio/adding-music-and-sound/">Introduction to audio</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/audio/add-sfx/">Adding a sound effect</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../your-first-adventure/audio/add-mx/">Adding background music</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../your-first-adventure/customize-the-game-ui/">Customize the Game UI</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../your-first-adventure/conclusions/">Conclusions</a>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="#">Characters</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/characters/character-animation-prefix/">Character Animation Prefix</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/characters/character-base-animations/">Character Base Animations</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/characters/advanced-animations/">Advanced animations</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/characters/character-anti-glide-feature/">Character Anti-Glide Feature</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/characters/character-scaling/">Character Scaling</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Dialogues</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/dialogues/change-text-to-gibberish/">Change text to gibberish</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/dialogues/character-dialog-position-settings/">Character dialog position settings</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Scripting</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/scripting/scripting-overview/">Scripting overview</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/scripting/scripting-principles/">Scripting principles</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/scripting/await-and-queue-functions/">Await and queue functions</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/scripting/working-with-game-state/">Working with game state</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/scripting/extending-customizing-popochiu/">Extending and Customizing Popochiu</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/scripting/wrapping-up/">Wrapping up</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">GUI</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/gui/guis/">Game UI</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/gui/custom-transitions/">Custom Transitions</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/gui/gui-commands-and-fallbacks/">GUI commands and fallbacks</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Save and Load</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/save-and-load/game-state-saving-and-loading/">Saving and Loading the Game State</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Localization</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../guides/localization/localization/">Localization</a>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="#">Editor Reference</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/editor-reference/editor-settings/">Editor settings</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/editor-reference/popochiu-dock/">Popochiu dock</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/editor-reference/toolbar-and-gizmos/">Toolbar and gizmos</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../reference/editor-reference/importers/">Importers</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Scripting API</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="#">Base classes</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/base-classes/PopochiuClickable/">PopochiuClickable</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#">Engine</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/engine/Popochiu/">Popochiu</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/engine/PopochiuMainCamera/">PopochiuMainCamera</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/engine/PopochiuSaveLoad/">PopochiuSaveLoad</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/engine/PopochiuSettings/">PopochiuSettings</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#">Game objects</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/AudioCueMusic/">AudioCueMusic</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/AudioCueSound/">AudioCueSound</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuAudioCue/">PopochiuAudioCue</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuAudioManager/">PopochiuAudioManager</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuCharacter/">PopochiuCharacter</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuDialog/">PopochiuDialog</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuDialogOption/">PopochiuDialogOption</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuInventoryEntry/">PopochiuInventoryEntry</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuInventoryItem/">PopochiuInventoryItem</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects/PopochiuRoom/">PopochiuRoom</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#">Game objects data managers</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects-data-managers/PopochiuCharacterData/">PopochiuCharacterData</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects-data-managers/PopochiuInventoryItemData/">PopochiuInventoryItemData</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-objects-data-managers/PopochiuRoomData/">PopochiuRoomData</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#">Game scripts interfaces</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuIAudio/">PopochiuIAudio</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuICharacter/">PopochiuICharacter</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuIDialog/">PopochiuIDialog</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuIGraphicInterface/">PopochiuIGraphicInterface</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuIInventory/">PopochiuIInventory</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuIRoom/">PopochiuIRoom</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-scripts-interfaces/PopochiuITransitionLayer/">PopochiuITransitionLayer</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#">Game user interface</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/NineVerbCommands/">NineVerbCommands</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/NineVerbGUI/">NineVerbGUI</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/NineVerbHighResGUI/">NineVerbHighResGUI</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/PopochiuCursor/">PopochiuCursor</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/PopochiuTransitionLayer/">PopochiuTransitionLayer</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/SierraCommands/">SierraCommands</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/SierraGUI/">SierraGUI</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/SierraHighResGUI/">SierraHighResGUI</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/SimpleClickCommands/">SimpleClickCommands</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/SimpleClickGUI/">SimpleClickGUI</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/game-user-interface/SimpleClickHighResGUI/">SimpleClickHighResGUI</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#">Room objects</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/room-objects/PopochiuHotspot/">PopochiuHotspot</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/room-objects/PopochiuProp/">PopochiuProp</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/room-objects/PopochiuRegion/">PopochiuRegion</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/scripting-api/room-objects/PopochiuWalkableArea/">PopochiuWalkableArea</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/basic-rules/">Basic Rules</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/qna/">Contribution Q&amp;A</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/get-in-touch/">Get in touch</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Project Overview</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-overview/popochiu-subsystems/">Popochiu Subsystems</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-overview/editor-plugin/">Editor Plugin</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-overview/editor-dock/">The Editor Dock</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-overview/game-engine/">Game Engine</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/toolchain-and-dependencies/">Toolchain and Dependencies</a>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Development Conventions</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/directory-and-file-structure/">Directory and file structure</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/coding-standards/">Coding standards</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/comments/">Comments</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/naming-conventions/">Naming conventions</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/code-versioning/">Code versioning</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/error-handling/">Error handling</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/testing/">Testing</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/development-conventions/dependencies/">Dependencies</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Documentation Conventions</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/documentation-conventions/basic-rules/">Basic Rules</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/documentation-conventions/conventions/">Conventions</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#">Project Management</a>
+<ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-management/why/">Why we care</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-management/issue-tracking/">Issue Tracking</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-management/code-reviews/">Code reviews</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../contributing/project-management/definition-of-done/">Definition of Done</a>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</nav>
+<section class="wy-nav-content-wrap" data-toggle="wy-nav-shift">
+<nav aria-label="Mobile navigation menu" class="wy-nav-top" role="navigation">
+<i class="fa fa-bars" data-toggle="wy-nav-top"></i>
+<a href="../../..">Popochiu Documentation</a>
+</nav>
+<div class="wy-nav-content">
+<div class="rst-content"><div aria-label="breadcrumbs navigation" role="navigation">
+<ul class="wy-breadcrumbs">
+<li><a aria-label="Docs" class="icon icon-home" href="../../.."></a></li>
+<li class="breadcrumb-item">Getting Started</li>
+<li class="breadcrumb-item">Understanding Popochiu</li>
+<li class="breadcrumb-item active">How Popochiu Works</li>
+<li class="wy-breadcrumbs-aside">
+<a class="icon icon-github" href="https://github.com/carenalgas/popochiu/edit/develop/docs/src/getting-started/understanding-popochiu/how-popochiu-works.md"> Edit on GitHub</a>
+</li>
+</ul>
+<hr/>
+</div>
+<div class="document" itemscope="itemscope" itemtype="http://schema.org/Article" role="main">
+<div class="section" itemprop="articleBody">
+<h1 id="how-popochiu-works">How Popochiu Works</h1>
+<p>Popochiu has two halves that work together:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Runs in</th>
+<th style="text-align: left;">Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Editor plugin</td>
+<td style="text-align: left;">The Godot editor</td>
+<td style="text-align: left;">Creates and configures game objects, scenes, project settings, and editor tools.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Runtime engine</td>
+<td style="text-align: left;">Your game</td>
+<td style="text-align: left;">Loads the game, handles input, routes interactions, and provides common adventure-game behavior.</td>
+</tr>
+</tbody>
+</table>
+<p>The practical rule is: <strong>use the editor to configure your game; use scripts to define its behavior.</strong></p>
+<h2 id="event-driven-by-design">Event-driven by design</h2>
+<p>You do not write a game loop. Popochiu runs the main loop and calls the right function when something happens. When the player clicks a door, picks up an item, or talks to a character, Popochiu invokes a function on the relevant game object. Your job is to fill in that function with the behavior you want.</p>
+<p>This is why Popochiu games feel different from a generic Godot project: instead of polling input every frame, you react to events.</p>
+<div class="mermaid">flowchart TD
+    A["Popochiu runs the main loop"] --&gt; B["Player performs an action"]
+    B --&gt; C["Popochiu invokes the right function"]
+    C --&gt; D["You implement the behavior"]
+</div>
+<h2 id="the-pieces-you-will-use">The pieces you will use</h2>
+<ul>
+<li><strong>Game objects</strong> such as rooms, characters, props, hotspots, inventory items, and dialog trees. They hold the data and the callbacks for each part of your game.</li>
+<li><strong>Singletons</strong> such as <code>C</code> for characters, <code>R</code> for rooms, <code>I</code> for inventory, and <code>E</code> for the engine. They give you a stable entry point to the game from any script.</li>
+<li><strong>Virtual functions</strong> such as <code>_on_click()</code> or <code>_on_interact()</code>. These are the hooks Popochiu calls on your objects.</li>
+<li><strong>Queues and <code>await</code></strong> for sequences of actions: walk here, say this, pick that up, then open a dialog.</li>
+</ul>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../popochiu-editor-atlas/">The Popochiu Editor Atlas</a> shows the tools the plugin adds to the editor.</li>
+<li><a href="../understanding-game-objects/">Understanding Game Objects</a> introduces the entities your game is made of.</li>
+<li><a href="../../../your-first-adventure/introduction/">Your First Adventure</a> puts these ideas into practice.</li>
+<li><a href="../../../guides/scripting/scripting-overview/">Scripting Overview</a> goes deeper into the runtime side.</li>
+</ul>
+</div>
+</div><footer>
+<div aria-label="Footer Navigation" class="rst-footer-buttons" role="navigation">
+<a class="btn btn-neutral float-left" href="../../installing-popochiu/" title="Installing Popochiu"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+<a class="btn btn-neutral float-right" href="../popochiu-editor-atlas/" title="The Popochiu Editor Atlas">Next <span class="icon icon-circle-arrow-right"></span></a>
+</div>
+<hr/>
+<div role="contentinfo">
+<!-- Copyright etc -->
+<p>Copyright (c) 2024 - The Carenalgas Community</p>
+</div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+</div>
+</div>
+</section>
+</div>
+<div aria-label="Versions" class="rst-versions" role="note">
+<span class="rst-current-version" data-toggle="rst-current-version">
+<span>
+<a class="fa fa-github" href="https://github.com/carenalgas/popochiu/" style="color: #fcfcfc"> GitHub</a>
+</span>
+<span><a href="../../installing-popochiu/" style="color: #fcfcfc">« Previous</a></span>
+<span><a href="../popochiu-editor-atlas/" style="color: #fcfcfc">Next »</a></span>
+</span>
+</div>
+<script src="../../../js/jquery-3.6.0.min.js"></script>
+<script>var base_url = "../../..";</script>
+<script src="../../../js/theme_extra.js"></script>
+<script src="../../../js/theme.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dockerfile.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/makefile.min.js"></script>
+<script src="../../../assets/js/gdscript.min.js"></script>
+<script src="../../../assets/js/custom.js"></script>
+<script src="../../../search/main.js"></script>
+<script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>
