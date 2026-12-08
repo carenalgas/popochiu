@@ -316,11 +316,11 @@ func _build_character_inventories_save_data() -> Dictionary:
 			continue
 		var entries: Array = []
 		for item_name: String in character.inventory:
-			var item: PopochiuInventoryItem = character.inventory[item_name]
-			if is_instance_valid(item) and item.quantity_owned > 0:
+			var quantity := character.get_item_quantity(item_name)
+			if quantity > 0:
 				entries.append({
 					"name": item_name,
-					"qty": item.quantity_owned,
+					"qty": quantity,
 				})
 		if not entries.is_empty():
 			result[c_name] = entries
@@ -334,10 +334,9 @@ func _build_legacy_inventory_save_data() -> Array:
 		return []
 	var result := []
 	for item_name: String in PopochiuUtils.c.player.inventory:
-		var item: PopochiuInventoryItem = PopochiuUtils.c.player.inventory[item_name]
 		result.append({
 			"name": item_name,
-			"qty": item.quantity_owned if is_instance_valid(item) else 1,
+			"qty": PopochiuUtils.c.player.get_item_quantity(item_name),
 		})
 	return result
 

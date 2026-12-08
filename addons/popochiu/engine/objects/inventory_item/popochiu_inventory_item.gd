@@ -30,13 +30,17 @@ signal unselected
 
 
 ## The number of this item the player currently owns. Use this property to check ownership and
-## stack sizes.
-var quantity_owned := 0
+## stack sizes. Other characters store their own quantity in
+## [member PopochiuCharacter.inventory].
+var quantity_owned: int:
+	get:
+		var player := PopochiuUtils.c.player
+		return player.get_item_quantity(script_name) if is_instance_valid(player) else 0
 ## @deprecated Available in 2.2 - Will be removed in 2.3. Use [member quantity_owned] instead. Kept
 ## for backward compatibility.
 ## Reading returns [code]true[/code] if [member quantity_owned] is greater than [code]0[/code].[br]
-## Setting [code]true[/code] ensures [member quantity_owned] is at least [code]1[/code].[br]
-## Setting [code]false[/code] sets [member quantity_owned] to [code]0[/code].[br]
+## Setting [code]true[/code] adds one unit to the player's inventory and setting [code]false[/code]
+## clears the player's stack.[br]
 ## [b]Warning:[/b] Unlike [method add] and [method remove], this setter does not emit inventory
 ## signals and does not update the inventory GUI. Use [method add] and [method remove] instead.
 var in_inventory: bool :
@@ -98,8 +102,8 @@ func _on_discard() -> void:
 	pass
 
 
-## Called when [member quantity_owned] changes due to stacking or partial removal — i.e., when
-## the item slot stays in the inventory but the count changes.[br]
+## Called when this item's quantity changes in an inventory due to stacking or partial removal —
+## i.e., when the item slot stays in the inventory but the count changes.[br]
 ## Override this to react to quantity changes (e.g. play a different sound for 1 vs. many coins).
 func _on_quantity_changed(_old_qty: int, _new_qty: int) -> void:
 	pass
