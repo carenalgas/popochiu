@@ -20,4 +20,5 @@ If you disable it on a touchscreen device, Popochiu logs a warning at startup an
 
 * Disabling **Emulate Mouse From Touch** on a touchscreen-only device makes touch interactions unusable.
 * There is no persistent cursor on a touchscreen, so hover feedback appears only while a finger is on the screen.
+* GUIs that reveal hotspots on hover, such as 9 Verbs, cannot show them before a tap.
 * Multi-finger gestures are not mapped to commands.
