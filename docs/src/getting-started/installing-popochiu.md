@@ -1,6 +1,9 @@
 ---
-weight: 1010
+weight: 1020
+title: "Installing Popochiu"
 ---
+
+# Installing Popochiu
 
 !!! tip
       Popochiu works on Godot 3.3 and later versions, but we recommend kickstarting new projects on Godot 4, with Popochiu 2.0.
@@ -26,7 +29,7 @@ weight: 1010
 2. Unzip the file and copy the **addons** folder into your project's folder.
    > If you don't know where your project is, right-click the `res://` folder in the **FileSystem** dock and then select `Open in File Manager`.
 3. Enable the plugin in the **Project > Project Settings** menu, **Plugins** tab (at the top). Click on the **Enable** checkbox.
-4. A popup will ask you to restart Godot. Close the **Project Settings** window and then `Project > Reload Current Project`.
+4. A popup will ask you to restart Godot. Close the **Project Settings** window and then select `Project > Reload Current Project`.
 
 ### From GitHub
 
@@ -34,8 +37,7 @@ weight: 1010
 2. Unzip the file and copy the **addons** folder into your project's folder.
    > If you don't know where your project is, right-click the `res://` folder in the `FileSystem` dock and then select `Open in File Manager`.
 3. Enable the plugin: `Project > Project Settings... > Plugins` (the tab on the top). Click on the `Enable` checkbox.
-4. A popup will ask you to restart Godot. Close the **Project Settings** window and then `Project > Reload Current Project`.
-
+4. A popup will ask you to restart Godot. Close the **Project Settings** window and then select `Project > Reload Current Project`.
 
 If you installed Popochiu properly, you'll see the Main Dock at the right, and this message in the **Output** panel.
 

@@ -58,8 +58,6 @@ var is_moving := false
 
 # Dictionary storing command usage counts {command_id: count}
 var _command_usage_count := {}
-# Used for setting the double click delay. Windows default is 500 milliseconds.
-var _double_click_delay: float = 0.2
 # Used for tracking if a double click has occurred.
 var _has_double_click: bool = false
 # Current active tween for movement
@@ -261,6 +259,11 @@ func on_click() -> void:
 func on_double_click() -> void:
 	_reset_double_click()
 	await _on_double_click()
+
+	# Single clicks clear the target when their command ends. Do the same here, or the stale
+	# target would block every later click on this object (#624).
+	if PopochiuUtils.e.clicked == self:
+		PopochiuUtils.e.clicked = null
 
 
 ## Called by the engine when the object is right clicked.
@@ -522,6 +525,13 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 		return
 
 	if _is_double_click(event):
+		# The OS can report a double click after the single click was committed if its window is
+		# longer than the project setting (#622). While the single command runs, the target is
+		# this object, so drop the late double instead of running both handlers.
+		if PopochiuUtils.e.clicked == self:
+			_has_double_click = false
+			return
+
 		times_double_clicked += 1
 		PopochiuUtils.e.clicked = self
 		on_double_click()
@@ -530,9 +540,25 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 
 	if not await _is_click_pressed(event): return
 
+	# A click on an object while its command is still running would start a second, concurrent
+	# command (#624). The target is set to this object for the whole command.
+	if PopochiuUtils.e.clicked == self:
+		return
+
 	var event_index := PopochiuUtils.get_click_button_index(event)
-	PopochiuUtils.e.clicked = self
+
+	# Record the button even for clicks that end up ignored, so game code can still tell which
+	# event was the last one on this object.
 	last_click_button = event_index
+
+	# Active inventory items are used with left clicks only. Ignore right and middle clicks before
+	# setting the target, or it stays set and the running-command guard ignores later clicks on
+	# this object.
+	if event_index != MOUSE_BUTTON_LEFT and PopochiuUtils.i.active:
+		get_viewport().set_input_as_handled()
+		return
+
+	PopochiuUtils.e.clicked = self
 
 	get_viewport().set_input_as_handled()
 
@@ -544,8 +570,6 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 				await handle_command(event_index)
 				times_clicked += 1
 		MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
-			if PopochiuUtils.i.active: return
-
 			await handle_command(event_index)
 
 			if event_index == MOUSE_BUTTON_RIGHT:
@@ -553,7 +577,10 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 			elif event_index == MOUSE_BUTTON_MIDDLE:
 				times_middle_clicked += 1
 
-	PopochiuUtils.e.clicked = null
+	# Only release the target if it still points here. Another object may have been clicked
+	# while this command was running.
+	if PopochiuUtils.e.clicked == self:
+		PopochiuUtils.e.clicked = null
 
 
 # Instantly move the clickable to the node position
@@ -584,16 +611,31 @@ func _toggle_input() -> void:
 		input_pickable = visible
 
 
-# ---- @anthonyirwin82 -----------------------------------------------------------------------------
-# NOTE: Temporarily duplicating PopochiuUtils functions here with an added delay for double click.
-# Having delay in the PopochiuUtils class that other gui code calls introduced unwanted issues.
-# This is a temporary work around until a more permanent solution is found.
+# ---- Click and double-click resolution -----------------------------------------------------------
+# The OS flags a double click only on the second press; the first press is an ordinary click, so
+# the engine cannot know in advance that another one is coming. To run either the single or the
+# double handler (never both), a single click is held for `double_click_delay` seconds and dropped
+# if a double click arrives in the meantime.
+#
+# The delay must cover the platform double-click window. Godot uses the OS setting on Windows
+# (GetDoubleClickTime, 500 ms by default and user adjustable) and on macOS (NSEvent.clickCount,
+# also 500 ms by default), while Linux, Wayland, and Web use a hardcoded 400 ms. Godot does not
+# expose the value read by (or set after) the environment, so `popochiu/input/double_click_delay` lets
+# each project choose a window that fits its audience. A window shorter than the OS one means a
+# slow double click arrives after the single click was committed: #622 drops it only while the single
+# command is still running.
+#
+# This delay cannot live in PopochiuUtils. Its click predicates are synchronous and are used by
+# dialog text, popups, GUI templates, inventory items, and room ground clicks, all of which must
+# react immediately. Only object clicks pay the delay. See #198 for the original implementation,
+# #512/#528 for the refactor that left the stale "duplicated functions" note, and #622/#624 for
+# the current behavior.
 
 # Checks if [param event] is an [InputEventMouseButton] event that is not a double click.
 func _is_click(event: InputEvent) -> bool:
 	if PopochiuUtils.is_click(event) and not PopochiuUtils.is_double_click(event):
 		# Wait to let a potential double-click event arrive and set _has_double_click first.
-		await PopochiuUtils.e.wait(_double_click_delay)
+		await PopochiuUtils.e.wait(_get_double_click_delay())
 
 		if not _has_double_click:
 			return true
@@ -621,8 +663,13 @@ func _is_double_click(event: InputEvent) -> bool:
 # Resets the double click state; the delay ensures the single-click path has already bailed out
 # before the flag is cleared for the next interaction.
 func _reset_double_click(double_click: bool = false) -> void:
-	await PopochiuUtils.e.wait(_double_click_delay)
+	await PopochiuUtils.e.wait(_get_double_click_delay())
 	_has_double_click = double_click
+
+
+# Reads the delay on every use so a changed project setting applies without reloading scenes.
+func _get_double_click_delay() -> float:
+	return PopochiuUtils.e.settings.double_click_delay
 
 
 #endregion
