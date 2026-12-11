@@ -128,12 +128,17 @@ func _exit_tree():
 	if Engine.is_editor_hint(): return
 
 	# Deactivate and free our dedicated map to avoid leaking and to not affect other rooms.
+	# Only the active area's maps are active in the server.
 	if map_rid.is_valid():
-		NavigationServer2D.map_set_active(map_rid, false)
+		if NavigationServer2D.map_is_active(map_rid):
+			NavigationServer2D.map_set_active(map_rid, false)
 		NavigationServer2D.free_rid(map_rid)
 	if map_rid_no_obstacles.is_valid():
-		NavigationServer2D.map_set_active(map_rid_no_obstacles, false)
+		if NavigationServer2D.map_is_active(map_rid_no_obstacles):
+			NavigationServer2D.map_set_active(map_rid_no_obstacles, false)
 		NavigationServer2D.free_rid(map_rid_no_obstacles)
+	if region_rid_no_obstacles.is_valid():
+		NavigationServer2D.free_rid(region_rid_no_obstacles)
 
 
 #endregion
