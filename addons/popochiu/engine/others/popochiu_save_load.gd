@@ -47,11 +47,11 @@ func get_saves_descriptions() -> Dictionary:
 			var test_json_conv = JSON.new()
 			test_json_conv.parse(content)
 			
-			if test_json_conv.data == null: continue
+			var parsed: Variant = test_json_conv.data
+			if not parsed is Dictionary:
+				continue
 			
-			var loaded_data: Dictionary = test_json_conv.data
-			
-			saves[i] = loaded_data.description
+			saves[i] = parsed.get("description", "")
 	
 	return saves
 
