@@ -21,6 +21,8 @@ extends RefCounted
 const SNAPSHOT_ROOMS := "rooms"
 ## Key of the character snapshots section in save data.
 const SNAPSHOT_CHARACTERS := "characters"
+## Key of the inventory entries inside a character snapshot.
+const SNAPSHOT_CHARACTER_INVENTORY := "inventory"
 ## Key of the inventory item snapshots section in save data.
 const SNAPSHOT_INVENTORY_ITEMS := "inventory_items"
 ## Key of the dialog snapshots section in save data.
@@ -216,7 +218,9 @@ func apply_character_snapshot(character: PopochiuCharacter) -> void:
 	var character_name: String = character.script_name
 	var snapshot: Variant = _characters.get(character_name, {})
 	if snapshot is Dictionary and not snapshot.is_empty():
-		PopochiuResources.restore_custom_properties(character, snapshot)
+		var custom_properties := snapshot.duplicate(true)
+		custom_properties.erase(SNAPSHOT_CHARACTER_INVENTORY)
+		PopochiuResources.restore_custom_properties(character, custom_properties)
 
 	_characters.erase(character_name)
 	_live_characters[character_name] = weakref(character)
@@ -456,6 +460,11 @@ func _build_room_characters_snapshot(room: PopochiuRoom) -> Dictionary:
 func _build_character_snapshot(character: PopochiuCharacter) -> Dictionary:
 	var snapshot := {}
 	PopochiuResources.store_custom_properties(snapshot, character)
+
+	var inventory_entries := PopochiuUtils.i.build_inventory_snapshot(character)
+	if not inventory_entries.is_empty():
+		snapshot[SNAPSHOT_CHARACTER_INVENTORY] = inventory_entries
+
 	return snapshot
 
 
