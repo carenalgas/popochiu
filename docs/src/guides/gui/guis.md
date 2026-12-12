@@ -67,12 +67,11 @@ template, but most of them share the following pieces:
 - **HoverText** — shows the description of an object when the cursor hovers over it.
 - **SystemText** — shows a message in the middle of the screen (for game messages or a narrator).
 - **DialogText** — renders the characters' dialogue lines. It can display them **above the character**,
-  in a **portrait** panel, or as a **caption** at the bottom of the screen.
-- **DialogMenu** — the list of options shown when a `PopochiuDialog` starts.
+  in a **portrait** panel, or as a **caption** at the bottom of the screen. Note that each one uses its own component.
+- **DialogMenu** — the list of options displayed when a `PopochiuDialog` has options.
 - **InventoryBar** / **InventoryGrid** — display the player's inventory as an expandable bar or as a
   grid of slots.
 - **SoundVolumes** — the sliders for each audio bus.
-- **SettingsBar** — the row of buttons that opens the settings popups.
 
 ### Popups
 

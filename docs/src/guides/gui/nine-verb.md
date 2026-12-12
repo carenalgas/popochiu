@@ -70,7 +70,7 @@ The available popups are **9VerbSettingsPopup**, **SaveAndLoadPopup**, **History
 
 ## Settings
 
-The gear button in the top-right corner opens the **9VerbSettingsPopup**, which offers save, load,
+The gear button in the middle of the bottom bar opens the **9VerbSettingsPopup**, which offers save, load,
 history and quit buttons, plus a toggle for the hover text style:
 
 - **Classic style** — the text appears centered, at the top of the bottom panel.

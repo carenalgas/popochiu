@@ -10,10 +10,6 @@ mouse button is pressed.
 
 **Inspired by:** _Beneath a Steel Sky_, _Broken Sword_, _Samorost_, _Machinarium_.
 
-!!! info "2-click Context-sensitive"
-    This template is also known as the **2-click Context-sensitive** GUI — the name used by its
-    classes and files.
-
 ## How it works
 
 - **Left click** interacts with an object (walk, use, open, ...).
