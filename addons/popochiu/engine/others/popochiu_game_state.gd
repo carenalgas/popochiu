@@ -48,7 +48,8 @@ const _ROOM_SNAPSHOT_KEYS := [
 	"walkable_areas",
 	"regions",
 ]
-const _ITEM_QUANTITY_KEY := "quantity_owned"
+# Legacy item snapshots stored a derived player quantity; ownership now lives on characters.
+const _LEGACY_ITEM_QUANTITY_KEY := "quantity_owned"
 const _ITEM_COLLECTED_KEY := "ever_collected"
 const _ROOM_CHILD_ENGINE_PROPERTIES := [
 	"position",
@@ -247,12 +248,10 @@ func apply_inventory_item_snapshot(item: PopochiuInventoryItem) -> void:
 	var snapshot: Variant = _inventory_items.get(item_name, {})
 	if snapshot is Dictionary and not snapshot.is_empty():
 		var custom_properties: Dictionary = snapshot.duplicate(true)
-		custom_properties.erase(_ITEM_QUANTITY_KEY)
+		custom_properties.erase(_LEGACY_ITEM_QUANTITY_KEY)
 		custom_properties.erase(_ITEM_COLLECTED_KEY)
 		PopochiuResources.restore_custom_properties(item, custom_properties)
 
-		if snapshot.has(_ITEM_QUANTITY_KEY):
-			item.quantity_owned = int(snapshot[_ITEM_QUANTITY_KEY])
 		if snapshot.has(_ITEM_COLLECTED_KEY):
 			item.ever_collected = bool(snapshot[_ITEM_COLLECTED_KEY])
 
@@ -476,8 +475,6 @@ func _build_inventory_item_snapshot(item: PopochiuInventoryItem) -> Dictionary:
 	var snapshot := {}
 	PopochiuResources.store_custom_properties(snapshot, item)
 
-	if item.quantity_owned > 0:
-		snapshot[_ITEM_QUANTITY_KEY] = item.quantity_owned
 	if item.ever_collected:
 		snapshot[_ITEM_COLLECTED_KEY] = true
 
