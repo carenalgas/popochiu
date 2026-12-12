@@ -186,9 +186,22 @@ func _rewrite_state_references() -> Completion:
 	for pattern: String in STATE_REFERENCE_PATTERNS:
 		replacements.append({ pattern = pattern, to = "$1.$2." })
 
-	var replaced := PopochiuMigrationHelper.replace_regex_in_scripts(
+	var replaced: bool = PopochiuMigrationHelper.replace_regex_in_scripts(
 		replacements, ["autoloads"]
 	)
+
+	# The old state resource was exposed as `state` inside room, character, and item scripts.
+	# Those properties now live on the object itself, so `state.foo` becomes `foo`.
+	var object_scripts: Array[String] = []
+	for object: Dictionary in _objects:
+		var object_script_path: String = object.object_script_path
+		if not object_script_path.is_empty() and FileAccess.file_exists(object_script_path):
+			object_scripts.append(object_script_path)
+
+	if PopochiuMigrationHelper.replace_regex_in_files(
+		r"(?<![\w.])state\.", "", object_scripts
+	):
+		replaced = true
 
 	if replaced:
 		_reload_needed = true
