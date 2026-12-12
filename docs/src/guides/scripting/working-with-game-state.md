@@ -334,27 +334,21 @@ Custom properties on object scripts also survive room changes, since Popochiu ca
 
 When you call `E.save_game(slot, description)`, the engine runs these steps in order:
 
-1. Collect player data: current room, position, and inventory.
-2. Ask `E.game_state` for the merged object snapshot: live rooms, stored unloaded rooms, characters, and inventory items.
-3. Collect character inventories.
-4. Collect dialog states: option usage and on/off flags.
-5. Collect `Globals` properties.
-6. Call `on_save()` on every object script that defines it, and on `Globals`.
-7. Write everything as JSON to `user://save_N.json`.
-8. Emit the `game_saved` signal.
+1. Ask `E.game_state` for the merged snapshot: live rooms, stored unloaded rooms, characters and their inventories, inventory items, dialogs, and `Globals`. Capture hooks (`on_save()`) run while each object is read.
+2. Add the player's current room, position, and the legacy inventory mirror.
+3. Write everything as JSON to `user://save_N.json`.
+4. Emit the `game_saved` signal.
 
 ### Loading
 
 When you call `E.load_game(slot)`, the steps mirror saving in reverse:
 
-1. Read JSON from `user://save_N.json`.
-2. Restore character inventories.
-3. Hand the object sections to `E.game_state`, which applies them to live objects and keeps the rest as snapshots.
-4. Restore `Globals` properties.
-5. Call `on_load()` on every object script that defines it, and on `Globals`.
-6. Navigate to the room the player was in when they saved.
-7. The room asks `E.game_state` for its snapshot: positions, visibility, and so on.
-8. Emit the `game_loaded` signal.
+1. Read and validate JSON from `user://save_N.json`.
+2. Map older save shapes into the current state snapshot.
+3. Hand the snapshot to `E.game_state`, which applies object state, restores character inventories, then applies dialogs and `Globals`. Restore hooks (`on_load()`) run while each object is applied.
+4. Navigate to the room the player was in when they saved.
+5. The room applies its snapshot: positions, visibility, and so on.
+6. Emit the `game_loaded` signal.
 
 ### Save slots
 
@@ -381,7 +375,7 @@ var saves := E.get_saves_descriptions()
 ```
 
 !!! info "Under the hood"
-    The save file is a flat JSON dictionary. Room states include nested dictionaries for props, hotspots, walkable areas, regions, and characters within that room. Dialog states include the state of each dialog option (whether it's been used, how many times, whether it's been turned off). Custom data from `on_save()` is stored under a `custom_data` key.
+    The save file is a flat JSON dictionary. Room states include nested dictionaries for props, hotspots, walkable areas, regions, and characters within that room. Character snapshots include their inventory entries. The legacy top-level `character_inventories` key is still written for compatibility with older Popochiu versions and will be removed in Popochiu 2.4. Dialog states include the state of each dialog option (whether it's been used, how many times, whether it's been turned off). `Globals` properties are stored under a `globals` key. Custom data from `on_save()` is stored under a `custom_data` key.
 
 ---
 
@@ -394,4 +388,4 @@ var saves := E.get_saves_descriptions()
 | **Custom save/load** | Override `on_save()` and `on_load()` on the object script for complex persistence needs. |
 | **Cross-room persistence** | State survives room changes automatically, since `E.game_state` snapshots the room before unloading it. |
 | **Save/load** | `E.save_game()` / `E.load_game()` serialize everything to JSON files (up to 4 slots). |
-| **Snapshot service** | `E.game_state` owns snapshots for unloaded rooms, characters, and inventory items. Live objects are never read from snapshots. |
+| **Snapshot service** | `E.game_state` owns snapshots for rooms, characters, inventory items, dialogs, and `Globals`. Live objects are never read from snapshots. |

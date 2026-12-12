@@ -2,6 +2,9 @@
 class_name PopochiuSaveLoad
 extends Resource
 ## Class that allows to save and load game data.
+##
+## Object state comes from [PopochiuGameState]. This class only reads and writes the save file and
+## keeps the legacy flat save keys used by older Popochiu versions.
 ## 
 ## Thanks GDQuest for this! ↴↴↴
 ## https://github.com/GDQuest/godot-demos-2022/tree/main/save-game
