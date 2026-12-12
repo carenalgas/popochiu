@@ -69,18 +69,8 @@ func save_game(slot := 1, description := "") -> bool:
 			# New saves use character_inventories below.
 			inventory = _build_legacy_inventory_save_data(),
 		},
-		dialogs = {},
-		globals = {},
 	}
-	data[PopochiuGameState.SNAPSHOT_ROOMS] = game_state_snapshot.get(
-		PopochiuGameState.SNAPSHOT_ROOMS, {}
-	)
-	data[PopochiuGameState.SNAPSHOT_CHARACTERS] = game_state_snapshot.get(
-		PopochiuGameState.SNAPSHOT_CHARACTERS, {}
-	)
-	data[PopochiuGameState.SNAPSHOT_INVENTORY_ITEMS] = game_state_snapshot.get(
-		PopochiuGameState.SNAPSHOT_INVENTORY_ITEMS, {}
-	)
+	data.merge(game_state_snapshot)
 	
 	if PopochiuUtils.c.player:
 		data.player.id = PopochiuUtils.c.player.script_name
@@ -89,29 +79,9 @@ func save_game(slot := 1, description := "") -> bool:
 			y = PopochiuUtils.c.player.global_position.y
 		}
 	
-	# Dialogs still use their own resources --------------------------------------------------------
-	_store_dialogs(data)
-	
 	# Per-character inventories. Key is character script_name, value is Array of
 	# {name: String, qty: int} dictionaries.
 	data["character_inventories"] = _build_character_inventories_save_data()
-	
-	# Save PopochiuGlobals.gd (Globals) ------------------------------------------------------------
-	# prop = {class_name, hint, hint_string, name, type, usage}
-	for prop in PopochiuUtils.globals.get_script().get_script_property_list():
-		if not prop.type in PopochiuResources.VALID_TYPES: continue
-		
-		# Check if the property is a script variable (8192)
-		# or a export variable (8199)
-		if prop.usage == PROPERTY_USAGE_SCRIPT_VARIABLE or prop.usage == (
-			PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_SCRIPT_VARIABLE
-		):
-			data.globals[prop.name] = PopochiuUtils.globals[prop.name]
-	
-	if PopochiuUtils.globals.has_method("on_save"):
-		data.globals.custom_data = PopochiuUtils.globals.on_save()
-	
-	if data.globals.is_empty(): data.erase("globals")
 	
 	# Write the JSON -------------------------------------------------------------------------------
 	var json_string := JSON.stringify(data)
@@ -163,92 +133,12 @@ func load_game(slot := 1) -> Dictionary:
 	# Load object snapshots after inventories so item quantities are restored over the final state.
 	PopochiuUtils.e.game_state.load_snapshot(loaded_data)
 
-	# Dialogs still use their own resources
-	if loaded_data.has("dialogs"):
-		_load_dialogs(loaded_data)
-	
-	# Load globals
-	if loaded_data.has("globals"):
-		for prop in loaded_data.globals:
-			if typeof(PopochiuUtils.globals.get(prop)) == TYPE_NIL: continue
-			
-			PopochiuUtils.globals[prop] = loaded_data.globals[prop]
-		
-		if loaded_data.globals.has("custom_data") and PopochiuUtils.globals.has_method("on_load"):
-			PopochiuUtils.globals.on_load(loaded_data.globals.custom_data)
-
 	return loaded_data
 
 
 #endregion
 
 #region Private ####################################################################################
-func _store_dialogs(save: Dictionary) -> void:
-	for key: String in PopochiuResources.get_section_keys("dialogs"):
-		_store_dialog_state(key, save)
-
-	if save.dialogs.is_empty():
-		save.erase("dialogs")
-
-
-func _store_dialog_state(key: String, save: Dictionary) -> void:
-	var dialog: PopochiuDialog = load(PopochiuResources.get_data_value("dialogs", key, ""))
-	if not is_instance_valid(dialog):
-		return
-
-	save.dialogs[key] = {}
-	PopochiuResources.store_properties(save.dialogs[key], dialog)
-	save.dialogs[key].options = {}
-
-	for option: PopochiuDialogOption in dialog.options:
-		save.dialogs[key].options[option.id] = {}
-		PopochiuResources.store_properties(
-			save.dialogs[key].options[option.id],
-			option,
-			["id", "always_on"]
-		)
-
-
-func _load_dialogs(loaded_game: Dictionary) -> void:
-	for id: String in loaded_game.dialogs:
-		_load_dialog_state(id, loaded_game.dialogs[id])
-
-
-func _load_dialog_state(id: String, loaded_state: Dictionary) -> void:
-	var state := load(PopochiuResources.get_data_value("dialogs", id, ""))
-	if not is_instance_valid(state):
-		return
-
-	for p: String in loaded_state:
-		if p == "custom_data": continue
-		if p == "options": continue
-		if state[p] is Array and state[p].is_typed():
-			state[p].assign(loaded_state[p])
-			continue
-
-		state[p] = loaded_state[p]
-
-	PopochiuUtils.d.trees[id] = state
-	if loaded_state.has("options"):
-		_load_dialog_options(state, loaded_state.options)
-
-	if loaded_state.has("custom_data") and state.has_method("on_load"):
-		state.on_load(loaded_state.custom_data)
-
-
-func _load_dialog_options(
-	dialog: PopochiuDialog, loaded_options: Dictionary
-) -> void:
-	for opt in dialog.options:
-		if not loaded_options.has(opt.id): continue
-		
-		for prop in opt.get_script().get_script_property_list():
-			if prop.name == "always_on": continue
-			
-			if loaded_options[opt.id].has(prop.name):
-				opt[prop.name] = loaded_options[opt.id][prop.name]
-
-
 func _restore_inventory_entry(entry, character_name: String = "") -> void:
 	var item_name := ""
 	var qty := 1
