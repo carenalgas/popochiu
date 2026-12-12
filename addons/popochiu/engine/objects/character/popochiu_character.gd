@@ -410,6 +410,7 @@ func _play_talk() -> void:
 ## the base functionality.
 func _play_grab() -> void:
 	play_animation('grab')
+	grab_done.emit()
 
 
 ## Called when the character starts moving. Override to add custom behavior such as
