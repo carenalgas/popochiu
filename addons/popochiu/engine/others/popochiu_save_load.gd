@@ -100,6 +100,20 @@ func save_game(slot := 1, description := "") -> bool:
 
 
 func load_game(slot := 1) -> Dictionary:
+	var loaded_data := _read_save_data(slot)
+	if loaded_data.is_empty():
+		return {}
+
+	_merge_character_inventories(loaded_data)
+	await PopochiuUtils.e.game_state.load_snapshot(loaded_data)
+
+	return loaded_data
+
+
+#endregion
+
+#region Private ####################################################################################
+func _read_save_data(slot: int) -> Dictionary:
 	var opened := FileAccess.open(SAVE_GAME_PATH % slot, FileAccess.READ)
 	if not opened:
 		PopochiuUtils.print_error(
@@ -111,20 +125,50 @@ func load_game(slot := 1) -> Dictionary:
 
 	var content := opened.get_as_text()
 	opened.close()
-	
-	var test_json_conv = JSON.new()
-	test_json_conv.parse(content)
-	var loaded_data: Dictionary = test_json_conv.data
 
-	_merge_character_inventories(loaded_data)
-	await PopochiuUtils.e.game_state.load_snapshot(loaded_data)
+	var data := _parse_save_json(content, slot)
+	if data.is_empty() or not _is_valid_save_data(data):
+		return {}
 
-	return loaded_data
+	return data
 
 
-#endregion
+func _parse_save_json(content: String, slot: int) -> Dictionary:
+	var json := JSON.new()
+	var error := json.parse(content)
+	if error != OK:
+		PopochiuUtils.print_error(
+			"Could not parse save file %s: %s (line %d)." % [
+				SAVE_GAME_PATH % slot,
+				json.get_error_message(),
+				json.get_error_line()
+			]
+		)
+		return {}
 
-#region Private ####################################################################################
+	if not json.data is Dictionary:
+		PopochiuUtils.print_error(
+			"Save file %s is not a valid game snapshot." % (SAVE_GAME_PATH % slot)
+		)
+		return {}
+
+	return json.data
+
+
+func _is_valid_save_data(data: Dictionary) -> bool:
+	var player: Variant = data.get("player", {})
+	if not player is Dictionary:
+		PopochiuUtils.print_error("Save file is missing player data.")
+		return false
+
+	var room: Variant = player.get("room", "")
+	if not room is String or room.is_empty():
+		PopochiuUtils.print_error("Save file is missing the player room.")
+		return false
+
+	return true
+
+
 # Removes the character inventory map from the state snapshot and returns it for the legacy flat
 # save key. The state snapshot keeps inventory per character; the file keeps the old key until the
 # format can change.
