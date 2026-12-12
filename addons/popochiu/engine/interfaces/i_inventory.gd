@@ -361,7 +361,7 @@ func register_existing_item(item: PopochiuInventoryItem, character: PopochiuChar
 
 	_game_state().apply_inventory_item_snapshot(item)
 
-	if item.quantity_owned == 0:
+	if target.get_item_quantity(item.script_name) == 0:
 		_apply_first_add(item, 1, target)
 		return
 

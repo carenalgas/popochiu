@@ -29,15 +29,16 @@ signal unselected
 @export var max_quantity := 1 : set = set_max_quantity
 
 
-## The number of this item the player currently owns. Use this property to check ownership and
-## stack sizes. Other characters store their own quantity in
+## @deprecated Available in 2.3 - Will be removed in 2.4. Use
+## [method PopochiuCharacter.get_item_quantity] instead.
+## The number of this item the player currently owns. Other characters store their own quantity in
 ## [member PopochiuCharacter.inventory].
 var quantity_owned: int:
 	get:
 		var player := PopochiuUtils.c.player
 		return player.get_item_quantity(script_name) if is_instance_valid(player) else 0
-## @deprecated Available in 2.2 - Will be removed in 2.3. Use [member quantity_owned] instead. Kept
-## for backward compatibility.
+## @deprecated Available in 2.2 - Will be removed in 2.3. Use
+## [method PopochiuCharacter.get_item_quantity] instead. Kept for backward compatibility.
 ## Reading returns [code]true[/code] if [member quantity_owned] is greater than [code]0[/code].[br]
 ## Setting [code]true[/code] adds one unit to the player's inventory and setting [code]false[/code]
 ## clears the player's stack.[br]
