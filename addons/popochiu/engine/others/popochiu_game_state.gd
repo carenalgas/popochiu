@@ -337,6 +337,14 @@ func load_snapshot(snapshot: Dictionary) -> void:
 
 	_apply_pending_snapshots_to_live_objects()
 
+	var dialogs_snapshot: Variant = snapshot.get(SNAPSHOT_DIALOGS, {})
+	if dialogs_snapshot is Dictionary:
+		_apply_dialogs_snapshot(dialogs_snapshot)
+
+	var globals_snapshot: Variant = snapshot.get(SNAPSHOT_GLOBALS, {})
+	if globals_snapshot is Dictionary:
+		_apply_globals_snapshot(globals_snapshot)
+
 
 #endregion
 
@@ -479,6 +487,28 @@ func _build_globals_snapshot() -> Dictionary:
 
 	PopochiuResources.store_custom_properties(snapshot, globals)
 	return snapshot
+
+
+func _apply_dialogs_snapshot(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+
+	var dialog_manager := PopochiuUtils.d
+	if not is_instance_valid(dialog_manager):
+		return
+
+	dialog_manager.apply_snapshot(snapshot)
+
+
+func _apply_globals_snapshot(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+
+	var globals := PopochiuUtils.globals
+	if not is_instance_valid(globals):
+		return
+
+	PopochiuResources.restore_custom_properties(globals, snapshot)
 
 
 func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
