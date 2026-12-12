@@ -218,7 +218,7 @@ func apply_character_snapshot(character: PopochiuCharacter) -> void:
 	var character_name: String = character.script_name
 	var snapshot: Variant = _characters.get(character_name, {})
 	if snapshot is Dictionary and not snapshot.is_empty():
-		var custom_properties := snapshot.duplicate(true)
+		var custom_properties: Dictionary = snapshot.duplicate(true)
 		custom_properties.erase(SNAPSHOT_CHARACTER_INVENTORY)
 		PopochiuResources.restore_custom_properties(character, custom_properties)
 
@@ -310,8 +310,9 @@ func get_snapshot() -> Dictionary:
 
 
 ## Loads object snapshots from a save file, including saves produced before this service existed.
-## Live objects with a stored snapshot receive it immediately. Snapshots for objects that are not
-## live are applied when those objects are instantiated.
+## Character inventories are restored through [PopochiuIInventory]. Live objects with a stored
+## snapshot receive it immediately. Snapshots for objects that are not live are applied when those
+## objects are instantiated.
 func load_snapshot(snapshot: Dictionary) -> void:
 	clear_snapshots()
 	_live_rooms.clear()
@@ -338,6 +339,9 @@ func load_snapshot(snapshot: Dictionary) -> void:
 			var item_snapshot: Variant = inventory_items_snapshot[item_name]
 			if item_snapshot is Dictionary:
 				_inventory_items[item_name] = item_snapshot.duplicate(true)
+
+	var character_inventories := _extract_character_inventories()
+	await _apply_character_inventories(character_inventories)
 
 	_apply_pending_snapshots_to_live_objects()
 
@@ -769,9 +773,47 @@ func _prune_detached_rooms() -> void:
 			_detached_rooms.erase(room_name)
 
 
+func _extract_character_inventories() -> Dictionary:
+	var inventories := {}
+	for character_name: String in _characters:
+		var character_snapshot: Variant = _characters[character_name]
+		if (
+			character_snapshot is Dictionary
+			and character_snapshot.has(SNAPSHOT_CHARACTER_INVENTORY)
+		):
+			inventories[character_name] = character_snapshot[SNAPSHOT_CHARACTER_INVENTORY]
+
+	return inventories
+
+
+func _apply_character_inventories(inventories: Dictionary) -> void:
+	var character_names := _get_all_characters().keys()
+	for character_name: String in inventories:
+		if not character_name in character_names:
+			character_names.append(character_name)
+
+	for character_name: String in character_names:
+		var character := PopochiuUtils.c.get_character(character_name)
+		if not is_instance_valid(character):
+			continue
+
+		var entries: Variant = inventories.get(character_name, [])
+		await PopochiuUtils.i.apply_inventory_snapshot(
+			character, entries if entries is Array else []
+		)
+
+
+func _get_all_characters() -> Dictionary:
+	var characters := PopochiuUtils.c.get_characters().duplicate()
+	if is_instance_valid(PopochiuUtils.c.player):
+		characters[PopochiuUtils.c.player.script_name] = PopochiuUtils.c.player
+
+	return characters
+
+
 func _apply_pending_snapshots_to_live_objects() -> void:
 	var applied_characters := {}
-	var characters := PopochiuUtils.c.get_characters()
+	var characters := _get_all_characters()
 	for character: PopochiuCharacter in characters.values():
 		if is_instance_valid(character) and _characters.has(character.script_name):
 			applied_characters[character.script_name] = true
@@ -785,10 +827,6 @@ func _apply_pending_snapshots_to_live_objects() -> void:
 		)
 		if is_instance_valid(character) and _characters.has(character_name):
 			apply_character_snapshot(character)
-
-	var player := PopochiuUtils.c.player
-	if is_instance_valid(player) and _characters.has(player.script_name):
-		apply_character_snapshot(player)
 
 	for item_name: String in _inventory_items.keys():
 		var item := PopochiuUtils.i.get_item_instance(item_name)

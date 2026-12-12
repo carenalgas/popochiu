@@ -235,7 +235,13 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 		# Add the item to the inventory for the first time, and we're done!
 		_apply_first_add(item, actual, target)
 		item_added.emit(item, target)
-		await item_add_done
+
+		# Only the player's inventory is rendered by the GUI, which is the only emitter of
+		# item_add_done. Other characters would wait forever for an animation that never runs.
+		if target == PopochiuUtils.c.player:
+			await item_add_done
+		else:
+			item_add_done.emit(item, target)
 		return
 
 	# If we are here, we have at least one item in the inventory.
