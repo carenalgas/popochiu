@@ -408,20 +408,10 @@ func save_game(slot := 1, description := "") -> void:
 
 ## Loads the game in the given [param slot].
 func load_game(slot := 1) -> void:
-	# Clean all character inventories before loading
-	var characters := PopochiuUtils.c.get_characters().duplicate()
-	if is_instance_valid(PopochiuUtils.c.player):
-		characters[PopochiuUtils.c.player.script_name] = PopochiuUtils.c.player
-
-	for c_name: String in characters:
-		var character: PopochiuCharacter = characters[c_name]
-		if is_instance_valid(character):
-			await PopochiuUtils.i.clean_inventory(character)
-	
 	if PopochiuUtils.d.current_dialog:
 		PopochiuUtils.d.current_dialog.stop()
 	
-	loaded_game = _saveload.load_game(slot)
+	loaded_game = await _saveload.load_game(slot)
 	
 	if loaded_game.is_empty(): return
 	
