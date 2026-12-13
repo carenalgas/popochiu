@@ -160,6 +160,13 @@ func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> v
 			# refs #349: Legacy save format — plain string item name, assume quantity of 1.
 			item_name = entry
 		elif entry is Dictionary:
+			# Validate before assigning so malformed saves do not become typed-value errors.
+			if not entry.get("name", "") is String or not entry.get("qty", 1) is int:
+				PopochiuUtils.print_warning(
+					"Skipping malformed inventory entry while loading a save file."
+				)
+				continue
+
 			item_name = entry.get("name", "")
 			quantity = entry.get("qty", 1)
 		else:
@@ -171,12 +178,6 @@ func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> v
 		if item_name.is_empty():
 			PopochiuUtils.print_warning(
 				"Skipping inventory entry with an empty item name while loading a save file."
-			)
-			continue
-
-		if typeof(quantity) != TYPE_INT:
-			PopochiuUtils.print_warning(
-				"Skipping inventory entry for %s. Quantity must be an integer." % item_name
 			)
 			continue
 

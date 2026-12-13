@@ -44,10 +44,10 @@ func get_saves_descriptions() -> Dictionary:
 			var content := opened.get_as_text()
 			opened.close()
 			
-			var test_json_conv = JSON.new()
-			test_json_conv.parse(content)
+			var json := JSON.new()
+			json.parse(content)
 			
-			var parsed: Variant = test_json_conv.data
+			var parsed: Variant = json.data
 			if not parsed is Dictionary:
 				continue
 			
@@ -56,6 +56,8 @@ func get_saves_descriptions() -> Dictionary:
 	return saves
 
 
+## Saves the current game state in [param slot] with [param description].
+## Returns [code]true[/code] when the file is written.
 func save_game(slot := 1, description := "") -> bool:
 	var opened := FileAccess.open(SAVE_GAME_PATH % slot, FileAccess.WRITE)
 	if not opened:
@@ -102,6 +104,9 @@ func save_game(slot := 1, description := "") -> bool:
 	return true
 
 
+## Loads the game in [param slot] and returns its data, or an empty [Dictionary] when the file is
+## missing or invalid. State restoration delegates to [PopochiuGameState.load_snapshot]; await this
+## method to wait for the full restore.
 func load_game(slot := 1) -> Dictionary:
 	var loaded_data := _read_save_data(slot)
 	if loaded_data.is_empty():
@@ -235,7 +240,10 @@ func _build_legacy_player_inventories(data: Dictionary) -> Dictionary:
 	if not entries is Array or entries.is_empty():
 		return {}
 
-	var player_name: String = player_data.get("id", "")
+	var player_name := ""
+	var saved_id: Variant = player_data.get("id", "")
+	if saved_id is String:
+		player_name = saved_id
 	if player_name.is_empty() and is_instance_valid(PopochiuUtils.c.player):
 		player_name = PopochiuUtils.c.player.script_name
 	if player_name.is_empty():
