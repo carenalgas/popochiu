@@ -4,6 +4,8 @@ weight: 3042
 
 # Simple Click
 
+![SimpleClick GUI sample](../../../assets/images/guides/gui/simple_click_gui-sample.png "SimpleClick GUI sample")
+
 The **Simple Click** GUI is the most minimal of the three templates: no visible verb buttons, no action
 cycling. The player interacts with the world directly, and the meaning of a click depends on which
 mouse button is pressed.
@@ -33,6 +35,8 @@ To change them, override the methods in `res://game/gui/gui_commands.gd`. See
 
 ## Layout
 
+![SimpleClick GUI top bar](../../../assets/images/guides/gui/simple_click_gui-top_bar.png "SimpleClick GUI top bar")
+
 The GUI is mostly transparent, with a single bar that slides in when the cursor reaches the top of the
 screen:
 
@@ -47,6 +51,8 @@ The available popups are **SimpleClickSettingsPopup**, **SaveAndLoadPopup**, **H
 
 ## Inventory
 
+![SimpleClick GUI inventory](../../../assets/images/guides/gui/simple_click_gui-inventory.png "SimpleClick GUI inventory")
+
 - It lives in the top-left corner, inside the **SimpleClickBar**, and slides in when the cursor moves
   to the top of the screen.
 - It is a horizontal bar that grows as you collect items.
@@ -56,6 +62,8 @@ The available popups are **SimpleClickSettingsPopup**, **SaveAndLoadPopup**, **H
 - To deselect an item, right-click anywhere on the screen.
 
 ## Settings
+
+![SimpleClick GUI settings](../../../assets/images/guides/gui/simple_click_gui-settings.png "SimpleClick GUI settings")
 
 The settings button on the right of the **SimpleClickBar** opens the **SimpleClickSettingsPopup**,
 which gives access to save/load, volume settings, the dialogue advancement mode and typing speed, the

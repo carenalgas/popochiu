@@ -4,6 +4,8 @@ weight: 3043
 
 # 9-Verbs
 
+![9Verb GUI sample](../../../assets/images/guides/gui/9_verb_gui-sample.png "9Verb GUI sample")
+
 The **9-Verbs** GUI is the classic LucasArts-style interface: a panel at the bottom of the screen with
 a row of verb buttons. The player picks a verb, then clicks on an object to apply it.
 
@@ -52,6 +54,8 @@ character walk to the clicked point.
 
 ## Layout
 
+![9Verb GUI commands](../../../assets/images/guides/gui/9_verb_gui-commands.png "9Verb GUI commands")
+
 The GUI is dominated by the **9VerbPanel** at the bottom, which contains the verb buttons, the
 inventory, and the button that opens the settings popup. Above the panel sit the **HoverText**, the
 **DialogOverhead**, the **DialogMenu** and the **SystemText** components.
@@ -60,6 +64,8 @@ The available popups are **9VerbSettingsPopup**, **SaveAndLoadPopup**, **History
 **9VerbQuitPopup**.
 
 ## Inventory
+
+![9Verb GUI inventory](../../../assets/images/guides/gui/9_verb_gui-inventory.png "9Verb GUI inventory")
 
 - Always visible, in the bottom-right corner of the **9VerbPanel**.
 - A grid of 16 slots (`number_of_slots`), in 4 columns (`columns`), with 2 rows always visible
@@ -70,11 +76,15 @@ The available popups are **9VerbSettingsPopup**, **SaveAndLoadPopup**, **History
 
 ## Settings
 
+![9Verb GUI settings button](../../../assets/images/guides/gui/9_verb_gui-settings_button.png "9Verb GUI settings button")
+
 The gear button in the middle of the bottom bar opens the **9VerbSettingsPopup**, which offers save, load,
 history and quit buttons, plus a toggle for the hover text style:
 
 - **Classic style** — the text appears centered, at the top of the bottom panel.
 - **Non-classic style** (default) — the text follows the cursor.
+
+![9Verb GUI settings](../../../assets/images/guides/gui/9_verb_gui-settings.png "9Verb GUI settings")
 
 ## Cursor
 
