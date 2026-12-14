@@ -4,6 +4,8 @@ weight: 3044
 
 # Action Bar
 
+![ActionBar GUI sample](../../../assets/images/guides/gui/action_bar_gui-sample.png "ActionBar GUI sample")
+
 The **Action Bar** GUI is inspired by the Sierra SCI interface: a thin bar at the top of the screen,
 with a set of action icons the player cycles through before clicking on an object.
 
@@ -45,6 +47,8 @@ that object`). Override them in `res://game/gui/gui_commands.gd`.
 
 ## Layout
 
+![ActionBar GUI top bar](../../../assets/images/guides/gui/action_bar_gui-top_bar.png "ActionBar GUI top bar")
+
 The GUI is centered on a top bar that appears when the cursor reaches the top of the screen:
 
 - **SierraBar** — the always-visible top bar; it shows the game name on the left, the score on the
@@ -57,7 +61,19 @@ The GUI is centered on a top bar that appears when the cursor reaches the top of
 The available popups are **SierraInventoryPopup**, **SierraSettingsPopup**, **SierraSoundPopup**,
 **TextSettingsPopup**, **SaveAndLoadPopup** and **QuitPopup**.
 
+## Score
+
+![ActionBar GUI score bar](../../../assets/images/guides/gui/action_bar_gui-score_bar.png "ActionBar GUI score bar")
+
+The **SierraBar** keeps a score, displayed as `score/max_score` in the top-right corner. Control it
+from your game scripts through the `add_score()`, `subtract_score()` and `reset_score()` methods of
+the **SierraBar** component.
+
 ## Inventory
+
+![ActionBar GUI inventory button](../../../assets/images/guides/gui/action_bar_gui-top_bar-inventory_button.png "ActionBar GUI inventory button")
+
+![ActionBar GUI inventory](../../../assets/images/guides/gui/action_bar_gui-inventory.png "ActionBar GUI inventory")
 
 - Opened with the briefcase button in the **SierraMenu**.
 - A grid of 20 slots (`number_of_slots`), in 5 columns (`columns`), with 3 rows always visible
@@ -66,11 +82,30 @@ The available popups are **SierraInventoryPopup**, **SierraSettingsPopup**, **Si
   A selected item appears next to the active command and can be used on other items or scene objects
   with the `INTERACT` command.
 
-## Score
+## Settings
 
-The **SierraBar** keeps a score, displayed as `score/max_score` in the top-right corner. Control it
-from your game scripts through the `add_score()`, `subtract_score()` and `reset_score()` methods of
-the **SierraBar** component.
+![ActionBar GUI settings button](../../../assets/images/guides/gui/action_bar_gui-top_bar-settings_button.png "ActionBar GUI settings button")
+
+![ActionBar GUI settings](../../../assets/images/guides/gui/action_bar_gui-settings.png "ActionBar GUI settings")
+
+![ActionBar GUI sound settings](../../../assets/images/guides/gui/action_bar_gui-settings-sound_options.png "ActionBar GUI sound settings")
+
+![ActionBar GUI text settings](../../../assets/images/guides/gui/action_bar_gui-settings-text_options.png "ActionBar GUI text settings")
+
+Move the cursor to the top of the screen to reveal the **SierraMenu**, then select its settings
+button. The **Options** popup provides:
+
+- **Save** and **Load** — open the save/load popup in the corresponding mode. Saving lets the player
+  choose a slot; loading only enables slots that contain a save.
+- **Sound options** — adjust the volume of each audio bus. Selecting **Back** restores the volumes
+  from when the popup was opened.
+- **Text options** — adjust typing speed and whether dialogue advances automatically. The scene also
+  contains a hidden style selector for dialogue placement; it is not shown in the default GUI.
+- **Quit** — opens a confirmation popup. This option is hidden in web builds.
+
+The options open as nested popups, so **Back** returns to the Options popup. Popups can also close by
+clicking outside them. See [GUI components](gui-components.md) for the shared popup behavior and
+other built-in GUI parts.
 
 ## Cursor
 

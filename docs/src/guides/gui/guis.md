@@ -26,6 +26,8 @@ Each template is described in detail on its own page:
 - [9-Verbs](nine-verb.md)
 - [Action Bar](action-bar.md)
 
+For the reusable interface pieces used by these templates, see [GUI components](gui-components.md).
+
 ---
 
 ## How a GUI is created
@@ -83,7 +85,8 @@ Pop-ups that can be closed with a button or by clicking outside them:
 - **SoundSettingsPopup** / **TextSettingsPopup** — audio and dialogue presentation settings.
 
 Template-specific pieces (like the **9VerbPanel**, the **SierraMenu**, or the **SimpleClickBar**) are
-covered on each template's page.
+covered on each template's page. See [GUI components](gui-components.md) for the reusable components
+and popups.
 
 ---
 
