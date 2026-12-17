@@ -26,6 +26,7 @@ const GIZMOS_WALK_TO_POINT_COLOR = "popochiu/gizmos/positions/walk_to_point_colo
 const GIZMOS_LOOK_AT_POINT_COLOR = "popochiu/gizmos/positions/look_at_point_color"
 const GIZMOS_DIALOG_POS_COLOR = "popochiu/gizmos/positions/dialog_position_color"
 const GIZMOS_MARKER_POS_COLOR = "popochiu/gizmos/positions/marker_position_color"
+const GIZMOS_HOTSPOT_BEACON_POS_COLOR = "popochiu/gizmos/positions/hotspot_beacon_position_color"
 # --- Polygon gizmo settings ---
 const GIZMOS_POLY_VERTEX_HANDLER_SIZE = "popochiu/gizmos/polygons/polygon_vertex_handler_size"
 const GIZMOS_POLY_ENABLE_UNSELECTED_WA = "popochiu/gizmos/polygons/enable_unselected_walkable_area_polygons"
@@ -48,6 +49,7 @@ static var defaults := {
 	GIZMOS_LOOK_AT_POINT_COLOR: Color.RED,
 	GIZMOS_DIALOG_POS_COLOR: Color.MAGENTA,
 	GIZMOS_MARKER_POS_COLOR: Color.CYAN,
+	GIZMOS_HOTSPOT_BEACON_POS_COLOR: Color.GOLD,
 	TOOLBAR_APPLY_COLORS_TO_BUTTONS: true,
 	TOOLBAR_COMPACT_MODE: false,
 	GIZMOS_HANDLER_SIZE: 32,
@@ -94,6 +96,7 @@ static func initialize_editor_settings() -> void:
 	_initialize_editor_setting(GIZMOS_LOOK_AT_POINT_COLOR, TYPE_COLOR)
 	_initialize_editor_setting(GIZMOS_DIALOG_POS_COLOR, TYPE_COLOR)
 	_initialize_editor_setting(GIZMOS_MARKER_POS_COLOR, TYPE_COLOR)
+	_initialize_editor_setting(GIZMOS_HOTSPOT_BEACON_POS_COLOR, TYPE_COLOR)
 	# --- Polygon gizmo settings ---
 	_initialize_editor_setting(GIZMOS_POLY_ENABLE_UNSELECTED_WA, TYPE_BOOL)
 	_initialize_editor_setting(GIZMOS_POLY_ENABLE_UNSELECTED_INT, TYPE_BOOL)

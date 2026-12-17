@@ -8,6 +8,7 @@ enum {
 	LOOK_AT_POINT,
 	BASELINE,
 	DIALOG_POS,
+	HOTSPOT_BEACON_POS,
 	MARKER_POS,
 	INTERACTION_POLYGON,
 	OBSTACLE_POLYGON,
@@ -67,6 +68,9 @@ func _enter_tree() -> void:
 	)
 	PopochiuEditorHelper.signal_bus.interaction_polygon_autotraced.connect(
 		_on_interaction_polygon_autotraced
+	)
+	PopochiuEditorHelper.signal_bus.hotspot_beacon_changed.connect(
+		_on_hotspot_beacon_changed
 	)
 
 #endregion
@@ -224,6 +228,7 @@ func _init_theme_settings() -> void:
 		LOOK_AT_POINT: PopochiuEditorConfig.GIZMOS_LOOK_AT_POINT_COLOR,
 		BASELINE: PopochiuEditorConfig.GIZMOS_BASELINE_COLOR,
 		DIALOG_POS: PopochiuEditorConfig.GIZMOS_DIALOG_POS_COLOR,
+		HOTSPOT_BEACON_POS: PopochiuEditorConfig.GIZMOS_HOTSPOT_BEACON_POS_COLOR,
 		MARKER_POS: PopochiuEditorConfig.GIZMOS_MARKER_POS_COLOR
 	}
 	# Set default font from editor
@@ -251,7 +256,7 @@ func _on_gizmo_settings_changed() -> void:
 
 func _on_gizmo_visibility_changed(gizmo_id: int, visibility: bool) -> void:
 	# The visibility enum values match between plugin and clickable manager
-	if gizmo_id <= DIALOG_POS:
+	if gizmo_id <= HOTSPOT_BEACON_POS:
 		_clickable_manager.set_gizmo_visibility(gizmo_id, visibility)
 	# The MARKER_POS enum value is different between the two systems
 	elif gizmo_id == MARKER_POS:
@@ -299,6 +304,11 @@ func _on_interaction_polygon_autotraced(polygon_node: CollisionPolygon2D) -> voi
 	# The autotrace wrote a new polygon directly onto polygon_node.
 	# Mark only that node's gizmo dirty so it re-reads on the next draw, then force a redraw.
 	_polygon_manager.mark_dirty_for_node(polygon_node)
+	update_overlays()
+
+
+func _on_hotspot_beacon_changed() -> void:
+	# The hotspot beacon was moved programmatically (e.g. snapped to the centroid).
 	update_overlays()
 
 #endregion

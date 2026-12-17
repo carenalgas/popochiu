@@ -61,6 +61,23 @@ var dialog_style := 0
 ## how to make the scenes moved to [code]res://game/gui[/code] inherit from the
 ## source ones.
 var dev_use_addon_template := false
+## Whether players can reveal the hotspot beacons in the current room.
+var hotspot_beacons_enabled := true
+## Name of the [b]HotspotBeacons[/b] child used for every clickable when no other variant applies.
+var hotspot_beacons_default_variant := "default"
+## Name of the [b]HotspotBeacons[/b] child used for [PopochiuProp]s. Empty uses the default variant.
+var hotspot_beacons_prop_variant := ""
+## Name of the [b]HotspotBeacons[/b] child used for [PopochiuHotspot]s. Empty uses the default
+## variant.
+var hotspot_beacons_hotspot_variant := ""
+## Name of the [b]HotspotBeacons[/b] child used for [PopochiuCharacter]s. Empty uses the default
+## variant.
+var hotspot_beacons_character_variant := ""
+## Color of the overlay shown behind hotspot beacons while they are revealed.
+var hotspot_beacons_overlay_color := Color(0, 0, 0, 0.4)
+## Visual style of the built-in hotspot beacon animation when the GUI catalog has no match.
+## See [enum PopochiuConfig.HotspotBeaconDefaultStyle].
+var hotspot_beacons_default_style := 0
 
 
 #region Godot ######################################################################################
@@ -74,6 +91,13 @@ func _init() -> void:
 	tl_room_transition = PopochiuConfig.get_tl_default_room_transition()
 	tl_room_transition_duration = PopochiuConfig.get_tl_room_transition_duration()
 	show_tl_in_first_room = PopochiuConfig.should_show_tl_in_first_room()
+	hotspot_beacons_enabled = PopochiuConfig.is_hotspot_beacons_enabled()
+	hotspot_beacons_default_variant = PopochiuConfig.get_hotspot_beacons_default_variant()
+	hotspot_beacons_prop_variant = PopochiuConfig.get_hotspot_beacons_prop_variant()
+	hotspot_beacons_hotspot_variant = PopochiuConfig.get_hotspot_beacons_hotspot_variant()
+	hotspot_beacons_character_variant = PopochiuConfig.get_hotspot_beacons_character_variant()
+	hotspot_beacons_overlay_color = PopochiuConfig.get_hotspot_beacons_overlay_color()
+	hotspot_beacons_default_style = PopochiuConfig.get_hotspot_beacons_default_style()
 	
 	# ---- Dialogs ---------------------------------------------------------------------------------
 	text_speed = PopochiuConfig.get_text_speed()

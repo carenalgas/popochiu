@@ -59,6 +59,8 @@ var hovered: PopochiuClickable = null : get = get_hovered, set = set_hovered
 var settings := PopochiuSettings.new()
 ## Reference to the [PopochiuAudioManager].
 var am: PopochiuAudioManager = null
+## Reference to the [PopochiuHotspotBeacons] layer that renders hotspot beacons over the room.
+var hotspot_beacons: PopochiuHotspotBeacons = null
 # NOTE: This might not just be a boolean, but there could be an array that puts the calls to queue
 # in an Array and executes them in order. Or perhaps it could be something that allows for more
 # dynamism, such as putting one queue to execute during the execution of another one.
@@ -161,6 +163,11 @@ func _ready() -> void:
 	$GraphicInterfaceLayer.add_child(gui)
 	$TransitionsLayer.add_child(PopochiuUtils.t.tl)
 	add_child(am)
+
+	# Create the layer that renders hotspot beacons between the room and the GUI.
+	hotspot_beacons = PopochiuHotspotBeacons.new()
+	hotspot_beacons.name = "HotspotBeaconsLayer"
+	add_child(hotspot_beacons)
 	
 	# Load the Player-controlled Character (PC)
 	PopochiuCharactersHelper.define_player()

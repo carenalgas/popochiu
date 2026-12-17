@@ -10,6 +10,12 @@ enum DialogStyle {
 	#BUBBLE_ABOVE_CHARACTER, # TODO: Create a GUI node to make this option available
 }
 
+enum HotspotBeaconDefaultStyle {
+	AUTO,
+	RETRO,
+	HIGH_RES,
+}
+
 # Thanks to @drbloop for providing the bases of the new approach for moving the popochiu settings to
 # Godot's ProjectSettings instead of using a Resource file.
 # ---- GUI -----------------------------------------------------------------------------------------
@@ -24,6 +30,14 @@ const TL_DEFAULT_CUTSCENE_TRANSITION = "popochiu/gui/transition_layer/default_cu
 const TL_CUTSCENE_TRANSITION_MODE = "popochiu/gui/transition_layer/cutscene_transition_mode"
 const TL_SKIP_CUTSCENE_TIME = "popochiu/gui/transition_layer/skip_cutscene_time"
 const TL_IN_FIRST_ROOM = "popochiu/gui/transition_layer/show_transition_layer_in_first_room"
+# ---- GUI / Hotspot beacons -----------------------------------------------------------------------
+const HOTSPOT_BEACONS_ENABLED = "popochiu/gui/hotspot_beacons/enabled"
+const HOTSPOT_BEACONS_DEFAULT_VARIANT = "popochiu/gui/hotspot_beacons/default_variant"
+const HOTSPOT_BEACONS_PROP_VARIANT = "popochiu/gui/hotspot_beacons/variant_prop"
+const HOTSPOT_BEACONS_HOTSPOT_VARIANT = "popochiu/gui/hotspot_beacons/variant_hotspot"
+const HOTSPOT_BEACONS_CHARACTER_VARIANT = "popochiu/gui/hotspot_beacons/variant_character"
+const HOTSPOT_BEACONS_OVERLAY_COLOR = "popochiu/gui/hotspot_beacons/overlay_color"
+const HOTSPOT_BEACONS_DEFAULT_STYLE = "popochiu/gui/hotspot_beacons/default_style"
 
 # ---- Dialogs -------------------------------------------------------------------------------------
 const TEXT_SPEED = "popochiu/dialogs/text_speed"
@@ -96,6 +110,13 @@ static var defaults := {
 	TL_FADE_COLOR: Color.BLACK,
 	TL_SKIP_CUTSCENE_TIME: 0.2,
 	TL_IN_FIRST_ROOM: false,
+	HOTSPOT_BEACONS_ENABLED: true,
+	HOTSPOT_BEACONS_DEFAULT_VARIANT: "default",
+	HOTSPOT_BEACONS_PROP_VARIANT: "",
+	HOTSPOT_BEACONS_HOTSPOT_VARIANT: "",
+	HOTSPOT_BEACONS_CHARACTER_VARIANT: "",
+	HOTSPOT_BEACONS_OVERLAY_COLOR: Color(0, 0, 0, 0.4),
+	HOTSPOT_BEACONS_DEFAULT_STYLE: HotspotBeaconDefaultStyle.AUTO,
 	TL_DEFAULT_ROOM_TRANSITION: "Fade",
 	TL_ROOM_TRANSITION_MODE_ENTER: PopochiuTransitionLayer.PLAY_MODE.IN,
 	TL_ROOM_TRANSITION_MODE_LEAVE: PopochiuTransitionLayer.PLAY_MODE.OUT,
@@ -181,6 +202,16 @@ static func initialize_project_settings() -> void:
 		TYPE_INT,
 		PROPERTY_HINT_ENUM,
 		_get_enum_hint(PopochiuTransitionLayer.PLAY_MODE)
+	)
+	# Hotspot beacons
+	_initialize_project_setting(HOTSPOT_BEACONS_ENABLED, TYPE_BOOL)
+	_initialize_project_setting(HOTSPOT_BEACONS_DEFAULT_VARIANT, TYPE_STRING)
+	_initialize_project_setting(HOTSPOT_BEACONS_PROP_VARIANT, TYPE_STRING)
+	_initialize_project_setting(HOTSPOT_BEACONS_HOTSPOT_VARIANT, TYPE_STRING)
+	_initialize_project_setting(HOTSPOT_BEACONS_CHARACTER_VARIANT, TYPE_STRING)
+	_initialize_project_setting(HOTSPOT_BEACONS_OVERLAY_COLOR, TYPE_COLOR)
+	_initialize_project_setting(
+		HOTSPOT_BEACONS_DEFAULT_STYLE, TYPE_INT, PROPERTY_HINT_ENUM, "Auto,Retro,High Res"
 	)
 
 
@@ -307,6 +338,35 @@ static func get_tl_default_cutscene_transition() -> String:
 
 static func get_tl_cutscene_transition_mode() -> int:
 	return _get_project_setting(TL_CUTSCENE_TRANSITION_MODE)
+
+
+# ---- GUI / Hotspot beacons -----------------------------------------------------------------------
+static func is_hotspot_beacons_enabled() -> bool:
+	return _get_project_setting(HOTSPOT_BEACONS_ENABLED)
+
+
+static func get_hotspot_beacons_default_variant() -> String:
+	return _get_project_setting(HOTSPOT_BEACONS_DEFAULT_VARIANT)
+
+
+static func get_hotspot_beacons_prop_variant() -> String:
+	return _get_project_setting(HOTSPOT_BEACONS_PROP_VARIANT)
+
+
+static func get_hotspot_beacons_hotspot_variant() -> String:
+	return _get_project_setting(HOTSPOT_BEACONS_HOTSPOT_VARIANT)
+
+
+static func get_hotspot_beacons_character_variant() -> String:
+	return _get_project_setting(HOTSPOT_BEACONS_CHARACTER_VARIANT)
+
+
+static func get_hotspot_beacons_overlay_color() -> Color:
+	return _get_project_setting(HOTSPOT_BEACONS_OVERLAY_COLOR)
+
+
+static func get_hotspot_beacons_default_style() -> int:
+	return _get_project_setting(HOTSPOT_BEACONS_DEFAULT_STYLE)
 
 
 # ---- Dialogs -------------------------------------------------------------------------------------

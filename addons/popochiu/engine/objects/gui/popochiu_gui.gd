@@ -13,6 +13,8 @@ extends Control
 const UNSELECTED_ALPHA = 0.5
 ## The alpha value ([code]modulate.a[/code]) to set to GUI components when they are selected.
 const SELECTED_ALPHA = 1.0
+## Name of the child node that holds the hotspot beacon variants in a GUI scene.
+const HOTSPOT_BEACONS_NODE_NAME := "HotspotBeacons"
 
 ## Stack of opened popups.
 var popups_stack := []
@@ -62,6 +64,13 @@ func _ready():
 		# Adjust nodes with a "text" property that is a String in order to try to prevent glitches
 		# when rendering its font
 		_adjust_nodes_text(get_children())
+
+	# The default trigger is a child node so templates and custom GUIs can override or replace it
+	# without fighting over `_input` / `_unhandled_input` in their own scripts.
+	if not has_node("HotspotBeaconsTrigger"):
+		var trigger := PopochiuHotspotBeaconsTrigger.new()
+		trigger.name = "HotspotBeaconsTrigger"
+		add_child(trigger)
 
 
 #endregion
@@ -193,6 +202,19 @@ func _on_game_loaded(loaded_game: Dictionary) -> void:
 	PopochiuUtils.g.load_feedback_finished.emit()
 
 
+## Called when the default hotspot beacons trigger is pressed (holding the
+## [code]popochiu-show-hotspot-beacons[/code] action or two fingers on screen).
+## Override it to customize how players reveal hotspot beacons.
+func _on_hotspot_beacons_trigger_pressed() -> void:
+	PopochiuUtils.g.show_hotspot_beacons()
+
+
+## Called when the default hotspot beacons trigger is released.
+## Override it to customize how players hide hotspot beacons.
+func _on_hotspot_beacons_trigger_released() -> void:
+	PopochiuUtils.g.hide_hotspot_beacons()
+
+
 ## Called by [b]cursor.gd[/b] to get the name of the cursor texture to show.
 func _get_cursor_name() -> String:
 	return ""
@@ -216,6 +238,27 @@ func get_component(component_name: String) -> Control:
 ## Returns the name of the cursor texture to show. [code]"normal"[/code] is returned by default.
 func get_cursor_name() -> String:
 	return "normal" if _get_cursor_name().is_empty() else _get_cursor_name()
+
+
+## Returns the hotspot beacon catalog as a [Dictionary] mapping variant names to the
+## [AnimatedSprite2D] nodes under the [b]HotspotBeacons[/b] child of this GUI scene. Returns an
+## empty [Dictionary] when the GUI has no [b]HotspotBeacons[/b] node.
+## Override it in custom GUIs to build the catalog in code.
+func get_hotspot_beacon_catalog() -> Dictionary:
+	var catalog := {}
+	var container := get_node_or_null(HOTSPOT_BEACONS_NODE_NAME)
+
+	if container == null:
+		container = find_child(HOTSPOT_BEACONS_NODE_NAME, true, false)
+
+	if container == null:
+		return catalog
+
+	for child in container.get_children():
+		if child is AnimatedSprite2D and child.sprite_frames != null:
+			catalog[String(child.name)] = child
+
+	return catalog
 
 
 func on_hidden() -> void:

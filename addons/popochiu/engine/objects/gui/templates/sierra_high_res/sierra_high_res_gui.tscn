@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://bl2t2w5i2rore"]
+[gd_scene load_steps=25 format=3 uid="uid://bl2t2w5i2rore"]
 
 [ext_resource type="Theme" uid="uid://b07cwfxxc53e5" path="res://addons/popochiu/engine/objects/gui/resources/base_gui_theme_high_res.tres" id="1_rtj5u"]
 [ext_resource type="Script" uid="uid://bcmg4g3bv1n4q" path="res://addons/popochiu/engine/objects/gui/templates/sierra_high_res/sierra_high_res_gui.gd" id="2_h2ksh"]
@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" uid="uid://tmrvyuo27eob" path="res://addons/popochiu/engine/objects/gui/components/popups/text_settings_popup_high_res/text_settings_popup_high_res.tscn" id="12_rtj5u"]
 [ext_resource type="PackedScene" uid="uid://27jplvohunat" path="res://addons/popochiu/engine/objects/gui/components/popups/save_and_load_popup_high_res/save_and_load_popup_high_res.tscn" id="13_rtj5u"]
 [ext_resource type="PackedScene" uid="uid://60e6w0fb7wo0" path="res://addons/popochiu/engine/objects/gui/components/popups/quit_popup_high_res/quit_popup_high_res.tscn" id="14_h2ksh"]
+[ext_resource type="SpriteFrames" path="res://addons/popochiu/engine/objects/gui/resources/hotspot_beacons/hotspot_beacon_default_high_res.tres" id="hb_frames"]
+[ext_resource type="SpriteFrames" path="res://addons/popochiu/engine/objects/gui/resources/hotspot_beacons/hotspot_beacon_exit_high_res.tres" id="hb_exit_frames"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_h2ksh"]
 atlas = ExtResource("3_rtj5u")
@@ -174,3 +176,12 @@ layout_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="HotspotBeacons" type="Node2D" parent="."]
+visible = false
+
+[node name="default" type="AnimatedSprite2D" parent="HotspotBeacons"]
+sprite_frames = ExtResource("hb_frames")
+
+[node name="exit" type="AnimatedSprite2D" parent="HotspotBeacons"]
+sprite_frames = ExtResource("hb_exit_frames")
