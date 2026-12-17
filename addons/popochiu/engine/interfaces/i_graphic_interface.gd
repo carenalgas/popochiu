@@ -70,6 +70,13 @@ signal popup_requested(script_name: StringName)
 signal dialog_options_shown
 ## Emitted after a game is loaded and the GUI has finished showing any notification.
 signal load_feedback_finished
+## Emitted after [method show_hotspot_beacons] reveals the hotspot beacons in the current room.
+signal hotspot_beacons_shown
+## Emitted after [method hide_hotspot_beacons] hides the hotspot beacons.
+signal hotspot_beacons_hidden
+
+## Whether the hotspot beacons are currently visible.
+var hotspot_beacons_visible := false
 
 ## Whether the GUI is currently blocked.
 var is_blocked := false
@@ -185,6 +192,50 @@ func get_cursor_name() -> String:
 	if not is_instance_valid(gui): return ""
 	
 	return gui.get_cursor_name()
+
+
+## Shows a hotspot beacon over every enabled [PopochiuClickable] in the current room.
+## Beacons are drawn at each object's [member PopochiuClickable.hotspot_beacon_pos] using the
+## variant from the GUI catalog or the built-in default animation. Does nothing when hotspot
+## beacons are disabled in Project Settings.
+##
+## Usage:
+## [codeblock]
+## G.show_hotspot_beacons()
+## [/codeblock]
+func show_hotspot_beacons() -> void:
+	if hotspot_beacons_visible:
+		return
+
+	if not PopochiuUtils.e.settings.hotspot_beacons_enabled:
+		return
+
+	if not is_instance_valid(PopochiuUtils.e.hotspot_beacons):
+		return
+
+	PopochiuUtils.e.hotspot_beacons.show_hotspot_beacons()
+	hotspot_beacons_visible = true
+	hotspot_beacons_shown.emit()
+
+
+## Hides the hotspot beacons and emits [signal hotspot_beacons_hidden] when they were visible.
+func hide_hotspot_beacons() -> void:
+	if is_instance_valid(PopochiuUtils.e.hotspot_beacons):
+		PopochiuUtils.e.hotspot_beacons.hide_hotspot_beacons()
+
+	if not hotspot_beacons_visible:
+		return
+
+	hotspot_beacons_visible = false
+	hotspot_beacons_hidden.emit()
+
+
+## Toggles the visibility of the hotspot beacons.
+func toggle_hotspot_beacons() -> void:
+	if hotspot_beacons_visible:
+		hide_hotspot_beacons()
+	else:
+		show_hotspot_beacons()
 
 
 #endregion

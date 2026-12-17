@@ -23,6 +23,11 @@ const CURSOR := preload("res://addons/popochiu/engine/cursor/cursor.gd")
 @export var walk_to_point := Vector2.ZERO
 ## The [Vector2] position where characters will turn looking at the object.
 @export var look_at_point := Vector2.ZERO
+## The [Vector2] position where the hotspot beacon is drawn, relative to the object.
+@export var hotspot_beacon_pos := Vector2.ZERO
+## Name of the [b]HotspotBeacons[/b] child to use as this object's beacon, from the GUI scene.
+## Leave empty to use the default variant from Project Settings.
+@export var hotspot_beacon_variant := ""
 ## The cursor to use when the mouse hovers the object.
 @export var cursor: CURSOR.Type = CURSOR.Type.NONE
 ## Whether the object will be rendered always above other objects in the room.
@@ -41,6 +46,9 @@ signal movement_ended
 
 ## The [PopochiuRoom] to which the object belongs.
 var room: Node2D = null: set = set_room
+## The [Vector2] center of the [b]InteractionPolygon[/b] in the object's local coordinates.
+## Use [method update_centroid] to recalculate it after changing the polygon.
+var centroid := Vector2.ZERO
 ## The number of times this object has been left-clicked.
 var times_clicked := 0
 ## The number of times this object has been double-clicked.
@@ -90,6 +98,8 @@ func _ready():
 			get_node("InteractionPolygon").polygon = interaction_polygon
 			get_node("InteractionPolygon").position = interaction_polygon_position
 
+		update_centroid()
+
 		# If we are in the editor, we're done
 		return
 
@@ -101,6 +111,8 @@ func _ready():
 	):
 		get_node("InteractionPolygon").polygon = interaction_polygon
 		get_node("InteractionPolygon").position = interaction_polygon_position
+
+	update_centroid()
 
 	visibility_changed.connect(_toggle_input)
 
@@ -117,6 +129,7 @@ func _notification(event: int) -> void:
 	if event == NOTIFICATION_EDITOR_PRE_SAVE:
 		interaction_polygon = get_node("InteractionPolygon").polygon
 		interaction_polygon_position = get_node("InteractionPolygon").position
+		update_centroid()
 
 
 #endregion
@@ -239,6 +252,23 @@ func queue_disable_clickable() -> Callable:
 func disable_clickable() -> void:
 	clickable = false
 	input_pickable = false
+
+
+## Recalculates [member centroid] from the [b]InteractionPolygon[/b] child polygon.
+func update_centroid() -> void:
+	var polygon_node := get_node_or_null("InteractionPolygon") as CollisionPolygon2D
+
+	if polygon_node == null or polygon_node.polygon.is_empty():
+		centroid = Vector2.ZERO
+		return
+
+	# Transform the polygon to this object's local space so the centroid is independent of the
+	# polygon node's offset, rotation, or scale.
+	var points := PackedVector2Array()
+	for point in polygon_node.polygon:
+		points.append(polygon_node.transform * point)
+
+	centroid = _compute_polygon_centroid(points)
 
 
 ## Returns the [member description] of the node translated via [method Object.tr].
@@ -494,6 +524,33 @@ func set_room(value: Node2D) -> void:
 #endregion
 
 #region Private ####################################################################################
+# Area-weighted polygon centroid. Degenerate polygons fall back to the average of their vertices.
+static func _compute_polygon_centroid(points: PackedVector2Array) -> Vector2:
+	if points.is_empty():
+		return Vector2.ZERO
+
+	var area_sum := 0.0
+	var weighted_sum := Vector2.ZERO
+	var average := Vector2.ZERO
+
+	for idx in points.size():
+		var current := points[idx]
+		var next := points[(idx + 1) % points.size()]
+		var cross := current.x * next.y - next.x * current.y
+
+		area_sum += cross
+		weighted_sum += (current + next) * cross
+		average += current
+
+	area_sum *= 0.5
+	average /= points.size()
+
+	if is_zero_approx(area_sum):
+		return average
+
+	return weighted_sum / (6.0 * area_sum)
+
+
 # Increments the usage count for the specified command
 func _increment_command_count(command_id: int) -> void:
 	_command_usage_count.get_or_add(command_id, 0)

@@ -188,8 +188,16 @@ static func copy_components(source_scene_path: String, is_gui_game_scene := fals
 		EditorInterface.get_resource_filesystem().scan()
 		await EditorInterface.get_resource_filesystem().filesystem_changed
 		
-		# Repeat the process for each of the dependencies of the .tscn resources
-		if source_file_path.get_extension() == "tscn":
+		# Repeat the process for each of the dependencies of scenes and non-theme resources.
+		# Themes are handled by the special `_theme` mapping above and keep referencing the
+		# addon assets.
+		if (
+			source_file_path.get_extension() == "tscn"
+			or (
+				source_file_path.get_extension() == "tres"
+				and not "_theme" in source_file_path
+			)
+		):
 			await copy_components(source_file_path)
 	
 	if is_gui_game_scene:

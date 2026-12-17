@@ -19,6 +19,8 @@ var _passive_scope: int = PopochiuGizmoPlugin.PASSIVE_SCOPE_SELECTED
 @onready var btn_walk_to_point: Button = %BtnWalkToPoint
 @onready var btn_look_at_point: Button = %BtnLookAtPoint
 @onready var btn_dialog_pos: Button = %BtnDialogPos
+@onready var btn_hotspot_beacon: Button = %BtnHotspotBeacon
+@onready var btn_hotspot_beacon_centroid: Button = %BtnHotspotBeaconCentroid
 @onready var btn_interaction_polygon: Button = %BtnInteractionPolygon
 @onready var btn_obstacle_polygon: Button = %BtnObstaclePolygon
 @onready var btn_passive_scope: Button = %BtnPassiveScope
@@ -45,6 +47,8 @@ func _ready() -> void:
 	btn_walk_to_point.pressed.connect(_toggle_walk_to_point_visibility)
 	btn_look_at_point.pressed.connect(_toggle_look_at_point_visibility)
 	btn_dialog_pos.pressed.connect(_toggle_dialog_pos_visibility)
+	btn_hotspot_beacon.pressed.connect(_toggle_hotspot_beacon_visibility)
+	btn_hotspot_beacon_centroid.pressed.connect(_snap_hotspot_beacon_to_centroid)
 	btn_interaction_polygon.pressed.connect(_toggle_interaction_polygon_visibility)
 	btn_obstacle_polygon.pressed.connect(_toggle_obstacle_polygon_visibility)
 	btn_passive_scope.pressed.connect(_toggle_passive_scope)
@@ -128,6 +132,41 @@ func _toggle_dialog_pos_visibility() -> void:
 		PopochiuGizmoPlugin.DIALOG_POS,
 		btn_dialog_pos.button_pressed
 	)
+
+
+func _toggle_hotspot_beacon_visibility() -> void:
+	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+		PopochiuGizmoPlugin.HOTSPOT_BEACON_POS,
+		btn_hotspot_beacon.button_pressed
+	)
+
+
+# Moves the hotspot beacon to the clickable's interaction polygon centroid as a single undoable
+# action, so devs can fix the placement without dragging the gizmo manually.
+func _snap_hotspot_beacon_to_centroid() -> void:
+	if not _active_popochiu_object is PopochiuClickable:
+		return
+
+	var clickable := _active_popochiu_object as PopochiuClickable
+	clickable.update_centroid()
+
+	if clickable.hotspot_beacon_pos.is_equal_approx(clickable.centroid):
+		return
+
+	PopochiuEditorHelper.undo_redo.create_action("Snap hotspot beacon to centroid")
+	PopochiuEditorHelper.undo_redo.add_do_property(
+		clickable, "hotspot_beacon_pos", clickable.centroid
+	)
+	PopochiuEditorHelper.undo_redo.add_undo_property(
+		clickable, "hotspot_beacon_pos", clickable.hotspot_beacon_pos
+	)
+	PopochiuEditorHelper.undo_redo.add_do_method(
+		PopochiuEditorHelper.signal_bus, "emit_signal", "hotspot_beacon_changed"
+	)
+	PopochiuEditorHelper.undo_redo.add_undo_method(
+		PopochiuEditorHelper.signal_bus, "emit_signal", "hotspot_beacon_changed"
+	)
+	PopochiuEditorHelper.undo_redo.commit_action()
 
 
 # Toggle the interaction polygon gizmo visibility via the signal bus.
@@ -266,6 +305,7 @@ func _set_toolbar_buttons_color() -> void:
 		_reset_toolbar_button_color(btn_walk_to_point)
 		_reset_toolbar_button_color(btn_look_at_point)
 		_reset_toolbar_button_color(btn_dialog_pos)
+		_reset_toolbar_button_color(btn_hotspot_beacon)
 		_reset_toolbar_button_color(btn_interaction_polygon)
 		_reset_toolbar_button_color(btn_obstacle_polygon)
 		_reset_toolbar_button_color(btn_walkable_area_polygon)
@@ -296,6 +336,11 @@ func _set_toolbar_buttons_color() -> void:
 		btn_dialog_pos,
 		PopochiuEditorConfig.get_editor_setting(
 			PopochiuEditorConfig.GIZMOS_DIALOG_POS_COLOR)
+	)
+	_set_toolbar_button_color(
+		btn_hotspot_beacon,
+		PopochiuEditorConfig.get_editor_setting(
+			PopochiuEditorConfig.GIZMOS_HOTSPOT_BEACON_POS_COLOR)
 	)
 	# Treated as a special case because walkable areas polygons have a different color
 	# from clickables and characters
@@ -360,6 +405,8 @@ func _set_buttons_visibility() -> void:
 	btn_walk_to_point.hide()
 	btn_look_at_point.hide()
 	btn_dialog_pos.hide()
+	btn_hotspot_beacon.hide()
+	btn_hotspot_beacon_centroid.hide()
 	btn_interaction_polygon.hide()
 	btn_trace_interaction_polygon.hide()
 	btn_obstacle_polygon.hide()
@@ -434,6 +481,8 @@ func _set_buttons_visibility() -> void:
 			btn_baseline.show()
 			btn_walk_to_point.show()
 			btn_look_at_point.show()
+			btn_hotspot_beacon.show()
+			btn_hotspot_beacon_centroid.show()
 		# Props may be obstacles on the navigation area.
 		if _active_popochiu_object is PopochiuProp:
 			btn_obstacle_polygon.show()
@@ -464,6 +513,7 @@ func _reset_buttons_state() -> void:
 	btn_walk_to_point.set_pressed_no_signal(true)
 	btn_look_at_point.set_pressed_no_signal(true)
 	btn_dialog_pos.set_pressed_no_signal(true)
+	btn_hotspot_beacon.set_pressed_no_signal(true)
 	_passive_scope = PopochiuGizmoPlugin.PASSIVE_SCOPE_SELECTED
 	_update_passive_scope_button_visuals()
 	# Polygon overlay buttons start from editor settings for unselected objects.
