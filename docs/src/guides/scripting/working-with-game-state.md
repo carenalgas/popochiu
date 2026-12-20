@@ -51,7 +51,7 @@ The engine owns a [PopochiuGameState](scripting-reference/engine/PopochiuGameSta
 - While a room is live, its scene is the source of truth. The stored room snapshot is invalidated and never read.
 - When a room is unloaded, `PopochiuGameState` captures its custom properties, children, character transforms, and visit counter.
 - When the room is loaded again, `PopochiuGameState` applies that snapshot and then discards it.
-- Dialogs remain `.tres` resources. `PopochiuGameState` snapshots their runtime state so it can be saved and loaded.
+- Dialogs are `.tres` resources, not GDScript classes. `PopochiuGameState` snapshots their runtime state so it can be saved and loaded.
 - Globals class script properties are captured automatically. In addition the class exposes save/load hooks to implement custom logic.
 - Save/load asks `PopochiuGameState` for a merged snapshot of live and stored objects.
 
