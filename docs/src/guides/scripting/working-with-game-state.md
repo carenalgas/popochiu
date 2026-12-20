@@ -46,16 +46,18 @@ Rooms also track visit metadata:
 
 ### Snapshot ownership: PopochiuGameState
 
-The engine owns a [PopochiuGameState](scripting-reference/engine/PopochiuGameState.md) instance at `E.game_state`. It is the only persistence service for rooms, characters, and inventory items:
+The engine owns a [PopochiuGameState](scripting-reference/engine/PopochiuGameState.md) instance at `E.game_state`. It is the only persistence service for rooms, characters, inventory items, dialogs, and Globals:
 
 - While a room is live, its scene is the source of truth. The stored room snapshot is invalidated and never read.
 - When a room is unloaded, `PopochiuGameState` captures its custom properties, children, character transforms, and visit counter.
 - When the room is loaded again, `PopochiuGameState` applies that snapshot and then discards it.
+- Dialogs are `.tres` resources, not GDScript classes. `PopochiuGameState` snapshots their runtime state so it can be saved and loaded.
+- Globals class script properties are captured automatically. In addition the class exposes save/load hooks to implement custom logic.
 - Save/load asks `PopochiuGameState` for a merged snapshot of live and stored objects.
 
 There are no `R.rooms_states`, `C.characters_states`, or `I.items_states` containers anymore, and no per-object data resources. Use the live objects, or `E.game_state` when you need to inspect persistence snapshots.
 
-Existing save files keep loading: the old room, character, and inventory item sections are mapped into `PopochiuGameState` snapshots when the game starts.
+Existing save files keep loading: the old room, character, inventory item, dialog, and Globals sections are mapped into `PopochiuGameState` snapshots when the game starts.
 
 ---
 
@@ -122,7 +124,7 @@ func _on_item_used(item: PopochiuInventoryItem) -> void:
 		await C.player.say("Much better!")
 ```
 
-Dialogs remain resource-based (`.tres`), because the resource itself defines the dialog tree. Their `.tres` files are not state containers.
+Dialogs remain resource-based (`.tres`), because the resource itself defines the dialog tree. Their `.tres` files are not state containers, but Popochiu snapshots their runtime state (option flags and custom data) when saving.
 
 !!! note
 	Older projects accessed custom state through `R.LivingRoom.state.door_unlocked` or similar. Popochiu still accepts that form at runtime and prints a deprecation warning, but new code should use the object directly.
@@ -276,7 +278,7 @@ This example is a bit more advanced, but it shows how far you can stretch the cl
 
 ### Globals persistence
 
-Much like any other state variables, `Globals` properties of safe types (`bool`, `int`, `float`, `String`) are automatically saved and loaded.
+Much like any other state variables, `Globals` properties of safe types (`bool`, `int`, `float`, `String`) are automatically saved and loaded. `Globals` is part of the same `E.game_state` snapshot as rooms, characters, inventory items, and dialogs.
 
 If you need to persist complex data on `Globals`, add `on_save()` and `on_load()` methods to `res://game/popochiu_globals.gd`. Unlike object scripts, these methods are **not stubbed out** for you: you need to add them yourself. They are **public** (no leading underscore), because `Globals` extends `Node`:
 

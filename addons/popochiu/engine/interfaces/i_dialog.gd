@@ -33,6 +33,10 @@ extends Node
 ## [/codeblock]
 
 
+# Option identity and authored rendering configuration are not runtime state; saves must not
+# overwrite them.
+const OPTION_IGNORE_PROPERTIES := ["id", "always_on"]
+
 ## Emitted when [param dlg] starts playing.
 signal dialog_started(dlg: PopochiuDialog)
 ## Emitted when an [param opt] is selected in the current dialog.
@@ -149,6 +153,39 @@ func get_instance(script_name: String) -> PopochiuDialog:
 	return d
 
 
+# @popochiu-docs-ignore
+#
+## Builds the persistent state of every dialog in the project.
+func build_snapshot() -> Dictionary:
+	var snapshot := {}
+
+	for key: String in PopochiuResources.get_section_keys("dialogs"):
+		var dialog_path: String = PopochiuResources.get_data_value("dialogs", key, "")
+		if dialog_path.is_empty():
+			continue
+
+		var dialog: PopochiuDialog = load(dialog_path)
+		if not is_instance_valid(dialog):
+			PopochiuUtils.print_warning(
+				"Skipping dialog %s while saving: resource not found." % key
+			)
+			continue
+
+		snapshot[key] = _build_dialog_snapshot(dialog)
+
+	return snapshot
+
+
+# @popochiu-docs-ignore
+#
+## Applies stored dialog state to the dialog resources.
+func apply_snapshot(snapshot: Dictionary) -> void:
+	for id: String in snapshot:
+		var state: Variant = snapshot[id]
+		if state is Dictionary:
+			_apply_dialog_snapshot(id, state)
+
+
 #endregion
 
 #region SetGet #####################################################################################
@@ -164,6 +201,87 @@ func set_current_dialog(value: PopochiuDialog) -> void:
 	active = false
 	current_dialog = null
 	selected_option = null
+
+
+#endregion
+
+#region Private ####################################################################################
+func _build_dialog_snapshot(dialog: PopochiuDialog) -> Dictionary:
+	var snapshot := {}
+	PopochiuResources.store_properties(snapshot, dialog)
+	snapshot.options = {}
+
+	for option: PopochiuDialogOption in dialog.options:
+		snapshot.options[option.id] = {}
+		# Keep option identity and authored configuration out of snapshots.
+		PopochiuResources.store_properties(
+			snapshot.options[option.id],
+			option,
+			OPTION_IGNORE_PROPERTIES
+		)
+
+	return snapshot
+
+
+func _apply_dialog_snapshot(id: String, loaded_state: Dictionary) -> void:
+	var dialog_path: String = PopochiuResources.get_data_value("dialogs", id, "")
+	if dialog_path.is_empty():
+		PopochiuUtils.print_warning(
+			"Skipping dialog %s while loading: no longer in project data." % id
+		)
+		return
+
+	var dialog: PopochiuDialog = load(dialog_path)
+	if not is_instance_valid(dialog):
+		PopochiuUtils.print_warning(
+			"Skipping dialog %s while loading: resource not found." % id
+		)
+		return
+
+	for property_name: String in loaded_state:
+		if property_name == "custom_data" or property_name == "options":
+			continue
+		if not PopochiuResources.has_property(dialog, property_name):
+			continue
+
+		var loaded_value: Variant = loaded_state[property_name]
+		if (
+			dialog[property_name] is Array
+			and dialog[property_name].is_typed()
+			and loaded_value is Array
+		):
+			dialog[property_name].assign(loaded_value)
+			continue
+
+		dialog[property_name] = loaded_value
+
+	trees[id] = dialog
+
+	var options_state: Variant = loaded_state.get("options", {})
+	if options_state is Dictionary:
+		_apply_dialog_options_snapshot(dialog, options_state)
+
+	if loaded_state.has("custom_data") and dialog.has_method("on_load"):
+		dialog.on_load(loaded_state.custom_data)
+
+
+func _apply_dialog_options_snapshot(
+	dialog: PopochiuDialog, loaded_options: Dictionary
+) -> void:
+	for option: PopochiuDialogOption in dialog.options:
+		if not loaded_options.has(option.id):
+			continue
+
+		var option_state: Variant = loaded_options[option.id]
+		if not option_state is Dictionary:
+			continue
+
+		for property: Dictionary in option.get_script().get_script_property_list():
+			# Never let a save overwrite option identity or authored configuration.
+			if property.name in OPTION_IGNORE_PROPERTIES:
+				continue
+			if option_state.has(property.name):
+				option[property.name] = option_state[property.name]
 
 
 #endregion

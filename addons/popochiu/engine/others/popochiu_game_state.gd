@@ -1,7 +1,8 @@
 # @popochiu-docs-category engine
 class_name PopochiuGameState
 extends RefCounted
-## Owns the engine's persistence snapshots for rooms, characters, and inventory items.
+## Owns the engine's persistence snapshots for rooms, characters, inventory items, dialogs, and
+## Globals.
 ##
 ## The live scene is the runtime source of truth. This class only stores snapshots for objects that
 ## are not live and builds the save snapshot by merging live objects with those stored snapshots.
@@ -12,6 +13,8 @@ extends RefCounted
 ## - Room snapshots include [PopochiuRoom.visited_times] alongside room custom properties.
 ## - Detached rooms mirror room-level state from their snapshot until they become live.
 ## - Room transitions and save/load use the same snapshot service.
+## - Dialog resources are the objects themselves; only their runtime state is snapshotted.
+## - Globals is captured through its script properties and its save/load hooks.
 ## - Snapshots only contain JSON-supported values.
 
 ## Key of the room snapshots section in save data.
@@ -20,6 +23,10 @@ const SNAPSHOT_ROOMS := "rooms"
 const SNAPSHOT_CHARACTERS := "characters"
 ## Key of the inventory item snapshots section in save data.
 const SNAPSHOT_INVENTORY_ITEMS := "inventory_items"
+## Key of the dialog snapshots section in save data.
+const SNAPSHOT_DIALOGS := "dialogs"
+## Key of the Globals snapshot section in save data.
+const SNAPSHOT_GLOBALS := "globals"
 
 const _ROOM_CHILD_CONTAINERS := {
 	"props": "Props",
@@ -249,9 +256,10 @@ func apply_inventory_item_snapshot(item: PopochiuInventoryItem) -> void:
 	_live_inventory_items[item_name] = weakref(item)
 
 
-## Builds the current object snapshot, merging live objects with stored snapshots.
-## The returned [Dictionary] has the [code]rooms[/code], [code]characters[/code], and
-## [code]inventory_items[/code] sections used by save/load.
+## Builds the current save snapshot, merging live objects with stored snapshots.
+## The returned [Dictionary] has the [code]rooms[/code], [code]characters[/code],
+## [code]inventory_items[/code], [code]dialogs[/code], and [code]globals[/code] sections used by
+## save/load.
 func get_snapshot() -> Dictionary:
 	_merge_detached_rooms()
 	_prune_live_refs()
@@ -285,6 +293,14 @@ func get_snapshot() -> Dictionary:
 	snapshot[SNAPSHOT_ROOMS] = rooms_snapshot
 	snapshot[SNAPSHOT_CHARACTERS] = characters_snapshot
 	snapshot[SNAPSHOT_INVENTORY_ITEMS] = inventory_items_snapshot
+
+	var dialogs_snapshot := _build_dialogs_snapshot()
+	if not dialogs_snapshot.is_empty():
+		snapshot[SNAPSHOT_DIALOGS] = dialogs_snapshot
+
+	var globals_snapshot := _build_globals_snapshot()
+	if not globals_snapshot.is_empty():
+		snapshot[SNAPSHOT_GLOBALS] = globals_snapshot
 
 	return snapshot
 
@@ -320,6 +336,14 @@ func load_snapshot(snapshot: Dictionary) -> void:
 				_inventory_items[item_name] = item_snapshot.duplicate(true)
 
 	_apply_pending_snapshots_to_live_objects()
+
+	var dialogs_snapshot: Variant = snapshot.get(SNAPSHOT_DIALOGS, {})
+	if dialogs_snapshot is Dictionary:
+		_apply_dialogs_snapshot(dialogs_snapshot)
+
+	var globals_snapshot: Variant = snapshot.get(SNAPSHOT_GLOBALS, {})
+	if globals_snapshot is Dictionary:
+		_apply_globals_snapshot(globals_snapshot)
 
 
 #endregion
@@ -445,6 +469,40 @@ func _build_inventory_item_snapshot(item: PopochiuInventoryItem) -> Dictionary:
 		snapshot[_ITEM_COLLECTED_KEY] = true
 
 	return snapshot
+
+
+func _build_dialogs_snapshot() -> Dictionary:
+	if not is_instance_valid(PopochiuUtils.d):
+		return {}
+
+	return PopochiuUtils.d.build_snapshot()
+
+
+func _build_globals_snapshot() -> Dictionary:
+	var snapshot := {}
+	if not is_instance_valid(PopochiuUtils.globals):
+		return snapshot
+
+	PopochiuResources.store_custom_properties(snapshot, PopochiuUtils.globals)
+	return snapshot
+
+
+func _apply_dialogs_snapshot(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+	if not is_instance_valid(PopochiuUtils.d):
+		return
+
+	PopochiuUtils.d.apply_snapshot(snapshot)
+
+
+func _apply_globals_snapshot(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+	if not is_instance_valid(PopochiuUtils.globals):
+		return
+
+	PopochiuResources.restore_custom_properties(PopochiuUtils.globals, snapshot)
 
 
 func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
