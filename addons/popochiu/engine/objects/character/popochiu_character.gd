@@ -1958,7 +1958,9 @@ func _update_navigation_path(character: PopochiuCharacter, start_position: Vecto
 	# state from a previous blocked walk, then set to the region that caused trimming (if any).
 	_pending_blocking_region = null
 	if not ignore_blocking_regions:
-		_pending_blocking_region = _trim_path_to_first_blocking_region(start_position)
+		_pending_blocking_region = _trim_path_to_first_blocking_region(
+			start_position, current_room
+		)
 
 	# Now the _navigation_path will at least have another point at index 0.
 	# Starting the physics processing will make _physics_process()
@@ -1970,11 +1972,15 @@ func _update_navigation_path(character: PopochiuCharacter, start_position: Vecto
 #
 # Trims _navigation_path at the nearest point where it would cross a non-walkable region
 # boundary. Iterates path segments in order, and for each segment finds the closest
-# intersection across ALL blocking regions (not just the first one found in tree order).
-# Returns the blocking region that caused the trim, or null if no trimming was needed.
-func _trim_path_to_first_blocking_region(start_position: Vector2) -> PopochiuRegion:
-	var blocking_regions: Array = get_tree().get_nodes_in_group("regions").filter(
-		func(r: Node) -> bool: return r is PopochiuRegion and not r.walkable and r.enabled
+# intersection across all blocking regions in the room (not just the first one found in
+# tree order). Returns the blocking region that caused the trim, or null if no trimming
+# was needed.
+func _trim_path_to_first_blocking_region(
+	start_position: Vector2, room: PopochiuRoom
+) -> PopochiuRegion:
+	var blocking_regions: Array = room.get_regions().filter(
+		func(region: Node) -> bool:
+			return region is PopochiuRegion and not region.walkable and region.enabled
 	)
 	if blocking_regions.is_empty():
 		return null
