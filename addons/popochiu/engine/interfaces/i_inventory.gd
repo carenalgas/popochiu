@@ -124,6 +124,81 @@ func clean_inventory_bg(character: PopochiuCharacter = null) -> void:
 	clicked = null
 
 
+# @popochiu-docs-ignore
+#
+## Builds the persistent inventory entries of [param character] for a state snapshot.
+func build_inventory_snapshot(character: PopochiuCharacter) -> Array:
+	var entries := []
+	if not is_instance_valid(character):
+		return entries
+
+	for item_name: String in character.inventory:
+		var quantity := character.get_item_quantity(item_name)
+		if quantity > 0:
+			entries.append({name = item_name, qty = quantity})
+
+	return entries
+
+
+# @popochiu-docs-ignore
+#
+## Applies stored inventory entries to [param character].
+func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> void:
+	if not is_instance_valid(character):
+		return
+
+	var was_restoring := is_restoring
+	is_restoring = true
+
+	await clean_inventory(character)
+
+	for entry: Variant in entries:
+		var item_name := ""
+		var quantity := 1
+
+		if entry is String:
+			# refs #349: Legacy save format — plain string item name, assume quantity of 1.
+			item_name = entry
+		elif entry is Dictionary:
+			# Validate before assigning so malformed saves do not become typed-value errors.
+			if not entry.get("name", "") is String or not entry.get("qty", 1) is int:
+				PopochiuUtils.print_warning(
+					"Skipping malformed inventory entry while loading a save file."
+				)
+				continue
+
+			item_name = entry.get("name", "")
+			quantity = entry.get("qty", 1)
+		else:
+			PopochiuUtils.print_warning(
+				"Skipping malformed inventory entry while loading a save file."
+			)
+			continue
+
+		if item_name.is_empty():
+			PopochiuUtils.print_warning(
+				"Skipping inventory entry with an empty item name while loading a save file."
+			)
+			continue
+
+		if quantity <= 0:
+			PopochiuUtils.print_warning(
+				"Skipping inventory entry for %s. Quantity must be greater than 0." % item_name
+			)
+			continue
+
+		var item := get_item_instance(item_name)
+		if not is_instance_valid(item):
+			PopochiuUtils.print_warning(
+				"Skipping inventory entry for %s. Item could not be instantiated." % item_name
+			)
+			continue
+
+		await item.add(quantity, character)
+
+	is_restoring = was_restoring
+
+
 ## Adds [param quantity] of [param item] to [param character]'s inventory (default:
 ## [member PopochiuICharacter.player]) and waits until any GUI transition has finished.
 ## Inventory capacity is slot-based: stacked quantities still occupy a single slot and
@@ -161,7 +236,13 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 		# Add the item to the inventory for the first time, and we're done!
 		_apply_first_add(item, actual, target)
 		item_added.emit(item, target)
-		await item_add_done
+
+		# Only the player's inventory is rendered by the GUI, which is the only emitter of
+		# item_add_done. Other characters would wait forever for an animation that never runs.
+		if target == PopochiuUtils.c.player:
+			await item_add_done
+		else:
+			item_add_done.emit(item, target)
 		return
 
 	# If we are here, we have at least one item in the inventory.
@@ -281,7 +362,7 @@ func register_existing_item(item: PopochiuInventoryItem, character: PopochiuChar
 
 	_game_state().apply_inventory_item_snapshot(item)
 
-	if item.quantity_owned == 0:
+	if target.get_item_quantity(item.script_name) == 0:
 		_apply_first_add(item, 1, target)
 		return
 
