@@ -82,6 +82,8 @@ func _enter_tree() -> void:
 func _ready():
 	if Engine.is_editor_hint(): return
 
+	_setup_room_references()
+
 	# Bake obstacles in every and each walkable area, after all of them are initialized.
 	_setup_navigation_obstacles.call_deferred()
 
@@ -741,6 +743,29 @@ func _disconnect_obstacle_obj_signals(obj: PopochiuClickable) -> void:
 		and obj.obstacle_state_changed.is_connected(_on_obstacle_obj_state_changed)
 	):
 		obj.obstacle_state_changed.disconnect(_on_obstacle_obj_state_changed)
+
+
+# Assigns this room to its clickable children and keeps the reference updated for runtime additions.
+func _setup_room_references() -> void:
+	for container_name: String in ["Props", "Hotspots", "Characters"]:
+		var container := get_node_or_null(container_name)
+		if not container:
+			continue
+
+		if not container.child_entered_tree.is_connected(_assign_room_reference):
+			container.child_entered_tree.connect(_assign_room_reference)
+
+		for child: Node in container.get_children():
+			_assign_room_reference(child)
+
+
+# Sets [member PopochiuClickable.room] on [param node] and its clickable descendants.
+func _assign_room_reference(node: Node) -> void:
+	if node is PopochiuClickable:
+		node.room = self
+
+	for child: Node in node.get_children():
+		_assign_room_reference(child)
 
 
 # Returns the direct children of the named room container, or an empty array when it does not exist.
