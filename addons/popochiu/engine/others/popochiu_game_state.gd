@@ -472,43 +472,37 @@ func _build_inventory_item_snapshot(item: PopochiuInventoryItem) -> Dictionary:
 
 
 func _build_dialogs_snapshot() -> Dictionary:
-	var dialog_manager := PopochiuUtils.d
-	if not is_instance_valid(dialog_manager):
+	if not is_instance_valid(PopochiuUtils.d):
 		return {}
 
-	return dialog_manager.build_snapshot()
+	return PopochiuUtils.d.build_snapshot()
 
 
 func _build_globals_snapshot() -> Dictionary:
 	var snapshot := {}
-	var globals := PopochiuUtils.globals
-	if not is_instance_valid(globals):
+	if not is_instance_valid(PopochiuUtils.globals):
 		return snapshot
 
-	PopochiuResources.store_custom_properties(snapshot, globals)
+	PopochiuResources.store_custom_properties(snapshot, PopochiuUtils.globals)
 	return snapshot
 
 
 func _apply_dialogs_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
-
-	var dialog_manager := PopochiuUtils.d
-	if not is_instance_valid(dialog_manager):
+	if not is_instance_valid(PopochiuUtils.d):
 		return
 
-	dialog_manager.apply_snapshot(snapshot)
+	PopochiuUtils.d.apply_snapshot(snapshot)
 
 
 func _apply_globals_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
-
-	var globals := PopochiuUtils.globals
-	if not is_instance_valid(globals):
+	if not is_instance_valid(PopochiuUtils.globals):
 		return
 
-	PopochiuResources.restore_custom_properties(globals, snapshot)
+	PopochiuResources.restore_custom_properties(PopochiuUtils.globals, snapshot)
 
 
 func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:

@@ -33,6 +33,10 @@ extends Node
 ## [/codeblock]
 
 
+# Option identity and authored rendering configuration are not runtime state; saves must not
+# overwrite them.
+const OPTION_IGNORE_PROPERTIES := ["id", "always_on"]
+
 ## Emitted when [param dlg] starts playing.
 signal dialog_started(dlg: PopochiuDialog)
 ## Emitted when an [param opt] is selected in the current dialog.
@@ -209,10 +213,11 @@ func _build_dialog_snapshot(dialog: PopochiuDialog) -> Dictionary:
 
 	for option: PopochiuDialogOption in dialog.options:
 		snapshot.options[option.id] = {}
+		# Keep option identity and authored configuration out of snapshots.
 		PopochiuResources.store_properties(
 			snapshot.options[option.id],
 			option,
-			["id", "always_on"]
+			OPTION_IGNORE_PROPERTIES
 		)
 
 	return snapshot
@@ -272,7 +277,8 @@ func _apply_dialog_options_snapshot(
 			continue
 
 		for property: Dictionary in option.get_script().get_script_property_list():
-			if property.name == "always_on":
+			# Never let a save overwrite option identity or authored configuration.
+			if property.name in OPTION_IGNORE_PROPERTIES:
 				continue
 			if option_state.has(property.name):
 				option[property.name] = option_state[property.name]
