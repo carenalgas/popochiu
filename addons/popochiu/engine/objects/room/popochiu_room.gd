@@ -347,9 +347,9 @@ func get_marker_position(marker_name: String) -> Vector2:
 ## Returns the [PopochiuProp] which [member PopochiuClickable.script_name] matches
 ## [param prop_name].
 func get_prop(prop_name: String) -> PopochiuProp:
-	for p in get_tree().get_nodes_in_group("props"):
-		if p.script_name == prop_name or p.name == prop_name:
-			return p as PopochiuProp
+	for prop: PopochiuProp in get_props():
+		if prop.script_name == prop_name or prop.name == prop_name:
+			return prop
 	PopochiuUtils.print_error("Prop %s not found" % prop_name)
 	return null
 
@@ -357,9 +357,9 @@ func get_prop(prop_name: String) -> PopochiuProp:
 ## Returns the [PopochiuHotspot] which [member PopochiuClickable.script_name] matches
 ## [param hotspot_name].
 func get_hotspot(hotspot_name: String) -> PopochiuHotspot:
-	for h in get_tree().get_nodes_in_group("hotspots"):
-		if h.script_name == hotspot_name or h.name == hotspot_name:
-			return h
+	for hotspot: PopochiuHotspot in get_hotspots():
+		if hotspot.script_name == hotspot_name or hotspot.name == hotspot_name:
+			return hotspot
 	PopochiuUtils.print_error("Hotspot %s not found" % hotspot_name)
 	return null
 
@@ -367,9 +367,9 @@ func get_hotspot(hotspot_name: String) -> PopochiuHotspot:
 ## Returns the [PopochiuRegion] which [member PopochiuRegion.script_name] matches
 ## [param region_name].
 func get_region(region_name: String) -> PopochiuRegion:
-	for r in get_tree().get_nodes_in_group("regions"):
-		if r.script_name == region_name or r.name == region_name:
-			return r
+	for region: PopochiuRegion in get_regions():
+		if region.script_name == region_name or region.name == region_name:
+			return region
 	PopochiuUtils.print_error("Region %s not found" % region_name)
 	return null
 
@@ -377,26 +377,44 @@ func get_region(region_name: String) -> PopochiuRegion:
 ## Returns the [PopochiuWalkableArea] which [member PopochiuWalkableArea.script_name] matches
 ## [param walkable_area_name].
 func get_walkable_area(walkable_area_name: String) -> PopochiuWalkableArea:
-	for wa in get_tree().get_nodes_in_group("walkable_areas"):
-		if wa.name == walkable_area_name:
-			return wa
+	for walkable_area: PopochiuWalkableArea in get_walkable_areas():
+		if (
+			walkable_area.script_name == walkable_area_name
+			or walkable_area.name == walkable_area_name
+		):
+			return walkable_area
 	PopochiuUtils.print_error("Walkable area %s not found" % walkable_area_name)
 	return null
 
 
 ## Returns all the [PopochiuProp]s in the room.
 func get_props() -> Array:
-	return get_tree().get_nodes_in_group("props")
+	var props := []
+	for child: Node in _get_container_children("Props"):
+		if child is PopochiuProp:
+			props.append(child)
+
+	return props
 
 
 ## Returns all the [PopochiuHotspot]s in the room.
 func get_hotspots() -> Array:
-	return get_tree().get_nodes_in_group("hotspots")
+	var hotspots := []
+	for child: Node in _get_container_children("Hotspots"):
+		if child is PopochiuHotspot:
+			hotspots.append(child)
+
+	return hotspots
 
 
 ## Returns all the [PopochiuRegion]s in the room.
 func get_regions() -> Array:
-	return get_tree().get_nodes_in_group("regions")
+	var regions := []
+	for child: Node in _get_container_children("Regions"):
+		if child is PopochiuRegion:
+			regions.append(child)
+
+	return regions
 
 
 ## Returns all the [Marker2D]s in the room.
@@ -406,7 +424,12 @@ func get_markers() -> Array:
 
 ## Returns all the [PopochiuWalkableArea]s in the room.
 func get_walkable_areas() -> Array:
-	return get_tree().get_nodes_in_group("walkable_areas")
+	var walkable_areas := []
+	for child: Node in _get_container_children("WalkableAreas"):
+		if child is PopochiuWalkableArea:
+			walkable_areas.append(child)
+
+	return walkable_areas
 
 
 ## Returns the current active [PopochiuWalkableArea].
@@ -718,6 +741,15 @@ func _disconnect_obstacle_obj_signals(obj: PopochiuClickable) -> void:
 		and obj.obstacle_state_changed.is_connected(_on_obstacle_obj_state_changed)
 	):
 		obj.obstacle_state_changed.disconnect(_on_obstacle_obj_state_changed)
+
+
+# Returns the direct children of the named room container, or an empty array when it does not exist.
+func _get_container_children(container_name: String) -> Array:
+	var container := get_node_or_null(container_name)
+	if not container:
+		return []
+
+	return container.get_children()
 
 
 #endregion
