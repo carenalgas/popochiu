@@ -394,32 +394,17 @@ func get_walkable_area(walkable_area_name: String) -> PopochiuWalkableArea:
 
 ## Returns all the [PopochiuProp]s in the room.
 func get_props() -> Array:
-	var props := []
-	for child: Node in _get_container_children("Props"):
-		if child is PopochiuProp:
-			props.append(child)
-
-	return props
+	return _find_container_children("Props", "PopochiuProp")
 
 
 ## Returns all the [PopochiuHotspot]s in the room.
 func get_hotspots() -> Array:
-	var hotspots := []
-	for child: Node in _get_container_children("Hotspots"):
-		if child is PopochiuHotspot:
-			hotspots.append(child)
-
-	return hotspots
+	return _find_container_children("Hotspots", "PopochiuHotspot")
 
 
 ## Returns all the [PopochiuRegion]s in the room.
 func get_regions() -> Array:
-	var regions := []
-	for child: Node in _get_container_children("Regions"):
-		if child is PopochiuRegion:
-			regions.append(child)
-
-	return regions
+	return _find_container_children("Regions", "PopochiuRegion")
 
 
 ## Returns all the [Marker2D]s in the room.
@@ -429,12 +414,7 @@ func get_markers() -> Array:
 
 ## Returns all the [PopochiuWalkableArea]s in the room.
 func get_walkable_areas() -> Array:
-	var walkable_areas := []
-	for child: Node in _get_container_children("WalkableAreas"):
-		if child is PopochiuWalkableArea:
-			walkable_areas.append(child)
-
-	return walkable_areas
+	return _find_container_children("WalkableAreas", "PopochiuWalkableArea")
 
 
 ## Returns the current active [PopochiuWalkableArea].
@@ -771,13 +751,15 @@ func _assign_room_reference(node: Node) -> void:
 		_assign_room_reference(child)
 
 
-# Returns the direct children of the named room container, or an empty array when it does not exist.
-func _get_container_children(container_name: String) -> Array:
+# Returns matching direct children of the named room container, or an empty array when it is
+# missing.
+func _find_container_children(container_name: String, type_name: String) -> Array:
 	var container := get_node_or_null(container_name)
 	if not container:
 		return []
 
-	return container.get_children()
+	# owned=false keeps runtime-added nodes, which have no scene owner.
+	return container.find_children("*", type_name, false, false)
 
 
 #endregion
