@@ -335,7 +335,7 @@ Custom properties on object scripts also survive room changes, since Popochiu ca
 When you call `E.save_game(slot, description)`, the engine runs these steps in order:
 
 1. Ask `E.game_state` for the merged snapshot: live rooms, stored unloaded rooms, characters and their inventories, inventory items, dialogs, and `Globals`. Capture hooks (`on_save()`) run while each object is read.
-2. Add the player's current room, position, and the legacy inventory mirror.
+2. Add the player's current room, position, and (if present in a specific release) legacy mirror keys.
 3. Write everything as JSON to `user://save_N.json`.
 4. Emit the `game_saved` signal.
 
@@ -344,7 +344,7 @@ When you call `E.save_game(slot, description)`, the engine runs these steps in o
 When you call `E.load_game(slot)`, the steps mirror saving in reverse:
 
 1. Read and validate JSON from `user://save_N.json`.
-2. Map older save shapes into the current state snapshot.
+2. Map legacy save shapes (if present in a specific release) into the current state snapshot.
 3. Hand the snapshot to `E.game_state`, which applies object state, restores character inventories, then applies dialogs and `Globals`. Restore hooks (`on_load()`) run while each object is applied.
 4. Navigate to the room the player was in when they saved.
 5. The room applies its snapshot: positions, visibility, and so on.
