@@ -5,7 +5,8 @@ extends Node
 ## (for example: [code]R.House.get_prop("Drawer")[/code]).
 ##
 ## Use this interface to access props, hotspots, regions and walkable areas in the current room,
-## or to query data from other rooms.
+## or to query data from other rooms. Room lookups are scoped to the queried room instance;
+## accessing [code]R.<Room>[/code] queries that room even if it is not the current one.
 ##
 ## Capabilities include:
 ##
@@ -75,22 +76,22 @@ func get_marker_position(marker_name: String) -> Vector2:
 
 ## Returns all the [PopochiuProp]s in the room.
 func get_props() -> Array:
-	return get_tree().get_nodes_in_group("props")
+	return current.get_props()
 
 
 ## Returns all the [PopochiuHotspot]s in the room.
 func get_hotspots() -> Array:
-	return get_tree().get_nodes_in_group("hotspots")
+	return current.get_hotspots()
 
 
 ## Returns all the [PopochiuRegion]s in the room.
 func get_regions() -> Array:
-	return get_tree().get_nodes_in_group("regions")
+	return current.get_regions()
 
 
 ## Returns all the [PopochiuWalkableArea]s in the room.
 func get_walkable_areas() -> Array:
-	return get_tree().get_nodes_in_group("walkable_areas")
+	return current.get_walkable_areas()
 
 
 ## Returns all the [Marker2D]s in the room.
