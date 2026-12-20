@@ -5,7 +5,8 @@ extends Node
 ## (for example: [code]R.House.get_prop("Drawer")[/code]).
 ##
 ## Use this interface to access props, hotspots, regions and walkable areas in the current room,
-## or to query data from other rooms.
+## or to query data from other rooms. Room lookups are scoped to the queried room instance;
+## accessing [code]R.<Room>[/code] queries that room even if it is not the current one.
 ##
 ## Capabilities include:
 ##

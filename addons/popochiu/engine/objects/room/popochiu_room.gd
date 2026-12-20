@@ -8,6 +8,9 @@ extends Node2D
 ## Rooms contain Props, Hotspots, Regions, Markers, Walkable Areas, and Characters.
 ## Characters navigate through walkable areas, interact with props and hotspots,
 ## react to regions, and reach markers.
+##
+## Room child lookups are scoped to this room instance, including when the room is not in the
+## scene tree.
 
 ## The identifier of the object used in scripts.
 @export var script_name := ""

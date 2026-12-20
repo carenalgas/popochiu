@@ -83,7 +83,7 @@ These typed properties are generated in the autoload files under `res://game/aut
 
 ### Accessing room objects
 
-Room objects only exist when their room is loaded, so you look them up dynamically through `R`:
+Room objects are looked up dynamically through `R`:
 
 ```gdscript
 # Get a prop in the current room
@@ -101,6 +101,11 @@ R.get_region("DarkCorner")
 # Get a walkable area
 R.get_walkable_area("Floor")
 ```
+
+!!! note "Room lookups are scoped"
+    `R.get_prop()`, `R.get_props()`, and the other `get_*` lookups only return objects in the current room. Calling them on a room instance (for example, `R.Kitchen.get_prop("Door")`) only looks at that room's objects, even if the room is not currently loaded or the tree contains other instantiated rooms.
+
+    Popochiu no longer uses global node groups (`props`, `hotspots`, `regions`, `walkable_areas`) for these lookups. If your code used `get_tree().get_nodes_in_group()` to access room objects, use the room lookup methods instead.
 
 ### Usage examples
 
