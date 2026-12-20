@@ -82,7 +82,7 @@ func _enter_tree() -> void:
 		$Characters.y_sort_enabled = true
 
 
-func _ready():
+func _ready() -> void:
 	if Engine.is_editor_hint(): return
 
 	_setup_room_references()
@@ -328,7 +328,7 @@ func clean_characters() -> void:
 # @popochiu-docs-ignore
 #
 ## Updates the position of [param character] in the room, and then updates its scale.
-func update_characters_position(character: PopochiuCharacter):
+func update_characters_position(character: PopochiuCharacter) -> void:
 	character.update_position()
 	character.update_scale()
 
@@ -500,7 +500,9 @@ func get_navigation_path(
 		return PackedVector2Array()
 
 	# Use the map without obstacles if requested
-	var map_to_use = _nav_path.map_rid_no_obstacles if ignore_obstacles else _nav_path.map_rid
+	var map_to_use: RID = (
+		_nav_path.map_rid_no_obstacles if ignore_obstacles else _nav_path.map_rid
+	)
 
 	# Delegate pathfinding to the appropriate map
 	return NavigationServer2D.map_get_path(map_to_use, start_position, end_position, true)
@@ -542,12 +544,12 @@ func _setup_navigation_obstacles() -> void:
 	if not is_inside_tree():
 		return
 	
-	var walkable_areas = get_walkable_areas()
+	var walkable_areas := get_walkable_areas()
 	if walkable_areas.is_empty():
 		return
 
 	# Collect all valid navigation obstacles from props and characters.
-	var obstacles = _collect_all_obstacles()
+	var obstacles := _collect_all_obstacles()
 
 	# Apply obstacles to each enabled walkable area.
 	for walkable_area in walkable_areas:
@@ -567,7 +569,7 @@ func _ensure_active_walkable_area() -> void:
 		return
 
 	# Otherwise, search for all the enabled areas in the room.
-	var enabled_walkable_areas = get_walkable_areas().filter(func(wa): return wa.enabled)
+	var enabled_walkable_areas := get_walkable_areas().filter(func(wa): return wa.enabled)
 	if enabled_walkable_areas.is_empty():
 		# No enabled areas: deactivate any previously active map and clear.
 		if _nav_path and _nav_path.map_rid.is_valid():
@@ -758,7 +760,7 @@ func _find_container_children(container_name: String, type_name: String) -> Arra
 	if not container:
 		return []
 
-	# owned=false keeps runtime-added nodes, which have no scene owner.
+	# Passing owned=false keeps runtime-added nodes, which have no scene owner.
 	return container.find_children("*", type_name, false, false)
 
 

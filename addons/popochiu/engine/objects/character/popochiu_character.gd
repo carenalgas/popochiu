@@ -242,7 +242,7 @@ var _last_requested_animation_dir: int = -1
 # left and right. That's because of flipping: the left animation can be flipped for right movement
 # and viceversa. We just define a preference order for animations when available.
 # Remember: Y coordinates have opposite sign in Godot, so negative angles are up movements.
-var _valid_animation_suffixes = [
+var _valid_animation_suffixes: Array = [
 ['_r', '_l', '_dr', '_dl', '_d'], # RIGHT (-22.5 - 22.5 degrees)
 ['_dr', '_dl', '_r', '_l', '_d'], # DOWN_RIGHT (22.5 - 67.5 degrees)
 ['_d', '_dr', '_dl', '_r', '_l'], # DOWN (67.5 - 112.5 degrees)
@@ -254,7 +254,7 @@ var _valid_animation_suffixes = [
 # Navigation path for this character's current movement
 var _navigation_path := PackedVector2Array()
 # The logical position used by navigation and anti-glide rendering.
-var _buffered_position = null
+var _buffered_position: Variant = null
 # Whether the dialog position is locked to a specific screen position.
 var _is_dialog_pos_locked: bool = false
 # The locked dialog position in global coordinates.
@@ -703,7 +703,9 @@ func face_clicked() -> void:
 		await get_tree().process_frame
 		return
 
-	var global_lap = PopochiuUtils.e.clicked.to_global(PopochiuUtils.e.clicked.look_at_point)
+	var global_lap := PopochiuUtils.e.clicked.to_global(
+		PopochiuUtils.e.clicked.look_at_point
+	)
 
 	_flip_left_right(
 		global_lap.x < global_position.x,
@@ -1189,7 +1191,7 @@ func face_direction(destination: Vector2) -> void:
 	# We cannot use the face_* functions because they reset the state to IDLE.
 	# Get the angle of the vector from the origin to the destination as a number between
 	# 0 and 360 degrees (Vector2.angle() returns the angle in radians between -PI and PI).
-	var angle = wrapf(rad_to_deg((destination - global_position).angle()), 0, 360)
+	var angle := wrapf(rad_to_deg((destination - global_position).angle()), 0, 360)
 	# Calculate the looking direction using 8 directions centered on cardinal/diagonal directions
 	# We add 22.5° offset so sectors are centered (e.g., -22.5° to +22.5° = RIGHT)
 	_looking_dir = int((angle + 22.5) / 45) % 8
@@ -1360,7 +1362,7 @@ func sync_buffered_position() -> void:
 
 ## Updates the scale of the character, depending on the properties of the scaling region
 ## where the character is currently located.
-func update_scale():
+func update_scale() -> void:
 	# #435: Skip scaling when the character opts out of region scaling.
 	if ignore_region_scaling:
 		scale = default_scale
@@ -1565,7 +1567,7 @@ func get_is_animating() -> bool:
 	if not animation_player or _current_animation == "null":
 		return false
 	# Check if current animation is NOT walk, talk, or idle variants
-	var anim_name = _current_animation.to_lower()
+	var anim_name := _current_animation.to_lower()
 	return not (
 		anim_name.begins_with(walk_animation) or
 		anim_name.begins_with(talk_animation) or
@@ -1745,11 +1747,11 @@ func _get_vo_cue(emotion := EMPTY_STRING) -> String:
 
 func _get_valid_oriented_animation(animation_label: String) -> String:
 	# Generate prioritized list of animation names to try
-	var prioritized_names = _get_prioritized_animation_names(animation_label)
+	var prioritized_names := _get_prioritized_animation_names(animation_label)
 
 	# Try each animation name in priority order
 	for animation_name in prioritized_names:
-		var animation_result = _try_animation_with_suffixes(animation_name)
+		var animation_result := _try_animation_with_suffixes(animation_name)
 		if not animation_result.is_empty():
 			return animation_result
 
@@ -1807,7 +1809,7 @@ func _try_animation_with_suffixes(animation_label: String) -> String:
 	# Eg. walk_dl, walk_l, walk
 	# Scan the AnimationPlayer and return the first that matches.
 	for suffix in _animation_suffixes:
-		var animation = "%s%s" % [animation_label, suffix]
+		var animation := "%s%s" % [animation_label, suffix]
 		if animation_player.has_animation(animation):
 			return animation
 
@@ -1824,7 +1826,7 @@ func _walk_to_node(node: Node2D, offset: Vector2) -> void:
 	)
 
 
-func _update_position():
+func _update_position() -> void:
 	# This avoids errors when an animation is selected by the Aseprite importer interface
 	# because _update_position() is bound to the "frame_changed" signal, which is triggered
 	# even in the editor when the animation is assigned in the player.
@@ -1852,13 +1854,13 @@ func _flip_left_right(left_cond: bool, right_cond: bool) -> void:
 # Moves the character along the navigation path, which is a list of Vector2 points.
 # The character will walk towards the next point in the path until it reaches it,
 # then it will continue to the next point until the path is empty.
-func _move_along_path(walk_distance: float):
+func _move_along_path(walk_distance: float) -> void:
 	var last_character_position: Vector2 = get_buffered_position()
 
 	while _navigation_path.size():
 		var next_waypoint: Vector2 = _navigation_path[0]
 
-		var distance_to_next_waypoint = last_character_position.distance_to(
+		var distance_to_next_waypoint := last_character_position.distance_to(
 			next_waypoint
 		)
 
@@ -1866,7 +1868,7 @@ func _move_along_path(walk_distance: float):
 		# its position along the line between the last and the next navigation point
 		if walk_distance <= distance_to_next_waypoint:
 			turn_towards(next_waypoint)
-			var next_position = last_character_position.lerp(
+			var next_position := last_character_position.lerp(
 				next_waypoint, walk_distance / distance_to_next_waypoint
 			)
 			_buffered_position = next_position
@@ -1923,9 +1925,11 @@ func _set_position_state(new_position: Vector2) -> void:
 # Updates the navigation path for the character based on the start and end positions.
 # The path is calculated by the room which has control over it's walkable areas and
 # obstacles.
-func _update_navigation_path(character: PopochiuCharacter, start_position: Vector2, end_position: Vector2):
+func _update_navigation_path(
+	character: PopochiuCharacter, start_position: Vector2, end_position: Vector2
+) -> void:
 	# Get the current room
-	var current_room = PopochiuUtils.r.current
+	var current_room := PopochiuUtils.r.current
 	if not current_room:
 		PopochiuUtils.print_error("No current room found for character navigation")
 		_clear_navigation_path.call_deferred()
@@ -2041,7 +2045,7 @@ func _first_entry_intersection(p1: Vector2, p2: Vector2, polygon: PackedVector2A
 	for i in range(count):
 		var edge_a := polygon[i]
 		var edge_b := polygon[(i + 1) % count]
-		var hit = Geometry2D.segment_intersects_segment(p1, p2, edge_a, edge_b)
+		var hit: Variant = Geometry2D.segment_intersects_segment(p1, p2, edge_a, edge_b)
 		if hit == null:
 			continue
 		var t := p1.distance_to(hit) / seg_len
