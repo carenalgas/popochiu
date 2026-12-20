@@ -160,15 +160,25 @@ func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> v
 			# refs #349: Legacy save format — plain string item name, assume quantity of 1.
 			item_name = entry
 		elif entry is Dictionary:
-			# Validate before assigning so malformed saves do not become typed-value errors.
-			if not entry.get("name", "") is String or not entry.get("qty", 1) is int:
+			# JSON parses every number as float, so accept integral floats as quantities.
+			var saved_quantity: Variant = entry.get("qty", 1)
+			if (
+				not entry.get("name", "") is String
+				or not (
+					saved_quantity is int
+					or (
+						saved_quantity is float
+						and saved_quantity == floorf(saved_quantity)
+					)
+				)
+			):
 				PopochiuUtils.print_warning(
 					"Skipping malformed inventory entry while loading a save file."
 				)
 				continue
 
 			item_name = entry.get("name", "")
-			quantity = entry.get("qty", 1)
+			quantity = int(saved_quantity)
 		else:
 			PopochiuUtils.print_warning(
 				"Skipping malformed inventory entry while loading a save file."
