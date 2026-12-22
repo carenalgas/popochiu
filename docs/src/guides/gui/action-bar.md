@@ -35,8 +35,8 @@ object. Popochiu calls `on_<command>()` on that object (for example `on_talk()`)
 command's fallback method when the object doesn't handle it. See
 [GUI commands and fallbacks](gui-commands-and-fallbacks.md).
 
-The default fallbacks use the **SystemText** component (for example `<Player> has nothing to say about
-that object`). Override them in `res://game/gui/gui_commands.gd`.
+The default fallbacks use the [**SystemText**](gui-components.md#system-text) component (for example
+`<Player> has nothing to say about that object`). Override them in `res://game/gui/gui_commands.gd`.
 
 ## How it works
 
@@ -55,11 +55,15 @@ The GUI is centered on a top bar that appears when the cursor reaches the top of
   right, and the description of whatever the cursor hovers over in the middle.
 - **SierraMenu** — the menu that slides in from the top with the four action buttons, the inventory
   button and the settings button.
-- **DialogPortrait** — dialogue shown in a panel with the speaking character's portrait.
-- **SystemText** and **DialogMenu** — the shared system messages and dialogue options.
+- [**DialogPortrait**](gui-components.md#dialog-portrait) — dialogue shown in a panel with the
+  speaking character's portrait.
+- [**SystemText**](gui-components.md#system-text) and [**DialogMenu**](gui-components.md#dialog-menu) —
+  the shared system messages and dialogue options.
 
 The available popups are **SierraInventoryPopup**, **SierraSettingsPopup**, **SierraSoundPopup**,
-**TextSettingsPopup**, **SaveAndLoadPopup** and **QuitPopup**.
+[**TextSettingsPopup**](gui-components.md#text-settings-popup),
+[**SaveAndLoadPopup**](gui-components.md#save-and-load-popup) and
+[**QuitPopup**](gui-components.md#quit-popup).
 
 ## Score
 

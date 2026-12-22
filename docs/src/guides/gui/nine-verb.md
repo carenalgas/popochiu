@@ -57,11 +57,15 @@ character walk to the clicked point.
 ![9Verb GUI commands](../../../assets/images/guides/gui/9_verb_gui-commands.png "9Verb GUI commands")
 
 The GUI is dominated by the **9VerbPanel** at the bottom, which contains the verb buttons, the
-inventory, and the button that opens the settings popup. Above the panel sit the **HoverText**, the
-**DialogOverhead**, the **DialogMenu** and the **SystemText** components.
+inventory, and the button that opens the settings popup. Above the panel sit the
+[**HoverText**](gui-components.md#hover-text), the
+[**DialogOverhead**](gui-components.md#dialog-overhead), the
+[**DialogMenu**](gui-components.md#dialog-menu) and the
+[**SystemText**](gui-components.md#system-text) components.
 
-The available popups are **9VerbSettingsPopup**, **SaveAndLoadPopup**, **HistoryPopup** and
-**9VerbQuitPopup**.
+The available popups are **9VerbSettingsPopup**,
+[**SaveAndLoadPopup**](gui-components.md#save-and-load-popup),
+[**HistoryPopup**](gui-components.md#history-popup) and **9VerbQuitPopup**.
 
 ## Inventory
 

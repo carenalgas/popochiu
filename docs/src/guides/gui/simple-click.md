@@ -43,11 +43,15 @@ screen:
 - **SimpleClickBar** — a bar on the **top** with the inventory on the left and the settings button on
   the right. It has two useful exported properties: `always_visible` (keep it on screen) and
   `input_zone_height` (the size of the zone that triggers the slide).
-- **HoverText** — the description of whatever is under the cursor.
-- **DialogOverhead** — dialogue lines shown above the speaking character.
+- [**HoverText**](gui-components.md#hover-text) — the description of whatever is under the
+  cursor.
+- [**DialogOverhead**](gui-components.md#dialog-overhead) — dialogue lines shown above the
+  speaking character.
 
-The available popups are **SimpleClickSettingsPopup**, **SaveAndLoadPopup**, **HistoryPopup** and
-**QuitPopup**.
+The available popups are **SimpleClickSettingsPopup**,
+[**SaveAndLoadPopup**](gui-components.md#save-and-load-popup),
+[**HistoryPopup**](gui-components.md#history-popup) and
+[**QuitPopup**](gui-components.md#quit-popup).
 
 ## Inventory
 

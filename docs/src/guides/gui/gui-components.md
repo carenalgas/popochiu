@@ -13,38 +13,102 @@ workflow.
 
 ## Display and dialogue
 
-| Component | Purpose |
-| :--- | :--- |
-| **HoverText** | Shows the description of the clickable object under the cursor. Its `hide_during_dialogs` property controls whether it disappears while a dialogue line is shown. |
-| **SystemText** | Shows centered game or narrator messages. A left-click or the skip input dismisses the message. |
-| **DialogText** | Displays dialogue one character at a time and handles manual or automatic advancement. The template can use one of its presentation variants: **DialogOverhead** positions text near the speaking character, **DialogPortrait** pairs it with the character's portrait, and **DialogCaption** centers it near the bottom of the screen. |
-| **DialogMenu** | Displays the available options for a `PopochiuDialog`; **DialogMenuOption** is the individual selectable option. See [GUI commands and fallbacks](gui-commands-and-fallbacks.md) for how dialogue options and commands fit into GUI interactions. |
-| **DialogueAdvancement** | Provides an interface control for switching between manual and automatic dialogue advancement. |
+### HoverText {#hover-text}
+
+Shows the description of the clickable object under the cursor. Its `hide_during_dialogs` property
+controls whether it disappears while a dialogue line is shown.
+
+### SystemText {#system-text}
+
+Shows centered game or narrator messages. A left-click or the skip input dismisses the message.
+
+### DialogText {#dialog-text}
+
+Displays dialogue one character at a time and handles manual or automatic advancement.
+
+### DialogOverhead {#dialog-overhead}
+
+Positions dialogue text near the speaking character.
+
+### DialogPortrait {#dialog-portrait}
+
+Pairs dialogue text with the speaking character's portrait.
+
+### DialogCaption {#dialog-caption}
+
+Centers dialogue text near the bottom of the screen.
+
+### DialogMenu {#dialog-menu}
+
+Displays the available options for a `PopochiuDialog`. See
+[GUI commands and fallbacks](gui-commands-and-fallbacks.md) for how dialogue options and commands fit
+into GUI interactions.
+
+### DialogMenuOption {#dialog-menu-option}
+
+The individual selectable option in a **DialogMenu**.
+
+### DialogueAdvancement {#dialogue-advancement}
+
+Provides an interface control for switching between manual and automatic dialogue advancement.
 
 ## Inventory and controls
 
-| Component | Purpose |
-| :--- | :--- |
-| **InventoryBar** | Displays inventory items in a bar, which can be configured to stay visible or reveal itself when the pointer reaches its input zone. |
-| **InventoryGrid** | Displays items in configurable slots, columns, and visible rows. It can scroll through additional rows and optionally show scroll buttons. |
-| **SettingsBar** | A button bar that can reveal itself when the pointer reaches its input zone. Its visibility and behavior can be configured in the scene. |
-| **SoundVolumes** | Builds volume sliders for the audio buses. It can show bus labels or display only the Master bus. |
+### InventoryBar {#inventory-bar}
+
+Displays inventory items in a bar, which can be configured to stay visible or reveal itself when the
+pointer reaches its input zone.
+
+### InventoryGrid {#inventory-grid}
+
+Displays items in configurable slots, columns, and visible rows. It can scroll through additional
+rows and optionally show scroll buttons.
+
+### SettingsBar {#settings-bar}
+
+A button bar that can reveal itself when the pointer reaches its input zone. Its visibility and
+behavior can be configured in the scene.
+
+### SoundVolumes {#sound-volumes}
+
+Builds volume sliders for the audio buses. It can show bus labels or display only the Master bus.
+
+---
 
 ## Popups
 
-All popups extend **PopochiuPopup**. The base component handles opening and closing, blocks GUI
-interaction while a popup is open, and supports closing by clicking outside. Its `closes_by_clicking_out`
-property controls the latter behavior. When a popup opens another popup, closing the top one returns
-to the previous one.
+All popups extend **PopochiuPopup**.
 
-| Popup | Purpose |
-| :--- | :--- |
-| **ConfirmationPopup** | A general confirmation dialog with OK and Cancel actions. |
-| **HistoryPopup** | Shows the recorded dialogue and interaction history. |
-| **QuitPopup** | Asks the player to confirm quitting the game. |
-| **SaveAndLoadPopup** | Lets the player select a save slot to save or load. See [Game state saving and loading](../save-and-load/game-state-saving-and-loading.md). |
-| **SoundSettingsPopup** | Contains **SoundVolumes** and restores the previous volumes when canceled. |
-| **TextSettingsPopup** | Provides text speed and dialogue advancement settings. |
+### PopochiuPopup {#popochiu-popup}
+
+The base component handles opening and closing, blocks GUI interaction while a popup is open, and
+supports closing by clicking outside. Its `closes_by_clicking_out` property controls the latter
+behavior. When a popup opens another popup, closing the top one returns to the previous one.
+
+### ConfirmationPopup {#confirmation-popup}
+
+A general confirmation dialog with OK and Cancel actions.
+
+### HistoryPopup {#history-popup}
+
+Shows the recorded dialogue and interaction history.
+
+### QuitPopup {#quit-popup}
+
+Asks the player to confirm quitting the game.
+
+### SaveAndLoadPopup {#save-and-load-popup}
+
+Lets the player select a save slot to save or load. See
+[Game state saving and loading](../save-and-load/game-state-saving-and-loading.md).
+
+### SoundSettingsPopup {#sound-settings-popup}
+
+Contains **SoundVolumes** and restores the previous volumes when canceled.
+
+### TextSettingsPopup {#text-settings-popup}
+
+Provides text speed and dialogue advancement settings.
 
 ## High-resolution scenes
 

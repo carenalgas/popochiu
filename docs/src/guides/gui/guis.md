@@ -66,23 +66,31 @@ template, but most of them share the following pieces:
 
 ### Components
 
-- **HoverText** — shows the description of an object when the cursor hovers over it.
-- **SystemText** — shows a message in the middle of the screen (for game messages or a narrator).
-- **DialogText** — renders the characters' dialogue lines. It can display them **above the character**,
-  in a **portrait** panel, or as a **caption** at the bottom of the screen. Note that each one uses its own component.
-- **DialogMenu** — the list of options displayed when a `PopochiuDialog` has options.
-- **InventoryBar** / **InventoryGrid** — display the player's inventory as an expandable bar or as a
-  grid of slots.
-- **SoundVolumes** — the sliders for each audio bus.
+- [**HoverText**](gui-components.md#hover-text) — shows the description of an object when the
+  cursor hovers over it.
+- [**SystemText**](gui-components.md#system-text) — shows a message in the middle of the screen
+  (for game messages or a narrator).
+- [**DialogText**](gui-components.md#dialog-text) — renders the characters' dialogue lines. It can display them
+  with [**DialogOverhead**](gui-components.md#dialog-overhead) **above the character**,
+  [**DialogPortrait**](gui-components.md#dialog-portrait) in a **portrait** panel, or
+  [**DialogCaption**](gui-components.md#dialog-caption) as a **caption** at the bottom of the screen.
+- [**DialogMenu**](gui-components.md#dialog-menu) — the list of options displayed when a
+  `PopochiuDialog` has options.
+- [**InventoryBar**](gui-components.md#inventory-bar) / [**InventoryGrid**](gui-components.md#inventory-grid) —
+  display the player's inventory as an expandable bar or as a grid of slots.
+- [**SoundVolumes**](gui-components.md#sound-volumes) — the sliders for each audio bus.
 
 ### Popups
 
 Pop-ups that can be closed with a button or by clicking outside them:
 
-- **QuitPopup** — confirmation dialog to close the game.
-- **HistoryPopup** — the log of interactions and dialogue lines.
-- **SaveAndLoadPopup** — save and load the game.
-- **SoundSettingsPopup** / **TextSettingsPopup** — audio and dialogue presentation settings.
+- [**QuitPopup**](gui-components.md#quit-popup) — confirmation dialog to close the game.
+- [**HistoryPopup**](gui-components.md#history-popup) — the log of interactions and dialogue
+  lines.
+- [**SaveAndLoadPopup**](gui-components.md#save-and-load-popup) — save and load the game.
+- [**SoundSettingsPopup**](gui-components.md#sound-settings-popup) /
+  [**TextSettingsPopup**](gui-components.md#text-settings-popup) — audio and dialogue
+  presentation settings.
 
 Template-specific pieces (like the **9VerbPanel**, the **SierraMenu**, or the **SimpleClickBar**) are
 covered on each template's page. See [GUI components](gui-components.md) for the reusable components
