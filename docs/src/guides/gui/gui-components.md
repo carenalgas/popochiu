@@ -15,10 +15,14 @@ workflow.
 
 ### HoverText {#hover-text}
 
+![HoverText in game](../../../assets/images/guides/gui/gui_component-hover_text.png "HoverText in game")
+
 Shows the description of the clickable object under the cursor. Its `hide_during_dialogs` property
 controls whether it disappears while a dialogue line is shown.
 
 ### SystemText {#system-text}
+
+![SystemText in game](../../../assets/images/guides/gui/gui_component-system_text.png "SystemText in game")
 
 Shows centered game or narrator messages. A left-click or the skip input dismisses the message.
 
@@ -26,15 +30,21 @@ Shows centered game or narrator messages. A left-click or the skip input dismiss
 
 Displays dialogue one character at a time and handles manual or automatic advancement.
 
-### DialogOverhead {#dialog-overhead}
+#### DialogOverhead {#dialog-overhead}
+
+![DialogText (Overhead) in game](../../../assets/images/guides/gui/gui_component-dialog_text-overhead.png "DialogText (Overhead) in game")
 
 Positions dialogue text near the speaking character.
 
-### DialogPortrait {#dialog-portrait}
+#### DialogPortrait {#dialog-portrait}
+
+![DialogText (Portrait) in game](../../../assets/images/guides/gui/gui_component-dialog_text-portrait.png "DialogText (Portrait) in game")
 
 Pairs dialogue text with the speaking character's portrait.
 
-### DialogCaption {#dialog-caption}
+#### DialogCaption {#dialog-caption}
+
+![DialogText (Caption) in game](../../../assets/images/guides/gui/gui_component-dialog_text-caption.png "DialogText (Caption) in game")
 
 Centers dialogue text near the bottom of the screen.
 
