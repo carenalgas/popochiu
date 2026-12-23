@@ -50,38 +50,43 @@ Centers dialogue text near the bottom of the screen.
 
 ### DialogMenu {#dialog-menu}
 
+![DialogMenu in game](../../../assets/images/guides/gui/gui_component-dialog_menu.png "DialogMenu in game")
+
 Displays the available options for a `PopochiuDialog`. See
 [GUI commands and fallbacks](gui-commands-and-fallbacks.md) for how dialogue options and commands fit
 into GUI interactions.
 
-### DialogMenuOption {#dialog-menu-option}
+#### DialogMenuOption {#dialog-menu-option}
 
 The individual selectable option in a **DialogMenu**.
 
-### DialogueAdvancement {#dialogue-advancement}
-
-Provides an interface control for switching between manual and automatic dialogue advancement.
-
-## Inventory and controls
+## Inventory
 
 ### InventoryBar {#inventory-bar}
+
+![InventoryBar in game](../../../assets/images/guides/gui/gui_component-inventory_bar.png "InventoryBar in game")
 
 Displays inventory items in a bar, which can be configured to stay visible or reveal itself when the
 pointer reaches its input zone.
 
 ### InventoryGrid {#inventory-grid}
 
+![InventoryGrid in game](../../../assets/images/guides/gui/gui_component-inventory_grid.png "InventoryGrid in game")
+
 Displays items in configurable slots, columns, and visible rows. It can scroll through additional
 rows and optionally show scroll buttons.
 
-### SettingsBar {#settings-bar}
+## Controls
 
-A button bar that can reveal itself when the pointer reaches its input zone. Its visibility and
-behavior can be configured in the scene.
+![GUI Controls in game](../../../assets/images/guides/gui/gui_component-controls.png "GUI Controls in game")
 
 ### SoundVolumes {#sound-volumes}
 
 Builds volume sliders for the audio buses. It can show bus labels or display only the Master bus.
+
+### DialogueAdvancement {#dialogue-advancement}
+
+Provides an interface control for switching between manual and automatic dialogue advancement.
 
 ---
 
