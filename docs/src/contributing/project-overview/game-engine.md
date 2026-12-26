@@ -36,6 +36,17 @@ It can be accessed via the `E` singleton in game scripts or through `PopochiuUti
 
 ---
 
+## Game State
+
+> **Position**: `engine/others/popochiu_game_state.gd`
+> **Engine instance**: `E.game_state` (`PopochiuUtils.e.game_state`)
+
+`PopochiuGameState` owns the persistence snapshots for rooms, characters, and inventory items.
+
+The live scene is the runtime source of truth. While a room is live, its snapshot is invalidated and never read. When a room is unloaded, `PopochiuGameState` captures its custom properties, children, character transforms, and visit counter. When the room is loaded again, the snapshot is applied and discarded. Save/load asks the same service for a snapshot that merges live objects with stored snapshots.
+
+---
+
 ## Audio Manager
 
 > **Position**: `engine/audio_manager` provides the bulk of the logic, while `engine/interfaces/i_audio.gd` exposes an API to control it.  
@@ -132,6 +143,6 @@ For easy reference, find here a summary of all Popochiu Objects:
 
 ## Templates
 
-Not exactly a subsystem of the engine, but still worth mentioning, the `engine/templates` directory contains templates for many scripts used to create objects (and their corresponding state scripts, if applicable) in the `game` folder. These templates are read and populated by the [Popochiu plugin factories](editor-plugin.md#factories-and-config) and other creation scripts, then saved in the appropriate location to instantiate new game elements.
+Not exactly a subsystem of the engine, but still worth mentioning, the `engine/templates` directory contains templates for many scripts used to create objects in the `game` folder. These templates are read and populated by the [Popochiu plugin factories](editor-plugin.md#factories-and-config) and other creation scripts, then saved in the appropriate location to instantiate new game elements.
 
 Game UI templates and all their components also belong here and can be found at (`engine/templates/gui`).

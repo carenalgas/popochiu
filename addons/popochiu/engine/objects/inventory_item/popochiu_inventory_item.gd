@@ -29,15 +29,16 @@ signal unselected
 @export var max_quantity := 1 : set = set_max_quantity
 
 
-## The number of this item the player currently owns. Use this property to check ownership and
-## stack sizes. Other characters store their own quantity in
+## @deprecated Available in 2.3 - Will be removed in 2.4. Use
+## [method PopochiuCharacter.get_item_quantity] instead.
+## The number of this item the player currently owns. Other characters store their own quantity in
 ## [member PopochiuCharacter.inventory].
 var quantity_owned: int:
 	get:
 		var player := PopochiuUtils.c.player
 		return player.get_item_quantity(script_name) if is_instance_valid(player) else 0
-## @deprecated Available in 2.2 - Will be removed in 2.3. Use [member quantity_owned] instead. Kept
-## for backward compatibility.
+## @deprecated Available in 2.2 - Will be removed in 2.3. Use
+## [method PopochiuCharacter.get_item_quantity] instead. Kept for backward compatibility.
 ## Reading returns [code]true[/code] if [member quantity_owned] is greater than [code]0[/code].[br]
 ## Setting [code]true[/code] adds one unit to the player's inventory and setting [code]false[/code]
 ## clears the player's stack.[br]
@@ -54,9 +55,25 @@ var last_click_button := -1 # NOTE Don't know if this will make sense, or if it 
 
 # Dictionary storing command usage counts {command_id (Commands): count (int)}
 var _command_usage_count := {}
+# Avoids flooding the output when a project still uses the deprecated state property.
+static var _state_alias_warned := false
 
 
 #region Godot ######################################################################################
+func _get(property: StringName) -> Variant:
+	# Compatibility for projects that still access custom state through I.<Item>.state.<property>.
+	if property == &"state":
+		if not _state_alias_warned:
+			_state_alias_warned = true
+			PopochiuUtils.print_warning(
+				"Inventory item state resources are deprecated. Custom state now lives on the "
+				+ "item script; use <item>.<property> instead of <item>.state.<property>."
+			)
+		return self
+
+	return null
+
+
 func _ready():
 	mouse_entered.connect(_toggle_description.bind(true))
 	mouse_exited.connect(_toggle_description.bind(false))

@@ -8,6 +8,9 @@ extends Node2D
 ## Rooms contain Props, Hotspots, Regions, Markers, Walkable Areas, and Characters.
 ## Characters navigate through walkable areas, interact with props and hotspots,
 ## react to regions, and reach markers.
+##
+## Room child lookups are scoped to this room instance, including when the room is not in the
+## scene tree.
 
 ## The identifier of the object used in scripts.
 @export var script_name := ""
@@ -29,14 +32,38 @@ extends Node2D
 ## Whether this is the room in which players are. When [code]true[/code], the room starts processing
 ## unhandled inputs.
 var is_current := false: set = set_is_current
+## The number of times the player has visited this room.
+var visited_times := 0
+## Whether the room was visited at least once.
+var visited: bool:
+	get: return visited_times > 0
+## Whether this is the first visit to the room.
+var visited_first_time: bool:
+	get: return visited_times == 1
 
 var _nav_path: PopochiuWalkableArea = null
 # Stores the children defined in the Editor's Scene tree for each character inside $Characters to
 # add them to the corresponding PopochiuCharacter instance when the room is loaded in runtime.
 var _characters_children := {}
+# Avoids flooding the output when a project still uses the deprecated state property.
+static var _state_alias_warned := false
 
 
 #region Godot ######################################################################################
+func _get(property: StringName) -> Variant:
+	# Compatibility for projects that still access custom state through R.<Room>.state.<property>.
+	if property == &"state":
+		if not _state_alias_warned:
+			_state_alias_warned = true
+			PopochiuUtils.print_warning(
+				"Room state resources are deprecated. Custom state now lives on the room script; "
+				+ "use <room>.<property> instead of <room>.state.<property>."
+			)
+		return self
+
+	return null
+
+
 func _enter_tree() -> void:
 	if Engine.is_editor_hint():
 		y_sort_enabled = false
@@ -55,8 +82,10 @@ func _enter_tree() -> void:
 		$Characters.y_sort_enabled = true
 
 
-func _ready():
+func _ready() -> void:
 	if Engine.is_editor_hint(): return
+
+	_setup_room_references()
 
 	# Bake obstacles in every and each walkable area, after all of them are initialized.
 	_setup_navigation_obstacles.call_deferred()
@@ -299,7 +328,7 @@ func clean_characters() -> void:
 # @popochiu-docs-ignore
 #
 ## Updates the position of [param character] in the room, and then updates its scale.
-func update_characters_position(character: PopochiuCharacter):
+func update_characters_position(character: PopochiuCharacter) -> void:
 	character.update_position()
 	character.update_scale()
 
@@ -323,9 +352,9 @@ func get_marker_position(marker_name: String) -> Vector2:
 ## Returns the [PopochiuProp] which [member PopochiuClickable.script_name] matches
 ## [param prop_name].
 func get_prop(prop_name: String) -> PopochiuProp:
-	for p in get_tree().get_nodes_in_group("props"):
-		if p.script_name == prop_name or p.name == prop_name:
-			return p as PopochiuProp
+	for prop: PopochiuProp in get_props():
+		if prop.script_name == prop_name or prop.name == prop_name:
+			return prop
 	PopochiuUtils.print_error("Prop %s not found" % prop_name)
 	return null
 
@@ -333,9 +362,9 @@ func get_prop(prop_name: String) -> PopochiuProp:
 ## Returns the [PopochiuHotspot] which [member PopochiuClickable.script_name] matches
 ## [param hotspot_name].
 func get_hotspot(hotspot_name: String) -> PopochiuHotspot:
-	for h in get_tree().get_nodes_in_group("hotspots"):
-		if h.script_name == hotspot_name or h.name == hotspot_name:
-			return h
+	for hotspot: PopochiuHotspot in get_hotspots():
+		if hotspot.script_name == hotspot_name or hotspot.name == hotspot_name:
+			return hotspot
 	PopochiuUtils.print_error("Hotspot %s not found" % hotspot_name)
 	return null
 
@@ -343,9 +372,9 @@ func get_hotspot(hotspot_name: String) -> PopochiuHotspot:
 ## Returns the [PopochiuRegion] which [member PopochiuRegion.script_name] matches
 ## [param region_name].
 func get_region(region_name: String) -> PopochiuRegion:
-	for r in get_tree().get_nodes_in_group("regions"):
-		if r.script_name == region_name or r.name == region_name:
-			return r
+	for region: PopochiuRegion in get_regions():
+		if region.script_name == region_name or region.name == region_name:
+			return region
 	PopochiuUtils.print_error("Region %s not found" % region_name)
 	return null
 
@@ -353,26 +382,29 @@ func get_region(region_name: String) -> PopochiuRegion:
 ## Returns the [PopochiuWalkableArea] which [member PopochiuWalkableArea.script_name] matches
 ## [param walkable_area_name].
 func get_walkable_area(walkable_area_name: String) -> PopochiuWalkableArea:
-	for wa in get_tree().get_nodes_in_group("walkable_areas"):
-		if wa.name == walkable_area_name:
-			return wa
+	for walkable_area: PopochiuWalkableArea in get_walkable_areas():
+		if (
+			walkable_area.script_name == walkable_area_name
+			or walkable_area.name == walkable_area_name
+		):
+			return walkable_area
 	PopochiuUtils.print_error("Walkable area %s not found" % walkable_area_name)
 	return null
 
 
 ## Returns all the [PopochiuProp]s in the room.
 func get_props() -> Array:
-	return get_tree().get_nodes_in_group("props")
+	return _find_container_children("Props", "PopochiuProp")
 
 
 ## Returns all the [PopochiuHotspot]s in the room.
 func get_hotspots() -> Array:
-	return get_tree().get_nodes_in_group("hotspots")
+	return _find_container_children("Hotspots", "PopochiuHotspot")
 
 
 ## Returns all the [PopochiuRegion]s in the room.
 func get_regions() -> Array:
-	return get_tree().get_nodes_in_group("regions")
+	return _find_container_children("Regions", "PopochiuRegion")
 
 
 ## Returns all the [Marker2D]s in the room.
@@ -382,7 +414,7 @@ func get_markers() -> Array:
 
 ## Returns all the [PopochiuWalkableArea]s in the room.
 func get_walkable_areas() -> Array:
-	return get_tree().get_nodes_in_group("walkable_areas")
+	return _find_container_children("WalkableAreas", "PopochiuWalkableArea")
 
 
 ## Returns the current active [PopochiuWalkableArea].
@@ -468,7 +500,9 @@ func get_navigation_path(
 		return PackedVector2Array()
 
 	# Use the map without obstacles if requested
-	var map_to_use = _nav_path.map_rid_no_obstacles if ignore_obstacles else _nav_path.map_rid
+	var map_to_use: RID = (
+		_nav_path.map_rid_no_obstacles if ignore_obstacles else _nav_path.map_rid
+	)
 
 	# Delegate pathfinding to the appropriate map
 	return NavigationServer2D.map_get_path(map_to_use, start_position, end_position, true)
@@ -510,12 +544,12 @@ func _setup_navigation_obstacles() -> void:
 	if not is_inside_tree():
 		return
 	
-	var walkable_areas = get_walkable_areas()
+	var walkable_areas := get_walkable_areas()
 	if walkable_areas.is_empty():
 		return
 
 	# Collect all valid navigation obstacles from props and characters.
-	var obstacles = _collect_all_obstacles()
+	var obstacles := _collect_all_obstacles()
 
 	# Apply obstacles to each enabled walkable area.
 	for walkable_area in walkable_areas:
@@ -535,7 +569,7 @@ func _ensure_active_walkable_area() -> void:
 		return
 
 	# Otherwise, search for all the enabled areas in the room.
-	var enabled_walkable_areas = get_walkable_areas().filter(func(wa): return wa.enabled)
+	var enabled_walkable_areas := get_walkable_areas().filter(func(wa): return wa.enabled)
 	if enabled_walkable_areas.is_empty():
 		# No enabled areas: deactivate any previously active map and clear.
 		if _nav_path and _nav_path.map_rid.is_valid():
@@ -694,6 +728,40 @@ func _disconnect_obstacle_obj_signals(obj: PopochiuClickable) -> void:
 		and obj.obstacle_state_changed.is_connected(_on_obstacle_obj_state_changed)
 	):
 		obj.obstacle_state_changed.disconnect(_on_obstacle_obj_state_changed)
+
+
+# Assigns this room to its clickable children and keeps the reference updated for runtime additions.
+func _setup_room_references() -> void:
+	for container_name: String in ["Props", "Hotspots", "Characters"]:
+		var container := get_node_or_null(container_name)
+		if not container:
+			continue
+
+		if not container.child_entered_tree.is_connected(_assign_room_reference):
+			container.child_entered_tree.connect(_assign_room_reference)
+
+		for child: Node in container.get_children():
+			_assign_room_reference(child)
+
+
+# Sets [member PopochiuClickable.room] on [param node] and its clickable descendants.
+func _assign_room_reference(node: Node) -> void:
+	if node is PopochiuClickable:
+		node.room = self
+
+	for child: Node in node.get_children():
+		_assign_room_reference(child)
+
+
+# Returns matching direct children of the named room container, or an empty array when it is
+# missing.
+func _find_container_children(container_name: String, type_name: String) -> Array:
+	var container := get_node_or_null(container_name)
+	if not container:
+		return []
+
+	# Passing owned=false keeps runtime-added nodes, which have no scene owner.
+	return container.find_children("*", type_name, false, false)
 
 
 #endregion

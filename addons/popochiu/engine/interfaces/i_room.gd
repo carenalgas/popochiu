@@ -5,7 +5,8 @@ extends Node
 ## (for example: [code]R.House.get_prop("Drawer")[/code]).
 ##
 ## Use this interface to access props, hotspots, regions and walkable areas in the current room,
-## or to query data from other rooms.
+## or to query data from other rooms. Room lookups are scoped to the queried room instance;
+## accessing [code]R.<Room>[/code] queries that room even if it is not the current one.
 ##
 ## Capabilities include:
 ##
@@ -16,19 +17,13 @@ extends Node
 ## [b]Use examples:[/b]
 ## [codeblock]
 ## R.get_prop("Scissors").enabled = true # Get Scissors prop and make it visible
-## R.Outside.state.is_raining # Access the is_raining property in the [i]Outside[/i] room
+## R.Outside.is_raining # Access the is_raining property in the [i]Outside[/i] room
 ## [/codeblock]
 
 ## Provides access to the current [PopochiuRoom].
 var current: PopochiuRoom = null : set = set_current
-## Stores the state of each [PopochiuRoom] in the game. The key of each room is its
-## [member PopochiuRoom.script_name], and each value is a [Dictionary] with its properties and the
-## data of all its [PopochiuProp]s, [PopochiuHotspot]s, [PopochiuWalkableArea]s, [PopochiuRegion]s,
-## and some data related with the [PopochiuCharacter]s in it. For more info about the data stored,
-## check the documentation for [PopochiuRoomData].
-var rooms_states := {}
 
-var _room_instances := {}
+var _detached_room_instances := {}
 var _use_transition_on_room_change := true
 # Stores characters that should be transferred to the target room when following across rooms.
 # Each entry is a dictionary: { character: PopochiuCharacter, followed_script_name: String, offset: Vector2 }
@@ -81,22 +76,22 @@ func get_marker_position(marker_name: String) -> Vector2:
 
 ## Returns all the [PopochiuProp]s in the room.
 func get_props() -> Array:
-	return get_tree().get_nodes_in_group("props")
+	return current.get_props()
 
 
 ## Returns all the [PopochiuHotspot]s in the room.
 func get_hotspots() -> Array:
-	return get_tree().get_nodes_in_group("hotspots")
+	return current.get_hotspots()
 
 
 ## Returns all the [PopochiuRegion]s in the room.
 func get_regions() -> Array:
-	return get_tree().get_nodes_in_group("regions")
+	return current.get_regions()
 
 
 ## Returns all the [PopochiuWalkableArea]s in the room.
 func get_walkable_areas() -> Array:
-	return get_tree().get_nodes_in_group("walkable_areas")
+	return current.get_walkable_areas()
 
 
 ## Returns all the [Marker2D]s in the room.
@@ -117,25 +112,31 @@ func get_characters_count() -> int:
 
 
 ## Returns the runtime instance of the [PopochiuRoom] identified by [param script_name], or
-## [code]null[/code] if it cannot be found.
+## [code]null[/code] if it cannot be found.[br]
+## Rooms instantiated this way restore their room-level custom properties and
+## [member PopochiuRoom.visited_times] from the stored snapshot.
 ##
 ## Used by [b]res://game/autoloads/r.gd[/b] to instantiate room variables at runtime for
 ## autocompletion.
 func get_runtime_room(script_name: String) -> PopochiuRoom:
 	var room: PopochiuRoom = null
 
-	if _room_instances.has(script_name):
-		room = _room_instances[script_name]
+	if _detached_room_instances.has(script_name):
+		room = _detached_room_instances[script_name]
 	else:
 		room = get_instance(script_name)
 
 		if room:
-			_room_instances[room.script_name] = room
+			if room == current:
+				return room
+
+			_detached_room_instances[room.script_name] = room
+			_game_state().track_detached_room(room)
 
 	return room
 
 
-## Instantiates and returns the [PopochiuRoom] resource referenced by [param script_name] from
+## Instantiates and returns the [PopochiuRoom] scene referenced by [param script_name] from
 ## project data. Logs an error and returns [code]null[/code] if not found.
 func get_instance(script_name: String) -> PopochiuRoom:
 	# Fix #328 by returning the instance of the current room if it matches the instance that the
@@ -143,21 +144,27 @@ func get_instance(script_name: String) -> PopochiuRoom:
 	if is_instance_valid(current) and current.script_name == script_name:
 		return current
 
-	var tres_path: String = PopochiuResources.get_data_value("rooms", script_name, "")
+	var scene_path: String = PopochiuResources.get_object_scene_path("rooms", script_name)
 
-	if not tres_path:
+	if scene_path.is_empty():
 		PopochiuUtils.print_error("Room [b]%s[/b] doesn't exist in the project" % script_name)
 		return null
 
-	return load(load(tres_path).scene).instantiate()
+	var room: PopochiuRoom = (load(scene_path) as PackedScene).instantiate()
+
+	return room
 
 
-## Clears all the [PopochiuRoom] instances to free memory and orphan children.
+## Clears all the [PopochiuRoom] instances to free memory and orphan children.[br]
+## Detached room-level state is merged into its snapshot before the instances are freed.
 func clear_instances() -> void:
-	for r in _room_instances:
-		(_room_instances[r] as PopochiuRoom).free()
+	_game_state().capture_detached_rooms()
 
-	_room_instances.clear()
+	for room_name: String in _detached_room_instances:
+		var room: PopochiuRoom = _detached_room_instances[room_name]
+		room.free()
+
+	_detached_room_instances.clear()
 
 
 ## Loads the room identified by [param script_name].
@@ -202,8 +209,9 @@ func goto_room(
 
 	# Store the room state
 	if store_state:
-		rooms_states[current.script_name] = current.state
-		current.state.save_children_states()
+		_game_state().capture_room(current)
+	else:
+		_game_state().mark_room_unloaded(current.script_name)
 
 	# Remove PopochiuCharacter nodes from the room so they are not deleted
 	if Engine.get_process_frames() > 0:
@@ -215,7 +223,7 @@ func goto_room(
 	if ignore_change:
 		return
 
-	var rp: String = PopochiuResources.get_data_value("rooms", script_name, "")
+	var rp: String = PopochiuResources.get_object_scene_path("rooms", script_name)
 	if rp.is_empty():
 		PopochiuUtils.print_error(
 			"Can't go to room [b]%s[/b] because it doesn't exist" % script_name
@@ -228,7 +236,7 @@ func goto_room(
 	clear_instances()
 
 	PopochiuUtils.e.clear_hovered()
-	PopochiuUtils.e.get_tree().change_scene_to_file(load(rp).scene)
+	PopochiuUtils.e.get_tree().change_scene_to_file(rp)
 
 
 ## Called when the loaded [param room] is ready ([method Node._ready]).
@@ -250,82 +258,20 @@ func room_readied(room: PopochiuRoom) -> void:
 	# Make the camera be ready for the room
 	current.setup_camera()
 
+	var game_state := _game_state()
+	if not game_state.has_room_snapshot(room.script_name):
+		game_state.apply_partial_room_snapshot(current)
+		game_state.capture_room(current)
+
 	# Update the core state
 	if PopochiuUtils.e.loaded_game:
 		PopochiuUtils.c.player = PopochiuUtils.c.get_character(PopochiuUtils.e.loaded_game.player.id)
-	else:
-		current.state.visited_times += 1
-
-	# Add the PopochiuCharacter instances to the room
-	if (rooms_states[room.script_name]["characters"] as Dictionary).is_empty():
-		# Store the initial state of the characters in the room
-		current.state.save_characters()
 
 	current.clean_characters()
+	game_state.apply_room_snapshot(current)
 
-	# Load the state of characters in the room
-	for chr_script_name: String in rooms_states[room.script_name]["characters"]:
-		var chr_dic: Dictionary = rooms_states[room.script_name]["characters"][chr_script_name]
-		var chr: PopochiuCharacter = PopochiuUtils.c.get_character(chr_script_name)
-
-		if not chr: continue
-
-		# If character is already in another room's tree, remove it first
-		# This can happen when the same character instance is saved in multiple rooms
-		if chr.is_inside_tree():
-			var parent := chr.get_parent()
-			if parent:
-				parent.remove_child(chr)
-
-		chr.position = Vector2(chr_dic.x, chr_dic.y)
-		chr._looking_dir = chr_dic.facing
-		chr.visible = chr_dic.visible
-		chr.modulate = Color.from_string(chr_dic.modulate, Color.WHITE)
-		chr.self_modulate = Color.from_string(chr_dic.self_modulate, Color.WHITE)
-		chr.light_mask = chr_dic.light_mask
-		chr.baseline = chr_dic.baseline
-
-		if chr_dic.has("walk_to_point"):
-			chr.walk_to_point = PopochiuUtils.unpack_vector_2(chr_dic.walk_to_point)
-
-		if chr_dic.has("look_at_point"):
-			chr.look_at_point = PopochiuUtils.unpack_vector_2(chr_dic.look_at_point)
-
-		if chr_dic.has("dialog_pos"):
-			chr.dialog_pos = PopochiuUtils.unpack_vector_2(chr_dic.dialog_pos)
-
-		# Restore follow-related properties
-		if chr_dic.has("follow_character_outside_room"):
-			chr.follow_character_outside_room = chr_dic.follow_character_outside_room
-
-		if chr_dic.has("follow_character_offset"):
-			chr.follow_character_offset = PopochiuUtils.unpack_vector_2(chr_dic.follow_character_offset)
-
-		if chr_dic.has("follow_character_threshold"):
-			chr.follow_character_threshold = PopochiuUtils.unpack_vector_2(chr_dic.follow_character_threshold)
-
-		# Restore face_character link after character is added to the room
-		if chr_dic.has("face_character") and chr_dic.face_character:
-			chr.face_character = chr_dic.face_character
-
-		# Restore follow link after character is added to the room
-		# This must happen after add_character() so the character is in the tree
-		if chr_dic.has("follow_character") and chr_dic.follow_character:
-			chr.follow_character = chr_dic.follow_character
-
-		current.add_character(chr)
-
-		# Restore face link after character is added to the room
-		if not chr.face_character.is_empty():
-			var faced_chr := PopochiuUtils.c.get_character(chr.face_character)
-			if is_instance_valid(faced_chr) and faced_chr.is_inside_tree():
-				chr.start_facing_character(faced_chr)
-
-		# Restore follow link after character is added to the room
-		if not chr.follow_character.is_empty():
-			var followed_chr := PopochiuUtils.c.get_character(chr.follow_character)
-			if is_instance_valid(followed_chr) and followed_chr.is_inside_tree():
-				chr.start_following_character(followed_chr)
+	if not PopochiuUtils.e.loaded_game:
+		current.visited_times += 1
 
 	# If the room must have the player character but it is not part of its $Characters node, then
 	# add the PopochiuCharacter to the room
@@ -338,26 +284,6 @@ func room_readied(room: PopochiuRoom) -> void:
 		# Place the PC in the middle of the room
 		PopochiuUtils.c.player.position = Vector2(PopochiuUtils.e.width, PopochiuUtils.e.height) / 2.0
 		await PopochiuUtils.c.player.idle()
-
-	# Load the state of Props, Hotspots, Regions and WalkableAreas
-	for type in PopochiuResources.ROOM_CHILDREN:
-		for script_name in rooms_states[room.script_name][type]:
-			var node: Node2D = current.callv(
-				"get_" + type.trim_suffix("s"),
-				[(script_name as String).to_pascal_case()]
-			)
-
-			if not is_instance_valid(node):
-				# Fix #320 by ignoring the object if it doesn't exist inside the Room
-				continue
-
-			var node_dic: Dictionary =\
-			rooms_states[room.script_name][type][script_name]
-
-			_restore_node_state(type, node, node_dic)
-
-	for c in get_tree().get_nodes_in_group("PopochiuClickable"):
-		c.room = current
 
 	await current._on_room_entered()
 
@@ -408,14 +334,6 @@ func room_readied(room: PopochiuRoom) -> void:
 		await current._on_room_transition_finished()
 
 
-## Stores the default states of all rooms defined in project data.
-func store_states() -> void:
-	for room_tres in PopochiuResources.get_section("rooms"):
-		var res: PopochiuRoomData = load(room_tres)
-		rooms_states[res.script_name] = res
-		res.save_children_states()
-
-
 #endregion
 
 #region SetGet #####################################################################################
@@ -431,6 +349,10 @@ func set_current(value: PopochiuRoom) -> void:
 
 
 #region Private ####################################################################################
+func _game_state() -> PopochiuGameState:
+	return PopochiuUtils.e.game_state
+
+
 # Collects characters that should follow across rooms.
 # Iterates through characters in the current room and identifies those with follow_character_outside_room
 # enabled and a valid _current_followed_character. Builds chain recursively and orders result
@@ -558,47 +480,5 @@ func _add_cross_room_followers() -> void:
 		follower.start_following_character(followed)
 
 	_pending_cross_room_followers.clear()
-
-# Applies stored state to one room child. Ignored properties can come from saves written before
-# they were ignored, such as a stale is_moving flag.
-func _restore_node_state(category: String, node: Node2D, state: Dictionary) -> void:
-	var ignore: Array = PopochiuResources["%s_IGNORE" % category.to_upper()]
-
-	for property: String in state:
-		if property in ignore:
-			continue
-		if not PopochiuResources.has_property(node, property):
-			continue
-
-		_restore_node_property(node, property, state[property])
-
-	# Mirror the on_save() call made when the room state was captured.
-	if state.has("custom_data") and node.has_method("on_load"):
-		node.call("on_load", state.custom_data)
-
-
-# Restores one node property from stored room state while preserving runtime types.
-func _restore_node_property(node: Node2D, property: String, value) -> void:
-	var current_value = node[property]
-
-	if current_value is Array:
-		var destination: Array = current_value
-
-		if value is Array:
-			destination.assign(value)
-			return
-
-		if value is PackedVector2Array:
-			destination.assign([value])
-			return
-
-		node[property] = value
-		return
-
-	if current_value is PackedVector2Array and value is Array:
-		node[property] = PackedVector2Array(value)
-		return
-
-	node[property] = value
 
 #endregion

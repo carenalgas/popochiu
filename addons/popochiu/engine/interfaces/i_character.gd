@@ -37,9 +37,6 @@ signal player_changed(old_player: PopochiuCharacter, new_player: PopochiuCharact
 var player: PopochiuCharacter : set = set_player
 ## The [PopochiuCharacter] that currently owns the camera.
 var camera_owner: PopochiuCharacter
-## Stores per-character runtime state. Keys are the characters'
-## [member PopochiuCharacter.script_name] values.
-var characters_states := {}
 
 var _characters := {}
 
@@ -161,6 +158,8 @@ func get_character(script_name: String) -> PopochiuCharacter:
 		character = player
 	elif _characters.has(script_name):
 		character = _characters[script_name]
+		if is_instance_valid(character):
+			_game_state().apply_character_snapshot(character)
 	else:
 		# If the character doesn't exist, try to instantiate it from the list of
 		# characters (Resource) in popochiu_data.cfg
@@ -173,17 +172,20 @@ func get_character(script_name: String) -> PopochiuCharacter:
 	return character
 
 
-## Instantiates and returns the [PopochiuCharacter] resource referenced by [param script_name]
+## Instantiates and returns the [PopochiuCharacter] scene referenced by [param script_name]
 ## as defined in the Popochiu project data. If the character does not exist in the project,
 ## logs an error and returns [code]null[/code].
 func get_instance(script_name: String) -> PopochiuCharacter:
-	var tres_path: String = PopochiuResources.get_data_value("characters", script_name, "")
-	
-	if not tres_path:
+	var scene_path: String = PopochiuResources.get_object_scene_path("characters", script_name)
+
+	if scene_path.is_empty():
 		PopochiuUtils.print_error("Character [b]%s[/b] doesn't exist in the project" % script_name)
 		return null
-	
-	return load(load(tres_path).scene).instantiate()
+
+	var character: PopochiuCharacter = (load(scene_path) as PackedScene).instantiate()
+	_game_state().apply_character_snapshot(character)
+
+	return character
 
 
 func get_characters() -> Dictionary:
@@ -197,9 +199,19 @@ func set_player(value: PopochiuCharacter) -> void:
 	var old_player = player
 	player = value
 	camera_owner = value
+
+	if is_instance_valid(value):
+		_game_state().apply_character_snapshot(value)
 	
 	# Emit the player changed signal so characters can update their clickability
 	player_changed.emit(old_player, value)
+
+
+#endregion
+
+#region Private ####################################################################################
+func _game_state() -> PopochiuGameState:
+	return PopochiuUtils.e.game_state
 
 
 #endregion

@@ -77,14 +77,9 @@ var clicked: PopochiuInventoryItem
 ## When [code]true[/code], the inventory is being restored from a save file. GUI components
 ## should skip entrance/exit animations during restore.
 var is_restoring := false
-# ---- Used for saving/loading the game ------------------------------------------------------------
 ## @deprecated Available in 2.2 - Will be removed in 2.3. Use [member PopochiuCharacter.inventory]
 ## instead.
 var items: Array : set = _set_items, get = _get_items
-## Stores per-item state data for each [PopochiuInventoryItem] in the project. The key for each
-## entry is the item's [member PopochiuInventoryItem.script_name].
-var items_states := {}
-# ------------------------------------------------------------ Used for saving/loading the game ----
 
 var _item_instances := {}
 
@@ -129,6 +124,91 @@ func clean_inventory_bg(character: PopochiuCharacter = null) -> void:
 	clicked = null
 
 
+# @popochiu-docs-ignore
+#
+## Builds the persistent inventory entries of [param character] for a state snapshot.
+func build_inventory_snapshot(character: PopochiuCharacter) -> Array:
+	var entries := []
+	if not is_instance_valid(character):
+		return entries
+
+	for item_name: String in character.inventory:
+		var quantity := character.get_item_quantity(item_name)
+		if quantity > 0:
+			entries.append({name = item_name, qty = quantity})
+
+	return entries
+
+
+# @popochiu-docs-ignore
+#
+## Applies stored inventory entries to [param character].
+func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> void:
+	if not is_instance_valid(character):
+		return
+
+	var was_restoring := is_restoring
+	is_restoring = true
+
+	await clean_inventory(character)
+
+	for entry: Variant in entries:
+		var item_name := ""
+		var quantity := 1
+
+		if entry is String:
+			# refs #349: Legacy save format — plain string item name, assume quantity of 1.
+			item_name = entry
+		elif entry is Dictionary:
+			# JSON parses every number as float, so accept integral floats as quantities.
+			var saved_quantity: Variant = entry.get("qty", 1)
+			if (
+				not entry.get("name", "") is String
+				or not (
+					saved_quantity is int
+					or (
+						saved_quantity is float
+						and saved_quantity == floorf(saved_quantity)
+					)
+				)
+			):
+				PopochiuUtils.print_warning(
+					"Skipping malformed inventory entry while loading a save file."
+				)
+				continue
+
+			item_name = entry.get("name", "")
+			quantity = int(saved_quantity)
+		else:
+			PopochiuUtils.print_warning(
+				"Skipping malformed inventory entry while loading a save file."
+			)
+			continue
+
+		if item_name.is_empty():
+			PopochiuUtils.print_warning(
+				"Skipping inventory entry with an empty item name while loading a save file."
+			)
+			continue
+
+		if quantity <= 0:
+			PopochiuUtils.print_warning(
+				"Skipping inventory entry for %s. Quantity must be greater than 0." % item_name
+			)
+			continue
+
+		var item := get_item_instance(item_name)
+		if not is_instance_valid(item):
+			PopochiuUtils.print_warning(
+				"Skipping inventory entry for %s. Item could not be instantiated." % item_name
+			)
+			continue
+
+		await item.add(quantity, character)
+
+	is_restoring = was_restoring
+
+
 ## Adds [param quantity] of [param item] to [param character]'s inventory (default:
 ## [member PopochiuICharacter.player]) and waits until any GUI transition has finished.
 ## Inventory capacity is slot-based: stacked quantities still occupy a single slot and
@@ -166,7 +246,13 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 		# Add the item to the inventory for the first time, and we're done!
 		_apply_first_add(item, actual, target)
 		item_added.emit(item, target)
-		await item_add_done
+
+		# Only the player's inventory is rendered by the GUI, which is the only emitter of
+		# item_add_done. Other characters would wait forever for an animation that never runs.
+		if target == PopochiuUtils.c.player:
+			await item_add_done
+		else:
+			item_add_done.emit(item, target)
 		return
 
 	# If we are here, we have at least one item in the inventory.
@@ -284,6 +370,8 @@ func register_existing_item(item: PopochiuInventoryItem, character: PopochiuChar
 	if not is_instance_valid(target) or not is_instance_valid(item):
 		return
 
+	_game_state().apply_inventory_item_snapshot(item)
+
 	if target.get_item_quantity(item.script_name) == 0:
 		_apply_first_add(item, 1, target)
 		return
@@ -354,6 +442,8 @@ func get_item_instance(item_name: String) -> PopochiuInventoryItem:
 	
 	if _item_instances.has(item_name):
 		item = _item_instances[item_name]
+		if is_instance_valid(item):
+			_game_state().apply_inventory_item_snapshot(item)
 	else:
 		# If the item is not in the list of items, then try to instantiate it
 		item = get_instance(item_name)
@@ -365,18 +455,23 @@ func get_item_instance(item_name: String) -> PopochiuInventoryItem:
 	return item
 
 
-## Instantiates and returns the [PopochiuInventoryItem] resource referenced by [param script_name]
+## Instantiates and returns the [PopochiuInventoryItem] scene referenced by [param script_name]
 ## from project data. Logs an error and returns [code]null[/code] if not found.
 func get_instance(script_name: String) -> PopochiuInventoryItem:
-	var tres_path: String = PopochiuResources.get_data_value("inventory_items", script_name, "")
+	var scene_path: String = PopochiuResources.get_object_scene_path(
+		"inventory_items", script_name
+	)
 	
-	if not tres_path:
+	if scene_path.is_empty():
 		PopochiuUtils.print_error(
 			"Inventory item [b]%s[/b] doesn't exist in the project" % script_name
 		)
 		return null
 	
-	return load(load(tres_path).scene).instantiate()
+	var item: PopochiuInventoryItem = (load(scene_path) as PackedScene).instantiate()
+	_game_state().apply_inventory_item_snapshot(item)
+
+	return item
 
 
 ## Sets the cursor to use the texture of [param item].
@@ -399,10 +494,15 @@ func is_item_in_inventory(item_name: String, character: PopochiuCharacter = null
 ## Returns [code]true[/code] if the item identified by [param item_name] is in any character's
 ## inventory. Used for props with [member PopochiuProp.link_to_item].
 func is_item_in_any_inventory(item_name: String) -> bool:
-	for c_name: String in PopochiuUtils.c.characters_states:
-		var c: PopochiuCharacter = PopochiuUtils.c.get_character(c_name)
-		if is_instance_valid(c) and c.inventory.has(item_name):
+	var characters := PopochiuUtils.c.get_characters().duplicate()
+	if is_instance_valid(PopochiuUtils.c.player):
+		characters[PopochiuUtils.c.player.script_name] = PopochiuUtils.c.player
+
+	for character_name: String in characters:
+		var character: PopochiuCharacter = characters[character_name]
+		if is_instance_valid(character) and character.inventory.has(item_name):
 			return true
+
 	return false
 
 
@@ -472,6 +572,10 @@ func _set_items(_value: Array) -> void:
 #endregion
 
 #region Private ####################################################################################
+func _game_state() -> PopochiuGameState:
+	return PopochiuUtils.e.game_state
+
+
 # Resolves the target character for inventory operations.
 # Returns [param character] if valid, otherwise returns the player character.
 # If neither is available, returns null.
@@ -481,6 +585,8 @@ func _resolve_character(character: PopochiuCharacter) -> PopochiuCharacter:
 	if is_instance_valid(PopochiuUtils.c.player):
 		return PopochiuUtils.c.player
 	return null
+
+
 func _get_addable_quantity(
 	item: PopochiuInventoryItem, requested: int, available_limit: int
 ) -> int:

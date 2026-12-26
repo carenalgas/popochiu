@@ -83,7 +83,7 @@ These typed properties are generated in the autoload files under `res://game/aut
 
 ### Accessing room objects
 
-Room objects only exist when their room is loaded, so you look them up dynamically through `R`:
+Room objects are looked up dynamically through `R`:
 
 ```gdscript
 # Get a prop in the current room
@@ -101,6 +101,11 @@ R.get_region("DarkCorner")
 # Get a walkable area
 R.get_walkable_area("Floor")
 ```
+
+!!! note "Room lookups are scoped"
+    `R.get_prop()`, `R.get_props()`, and the other `get_*` lookups only return objects in the current room. Calling them on a room instance (for example, `R.Kitchen.get_prop("Door")`) only looks at that room's objects, even if the room is not currently loaded or the tree contains other instantiated rooms.
+
+    Popochiu no longer uses global node groups (`props`, `hotspots`, `regions`, `walkable_areas`) for these lookups. If your code used `get_tree().get_nodes_in_group()` to access room objects, use the room lookup methods instead.
 
 ### Usage examples
 
@@ -372,7 +377,7 @@ func _on_room_transition_finished() -> void:
         await _play_storm_sequence()
 
 func _should_trigger_storm() -> bool:
-    return state.visited_times > 2 and not Globals.storm_happened
+    return visited_times > 2 and not Globals.storm_happened
 
 func _play_storm_sequence() -> void:
     await E.cutscene([
@@ -435,7 +440,7 @@ func _on_click() -> void:
         await C.player.say("I've found all the clues!")
 ```
 
-`Globals` properties of safe types (`bool`, `int`, `float`, `String`) are **automatically saved and loaded** with the game. You don't need to write any persistence code for them. For complex types, you can add custom `on_save()` and `on_load()` methods. See [Working with Game State](working-with-game-state.md) for details on how persistence works.
+`Globals` properties of safe types (`bool`, `int`, `float`, `String`) are **automatically saved and loaded** with the game. You don't need to write any persistence code for them. Declare them with `:=` or an explicit type; untyped variables are `Variant`s and are not saved. For complex types, you can add custom `on_save()` and `on_load()` methods. See [Working with Game State](working-with-game-state.md) for details on how persistence works.
 
 ---
 
