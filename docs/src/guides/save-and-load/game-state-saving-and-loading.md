@@ -132,7 +132,7 @@ A few limits are worth knowing:
 - a malformed save file fails entirely with an explicit error instead of loading partially.
 
 !!! info "A note on the internals"
-    Popochiu 2.3 moved inventory ownership into the `PopochiuCharacter` class to harden support for per-character inventories. The save file still stores inventories in a separate key for compatibility with previous releases, and the older `player.inventory` array is still accepted when loading. The save format will change in Popochiu 2.4.
+    Popochiu 2.2.0 moved inventory ownership into the `PopochiuCharacter` class to harden support for per-character inventories. The save file still stores inventories in a separate key for compatibility with previous releases, and the older `player.inventory` array is still accepted when loading. The save format will change in Popochiu 2.4.
 
 ## Under the hood
 
