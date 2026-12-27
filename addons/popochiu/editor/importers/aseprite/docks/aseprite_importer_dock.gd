@@ -411,8 +411,8 @@ func _load_config(cfg) -> void:
 	# source file: ranges stored in the metadata can be outdated (e.g. if the
 	# room was last saved before a re-scan), which would otherwise break group
 	# detection and the frame tooltips on reload. When the source can't be read,
-	# don't show the saved list: older versions persisted Aseprite error output
-	# as a tag name, and stale tags shouldn't be exposed while the file is missing.
+	# don't show the saved list: stale tags shouldn't be exposed while the file
+	# is missing.
 	var saved_tags: Array = cfg.get("tags", [])
 	if not _source.is_empty():
 		_tags_cache = saved_tags
