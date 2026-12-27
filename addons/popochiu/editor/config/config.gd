@@ -32,6 +32,9 @@ const GIBBERISH_SPOKEN_TEXT = 'popochiu/dialogs/gibberish_spoken_text'
 const GIBBERISH_DIALOG_OPTIONS = 'popochiu/dialogs/gibberish_dialog_options'
 const DIALOG_STYLE = "popochiu/dialogs/dialog_style"
 
+# ---- Characters ----------------------------------------------------------------------------------
+const IGNORE_PLAYER_CLICKABLE = "popochiu/characters/ignore_player_clickable"
+
 # ---- Input ---------------------------------------------------------------------------------------
 # Seconds a click waits before being accepted as a single click. It must cover the platform
 # double-click window, because the OS flags a double click on the second press only: with a
@@ -107,6 +110,7 @@ static var defaults := {
 	GIBBERISH_SPOKEN_TEXT: false,
 	GIBBERISH_DIALOG_OPTIONS: false,
 	DIALOG_STYLE: DialogStyle.ABOVE_CHARACTER,
+	IGNORE_PLAYER_CLICKABLE: true,
 	DOUBLE_CLICK_DELAY: 0.4,
 	INVENTORY_LIMIT: 0,
 	INVENTORY_ITEMS_ON_START: [],
@@ -196,6 +200,9 @@ static func initialize_project_settings() -> void:
 	#)
 	_initialize_project_setting(GIBBERISH_SPOKEN_TEXT, TYPE_BOOL)
 	_initialize_project_setting(GIBBERISH_DIALOG_OPTIONS, TYPE_BOOL)
+
+	# ---- Characters ------------------------------------------------------------------------------
+	_initialize_project_setting(IGNORE_PLAYER_CLICKABLE, TYPE_BOOL)
 
 	# ---- Input -----------------------------------------------------------------------------------
 	_initialize_project_setting(
@@ -328,6 +335,11 @@ static func should_talk_gibberish() -> bool:
 
 static func should_dialog_options_be_gibberish() -> bool:
 	return _get_project_setting(GIBBERISH_DIALOG_OPTIONS)
+
+
+# ---- Characters ----------------------------------------------------------------------------------
+static func should_ignore_player_clickable() -> bool:
+	return _get_project_setting(IGNORE_PLAYER_CLICKABLE)
 
 
 # ---- Input ---------------------------------------------------------------------------------------
