@@ -160,10 +160,7 @@ Props, hotspots, and characters all inherit from `PopochiuClickable`, which prov
 | `_on_item_used(item)` | Click while an inventory item is selected |
 
 !!! note
-    The player character ignores the `clickable` flag by default. Disable the
-    `popochiu/characters/ignore_player_clickable` project setting under
-    **Project Settings > Popochiu > Characters** if your game needs the player character to be
-    clickable.
+    The player character ignores the `clickable` flag by default. Disable the `popochiu/characters/ignore_player_clickable` project setting under **Project Settings > Popochiu > Characters** if your game needs the player character to be clickable.
 
 Here's an example prop script:
 

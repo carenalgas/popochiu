@@ -219,26 +219,30 @@ func is_enabled() -> bool:
 	return visible and clickable and input_pickable
 
 
-## Enables the clickable property and makes the object input pickable.
+## Sets [member clickable] to [code]true[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 ##
 ## [i]This method is intended to be used inside a [method Popochiu.queue] of instructions.[/i]
 func queue_enable_clickable() -> Callable:
 	return func(): await enable_clickable()
 
 
-## Enables the clickable property and updates whether the object is input pickable.
+## Sets [member clickable] to [code]true[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 func enable_clickable() -> void:
 	clickable = true
 
 
-## Disables the clickable property and updates whether the object is input pickable.
+## Sets [member clickable] to [code]false[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 ##
 ## [i]This method is intended to be used inside a [method Popochiu.queue] of instructions.[/i]
 func queue_disable_clickable() -> Callable:
 	return func(): await disable_clickable()
 
 
-## Disables the clickable property and updates whether the object is input pickable.
+## Sets [member clickable] to [code]false[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 func disable_clickable() -> void:
 	clickable = false
 
