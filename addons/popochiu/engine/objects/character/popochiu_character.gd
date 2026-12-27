@@ -357,13 +357,8 @@ func _ready() -> void:
 	if not face_character.is_empty() and self != PopochiuUtils.c.player:
 		start_facing_character()
 
-	# We need to initialize the interaction for the player character.
-	# Changes will be handled by the player_changed signal handler.
-	input_pickable = (
-		not PopochiuCharactersHelper.is_player_character(self)
-		and clickable
-		and visible
-	)
+	# Initialize interaction state using the current player character configuration.
+	_update_input_pickable()
 
 	# Connect to player changed signal to update clickability
 	if not PopochiuUtils.c.player_changed.is_connected(_on_player_changed):
@@ -1465,6 +1460,13 @@ func clear_inventory_bg() -> void:
 #endregion
 
 #region SetGet #####################################################################################
+func set_clickable(value: bool) -> void:
+	var was_clickable := clickable
+	super.set_clickable(value)
+	if value and not was_clickable:
+		_warn_if_player_click_is_ignored()
+
+
 func set_walk_speed(value: float) -> void:
 	if value <= 0.0:
 		PopochiuUtils.print_error(
@@ -1721,10 +1723,41 @@ func _get_valid_animation_name(value: String, fallback: String) -> String:
 	return value
 
 
+func _update_input_pickable() -> void:
+	super._update_input_pickable()
+	if not input_pickable or not PopochiuCharactersHelper.is_player_character(self):
+		return
+	if _should_ignore_player_clickable():
+		input_pickable = false
+
+
+func _should_ignore_player_clickable() -> bool:
+	if Engine.is_editor_hint():
+		return PopochiuConfig.should_ignore_player_clickable()
+	return PopochiuUtils.e.settings.ignore_player_clickable
+
+
+func _warn_if_player_click_is_ignored() -> void:
+	if not clickable or not PopochiuCharactersHelper.is_player_character(self):
+		return
+	if not _should_ignore_player_clickable():
+		return
+
+	# TODO: Migrate this one-off warning to PopochiuDiagnostics (#663).
+	PopochiuUtils.print_warning(
+		("Character '%s' is the player character, so its 'clickable' flag is ignored. "
+		+ "Disable the '%s' project setting to make the player character clickable.")
+		% [script_name, PopochiuConfig.IGNORE_PLAYER_CLICKABLE]
+	)
+
+
 ## Called when the player character changes to update clickability
 func _on_player_changed(old_player: PopochiuCharacter, new_player: PopochiuCharacter) -> void:
-	new_player.input_pickable = false
-	old_player.input_pickable = old_player.clickable && old_player.visible
+	if is_instance_valid(new_player) and self == new_player:
+		_update_input_pickable()
+		_warn_if_player_click_is_ignored()
+	elif is_instance_valid(old_player) and self == old_player:
+		_update_input_pickable()
 
 
 func _get_vo_cue(emotion := EMPTY_STRING) -> String:

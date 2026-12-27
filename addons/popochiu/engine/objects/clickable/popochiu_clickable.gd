@@ -15,7 +15,9 @@ const CURSOR := preload("res://addons/popochiu/engine/cursor/cursor.gd")
 @export var script_name := ""
 ## The text shown to players when the cursor hovers the object.
 @export var description := ""
-## Whether the object will react to interactions.
+## Whether the object will react to interactions.[br]
+## Player characters ignore this flag when the
+## [code]popochiu/characters/ignore_player_clickable[/code] project setting is enabled.
 @export var clickable := true: set = set_clickable
 ## The [code]y[/code] position of the baseline relative to the center of the object.
 @export var baseline := 0
@@ -102,15 +104,17 @@ func _ready():
 		get_node("InteractionPolygon").polygon = interaction_polygon
 		get_node("InteractionPolygon").position = interaction_polygon_position
 
-	visibility_changed.connect(_toggle_input)
+	visibility_changed.connect(_update_input_pickable)
 
 	# Ignore this object if it is a temporary one (its name has *)
-	if clickable and not has_meta("EDITOR_TMP_COPY_OF"):
-		# Connect to own signals
+	if not has_meta("EDITOR_TMP_COPY_OF"):
+		# Connect to own signals unconditionally so enabling clickable at runtime works.
 		mouse_entered.connect(_on_mouse_entered)
 		mouse_exited.connect(_on_mouse_exited)
 		# Fix #183 by listening only to inputs in this CollisionObject2D
 		input_event.connect(_on_input_event)
+
+	_update_input_pickable()
 
 
 func _notification(event: int) -> void:
@@ -215,30 +219,32 @@ func is_enabled() -> bool:
 	return visible and clickable and input_pickable
 
 
-## Enables the clickable property and makes the object input pickable.
+## Sets [member clickable] to [code]true[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 ##
 ## [i]This method is intended to be used inside a [method Popochiu.queue] of instructions.[/i]
 func queue_enable_clickable() -> Callable:
 	return func(): await enable_clickable()
 
 
-## Enables the clickable property and makes the object input pickable.
+## Sets [member clickable] to [code]true[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 func enable_clickable() -> void:
 	clickable = true
-	input_pickable = true
 
 
-## Disables the clickable property and makes the object not input pickable.
+## Sets [member clickable] to [code]false[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 ##
 ## [i]This method is intended to be used inside a [method Popochiu.queue] of instructions.[/i]
 func queue_disable_clickable() -> Callable:
 	return func(): await disable_clickable()
 
 
-## Disables the clickable property and makes the object not input pickable.
+## Sets [member clickable] to [code]false[/code]. Its setter recalculates [member input_pickable]
+## from the node's state.
 func disable_clickable() -> void:
 	clickable = false
-	input_pickable = false
 
 
 ## Returns the [member description] of the node translated via [method Object.tr].
@@ -482,7 +488,7 @@ func count_invoked(command: int) -> int:
 #region SetGet #####################################################################################
 func set_clickable(value: bool) -> void:
 	clickable = value
-	input_pickable = clickable
+	_update_input_pickable()
 
 
 func set_room(value: Node2D) -> void:
@@ -606,9 +612,10 @@ func _teleport_to_node(node: Node2D, offset: Vector2) -> void:
 	movement_ended.emit()
 
 
-func _toggle_input() -> void:
-	if clickable:
-		input_pickable = visible
+# Recomputes whether the node can receive pointer input from its current state.
+# Subclasses can override this to add restrictions.
+func _update_input_pickable() -> void:
+	input_pickable = clickable and visible
 
 
 # ---- Click and double-click resolution -----------------------------------------------------------

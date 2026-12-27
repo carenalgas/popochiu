@@ -10,6 +10,9 @@ extends Resource
 ## The speed at which characters are displayed when a character speaks and the text is being
 ## animated
 var text_speed := 0.0
+## If [code]true[/code], the player character ignores its [member PopochiuClickable.clickable]
+## flag and never receives pointer input.
+var ignore_player_clickable := true
 ## If [code]true[/code], then dialog lines should auto continue once the animation that shows them
 ## finishes. Otherwise, players will have to click the screen in order to continue.
 var auto_continue_text := false
@@ -80,6 +83,9 @@ func _init() -> void:
 	auto_continue_text = PopochiuConfig.is_auto_continue_text()
 	dialog_style = PopochiuConfig.get_dialog_style()
 	
+	# ---- Characters ------------------------------------------------------------------------------
+	ignore_player_clickable = PopochiuConfig.should_ignore_player_clickable()
+
 	# ---- Input -----------------------------------------------------------------------------------
 	double_click_delay = PopochiuConfig.get_double_click_delay()
 	
