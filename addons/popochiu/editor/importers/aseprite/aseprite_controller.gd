@@ -1,6 +1,8 @@
 @tool
 extends RefCounted
 
+const RESULT_CODE = preload("res://addons/popochiu/editor/config/result_codes.gd")
+
 
 # ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ PUBLIC ░░░░
 func export_file(file_name: String, output_folder: String, options: Dictionary) -> Dictionary:
@@ -98,6 +100,10 @@ func list_layers(file_name: String, only_visible: bool = false) -> Array:
 
 
 func list_tags(file_name: String) -> Array:
+	if not FileAccess.file_exists(file_name):
+		PopochiuUtils.print_error('Aseprite: source file not found: "%s"' % file_name)
+		return []
+
 	var output = []
 	var arguments = ["-b", "--list-tags", file_name]
 
@@ -115,10 +121,20 @@ func list_tags(file_name: String) -> Array:
 # `--list-tags` alone only prints tag names, so we export a throwaway spritesheet
 # and read the `meta.frameTags` from its JSON. This is what the importer dock
 # needs to detect "group tags".
-# Falls back to name-only tags whenever the ranges can't be obtained, so the
-# scan always shows the tag list.
+# Falls back to name-only tags when the file has no readable frame ranges, so
+# the scan always shows the tag list.
 func list_tags_with_ranges(file_name: String) -> Array:
-	var tags := _fetch_tags_with_ranges(file_name)
+	if not FileAccess.file_exists(file_name):
+		PopochiuUtils.print_error('Aseprite: source file not found: "%s"' % file_name)
+		return []
+
+	var fetched: Variant = _fetch_tags_with_ranges(file_name)
+	# Aseprite exits with code 0 and prints errors to stdout even when the source
+	# is missing or corrupt. Never fall back to list_tags() after a failed export,
+	# or the error text would be parsed as tag names.
+	if typeof(fetched) != TYPE_ARRAY:
+		return []
+	var tags: Array = fetched
 
 	# Fallback: if we couldn't get the frame ranges, at least return the tag
 	# names so the importer still works (groups just won't be detected).
@@ -300,11 +316,12 @@ func _compile_regex(pattern: String) -> RegEx:
 
 
 # Exports only the sprite metadata (no sheet, so it is fast) and reads the tag
-# frame ranges from it. Returns an empty array on any failure.
+# frame ranges from it. Returns an error code on failure, or an array of tags
+# (possibly empty when the file has no tags).
 # The export is written to the project folder using relative paths (the same
 # style as the working import exports), because some sandboxed Aseprite
 # installs cannot write to the OS temp directory.
-func _fetch_tags_with_ranges(file_name: String) -> Array:
+func _fetch_tags_with_ranges(file_name: String) -> Variant:
 	var relative_data_file := "./popochiu_tags_%d_%d.json" % [Time.get_ticks_msec(), randi()]
 	var data_file := relative_data_file.replace("./", "res://")
 	var output := []
@@ -318,36 +335,48 @@ func _fetch_tags_with_ranges(file_name: String) -> Array:
 		file_name,
 	]
 
-	var tags := []
 	var exit_code := _execute(arguments, output)
 	if exit_code != 0:
 		PopochiuUtils.print_error('Aseprite: failed to export tags metadata (exit code %d)' % exit_code)
 		printerr(output)
-	elif not FileAccess.file_exists(data_file):
+		_remove_temp_file(data_file)
+		return RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
+
+	if not FileAccess.file_exists(data_file):
 		printerr(
 			'[Popochiu] Aseprite: export succeeded but no JSON data file was produced at %s'
 			% data_file
 		)
-	else:
-		var file := FileAccess.open(data_file, FileAccess.READ)
-		if file != null:
-			var json := JSON.new()
-			if json.parse(file.get_as_text()) == OK and json.data is Dictionary:
-				for ft in json.data.get("meta", {}).get("frameTags", []):
-					tags.push_back({
-						"tag_name": ft.name,
-						"from": ft.from,
-						"to": ft.to,
-						"direction": ft.direction,
-					})
-				if tags.is_empty():
-					PopochiuUtils.print_error('Aseprite: no frame tags found in the exported metadata')
-			else:
-				PopochiuUtils.print_error('Aseprite: could not parse the exported JSON metadata')
-			file.close()
+		return RESULT_CODE.ERR_INVALID_ASEPRITE_SPRITESHEET
 
-	# Always clean up the throwaway file
-	if FileAccess.file_exists(data_file):
-		DirAccess.remove_absolute(data_file)
+	var file := FileAccess.open(data_file, FileAccess.READ)
+	if file == null:
+		PopochiuUtils.print_error('Aseprite: could not read the exported tags metadata')
+		_remove_temp_file(data_file)
+		return RESULT_CODE.ERR_INVALID_ASEPRITE_SPRITESHEET
+
+	var json := JSON.new()
+	var parse_result := json.parse(file.get_as_text())
+	file.close()
+	_remove_temp_file(data_file)
+	if parse_result != OK or not (json.data is Dictionary):
+		PopochiuUtils.print_error('Aseprite: could not parse the exported JSON metadata')
+		return RESULT_CODE.ERR_INVALID_ASEPRITE_SPRITESHEET
+
+	var tags := []
+	for ft in json.data.get("meta", {}).get("frameTags", []):
+		tags.push_back({
+			"tag_name": ft.name,
+			"from": ft.from,
+			"to": ft.to,
+			"direction": ft.direction,
+		})
+	if tags.is_empty():
+		PopochiuUtils.print_error('Aseprite: no frame tags found in the exported metadata')
 	return tags
+
+
+func _remove_temp_file(file_path: String) -> void:
+	if FileAccess.file_exists(file_path):
+		DirAccess.remove_absolute(file_path)
 
