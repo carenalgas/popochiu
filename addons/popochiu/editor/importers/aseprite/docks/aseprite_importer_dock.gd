@@ -410,14 +410,13 @@ func _load_config(cfg) -> void:
 	# Restore the tag list. Refresh the persisted frame data against the current
 	# source file: ranges stored in the metadata can be outdated (e.g. if the
 	# room was last saved before a re-scan), which would otherwise break group
-	# detection and the frame tooltips on reload. Falls back to the saved list
-	# when the source can't be read.
+	# detection and the frame tooltips on reload. When the source can't be read,
+	# don't show the saved list: older versions persisted Aseprite error output
+	# as a tag name, and stale tags shouldn't be exposed while the file is missing.
 	var saved_tags: Array = cfg.get("tags", [])
 	if not _source.is_empty():
 		_tags_cache = saved_tags
-		var refreshed: Array = _merge_with_cache(_get_tags_from_source_with_ranges())
-		if not refreshed.is_empty():
-			saved_tags = refreshed
+		saved_tags = _merge_with_cache(_get_tags_from_source_with_ranges())
 
 	_set_tags_visible(cfg.get("tags_exp", false))
 	_populate_tags(saved_tags)
