@@ -391,6 +391,13 @@ static func is_pixel_art_textures() -> bool:
 	return _get_project_setting(PIXEL_ART_TEXTURES)
 
 
+static func get_object_texture_filter() -> CanvasItem.TextureFilter:
+	return (
+		CanvasItem.TEXTURE_FILTER_NEAREST if is_pixel_art_textures()
+		else CanvasItem.TEXTURE_FILTER_LINEAR
+	)
+
+
 static func is_pixel_perfect() -> bool:
 	return _get_project_setting(PIXEL_PERFECT)
 

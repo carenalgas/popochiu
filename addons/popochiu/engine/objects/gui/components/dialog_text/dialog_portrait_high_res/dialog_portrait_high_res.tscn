@@ -55,7 +55,7 @@ mouse_filter = 2
 
 [node name="LeftAvatar" type="TextureRect" parent="PanelContainer/MarginContainer/HBoxContainer/LeftAvatarContainer" unique_id=1260783031]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 4
@@ -105,7 +105,7 @@ mouse_filter = 2
 
 [node name="RightAvatar" type="TextureRect" parent="PanelContainer/MarginContainer/HBoxContainer/RightAvatarContainer" unique_id=1899679462]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 4

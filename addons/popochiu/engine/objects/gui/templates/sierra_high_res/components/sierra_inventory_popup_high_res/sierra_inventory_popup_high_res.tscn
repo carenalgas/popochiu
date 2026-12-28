@@ -107,7 +107,7 @@ vertical_alignment = 1
 
 [node name="Close" type="TextureButton" parent="Overlay/PanelContainer/VBoxContainer/HeaderContainer"]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 texture_normal = ExtResource("3_s3yhq")
@@ -139,7 +139,7 @@ layout_mode = 2
 
 [node name="Interact" type="TextureButton" parent="Overlay/PanelContainer/VBoxContainer/MarginContainer/VBoxContainer/FooterContainer/CommandsContainer"]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 toggle_mode = true
 button_group = ExtResource("6_h60af")
@@ -149,7 +149,7 @@ texture_hover = SubResource("AtlasTexture_hihp1")
 
 [node name="Look" type="TextureButton" parent="Overlay/PanelContainer/VBoxContainer/MarginContainer/VBoxContainer/FooterContainer/CommandsContainer"]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 toggle_mode = true
 button_group = ExtResource("6_h60af")
@@ -159,7 +159,7 @@ texture_hover = SubResource("AtlasTexture_3xiwy")
 
 [node name="Talk" type="TextureButton" parent="Overlay/PanelContainer/VBoxContainer/MarginContainer/VBoxContainer/FooterContainer/CommandsContainer"]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 toggle_mode = true
 button_group = ExtResource("6_h60af")

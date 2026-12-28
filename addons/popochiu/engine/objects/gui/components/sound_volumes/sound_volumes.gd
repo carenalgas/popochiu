@@ -63,7 +63,10 @@ func _on_audio_manager_ready() -> void:
 		slider.min_value = MIN_VOLUME
 		slider.max_value = 0
 		slider.value = PopochiuUtils.e.am.volume_settings[bus_name]
-		slider.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		slider.texture_filter = (
+			CanvasItem.TEXTURE_FILTER_NEAREST if PopochiuUtils.e.settings.is_pixel_art_game
+			else CanvasItem.TEXTURE_FILTER_LINEAR
+		)
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		slider.custom_minimum_size.x = 120.0

@@ -37,8 +37,7 @@ func create(obj_name: String) -> int:
 	new_obj.cursor = PopochiuResources.CURSOR_TYPE.USE
 	new_obj.size_flags_vertical = new_obj.SIZE_SHRINK_CENTER
 
-	if PopochiuConfig.is_pixel_art_textures():
-		new_obj.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	new_obj.texture_filter = PopochiuConfig.get_object_texture_filter()
 	
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 	
