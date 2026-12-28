@@ -11,3 +11,6 @@ wrap_width = 800.0
 offset_left = -400.0
 offset_top = -28.0
 offset_right = 400.0
+
+[node name="ContinueIcon" parent="RichTextLabel" index="1"]
+texture_filter = 2

@@ -45,8 +45,7 @@ func create(param: PopochiuPropFactoryParam) -> int:
 	new_obj.visible = param.is_visible
 	new_obj.interaction_polygon = param.interaction_polygon
 
-	if PopochiuConfig.is_pixel_art_textures():
-		new_obj.get_node("Sprite2D").texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	new_obj.get_node("Sprite2D").texture_filter = PopochiuConfig.get_object_texture_filter()
 	
 	if _snake_name in ["bg", "background"]:
 		new_obj.baseline =\

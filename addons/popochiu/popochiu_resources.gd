@@ -193,6 +193,12 @@ const TEST_WIDTH = "display/window/size/window_width_override"
 const TEST_HEIGHT = "display/window/size/window_height_override"
 const STRETCH_MODE = "display/window/stretch/mode"
 const STRETCH_ASPECT = "display/window/stretch/aspect"
+# Godot's project texture filter enum differs from CanvasItem.texture_filter:
+# 0 = Nearest, 1 = Linear.
+const DEFAULT_TEXTURE_FILTER = \
+"rendering/textures/canvas_textures/default_texture_filter"
+const DEFAULT_TEXTURE_FILTER_NEAREST = 0
+const DEFAULT_TEXTURE_FILTER_LINEAR = 1
 # GUI TEMPLATES ------------------------------------------------------------------------------------
 const GUI_CUSTOM = "custom"
 const GUI_CUSTOM_SCENE = GUI_ADDON_FOLDER + "popochiu_gui.tscn"

@@ -358,10 +358,18 @@ func on_confirm() -> void:
 		GameType.MODERN:
 			ProjectSettings.set_setting(PopochiuResources.STRETCH_MODE, "canvas_items")
 			ProjectSettings.set_setting(PopochiuResources.STRETCH_ASPECT, "expand")
+			ProjectSettings.set_setting(
+				PopochiuResources.DEFAULT_TEXTURE_FILTER,
+				PopochiuResources.DEFAULT_TEXTURE_FILTER_LINEAR
+			)
 			PopochiuConfig.set_pixel_art_textures(false)
 		GameType.RETRO:
 			ProjectSettings.set_setting(PopochiuResources.STRETCH_MODE, "canvas_items")
 			ProjectSettings.set_setting(PopochiuResources.STRETCH_ASPECT, "keep")
+			ProjectSettings.set_setting(
+				PopochiuResources.DEFAULT_TEXTURE_FILTER,
+				PopochiuResources.DEFAULT_TEXTURE_FILTER_NEAREST
+			)
 			PopochiuConfig.set_pixel_art_textures(true)
 
 	# Handle GUI template copying based on setup state and user choices

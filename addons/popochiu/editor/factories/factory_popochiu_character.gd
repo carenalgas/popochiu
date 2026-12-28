@@ -36,8 +36,7 @@ func create(obj_name: String, is_pc := false) -> int:
 	new_obj.description = _pascal_name.capitalize()
 	new_obj.cursor = PopochiuResources.CURSOR_TYPE.TALK
 	
-	if PopochiuConfig.is_pixel_art_textures():
-		new_obj.get_node("Sprite2D").texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	new_obj.get_node("Sprite2D").texture_filter = PopochiuConfig.get_object_texture_filter()
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 
 	# Save the scene (.tscn)

@@ -173,7 +173,7 @@ script = ExtResource("5_lvqoe")
 command = 3
 
 [node name="PanelContainer" type="PanelContainer" parent="PanelContainer/MarginContainer/HBoxContainer"]
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxEmpty_a3v2b")
@@ -197,7 +197,7 @@ texture_hover = SubResource("AtlasTexture_0ahol")
 [node name="Help" type="TextureButton" parent="PanelContainer/MarginContainer/HBoxContainer"]
 unique_name_in_owner = true
 visible = false
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 texture_normal = ExtResource("11_yo0cc")
@@ -205,7 +205,7 @@ texture_normal = ExtResource("11_yo0cc")
 [node name="Quit" type="TextureButton" parent="PanelContainer/MarginContainer/HBoxContainer"]
 unique_name_in_owner = true
 visible = false
-texture_filter = 1
+texture_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 texture_normal = SubResource("AtlasTexture_f8jt5")
