@@ -786,7 +786,7 @@ func _set_wizard_game_resolution() -> void:
 				_:
 					_game_resolution = Vector2(356, 200)
 		GameType.MODERN:
-			match opt_res_modern.selected:
+			match opt_res_modern.get_item_id(opt_res_modern.selected):
 				GameResolution.MODERN_4K:
 					_game_resolution = Vector2(3840, 2160)
 				GameResolution.MODERN_QHD:
