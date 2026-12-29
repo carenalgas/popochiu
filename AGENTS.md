@@ -50,9 +50,9 @@ Popochiu adheres to the [official GDScript style guide](https://docs.godotengine
 
 - Comments explain *why*, not *what*. Place them above the referenced code, starting with a capital letter and ending with a period.
 - Reference issues in comments using `#<issue_number>~` when relevant, e.g. `# Fixes #322 (Hidden characters are still visible...).`
-- In `engine/`: use `##` (GDScript doc-comment, BBCode) for **public/virtual** members aimed at game scripting — classes, methods, signals, constants, enums, exported variables. Use `#` for private/internal comments and for internal helpers, services and classes not exposed to game scripts.
+- In `engine/`: use `##` (GDScript doc-comment, BBCode) for **public/virtual** members — classes, methods, signals, constants, enums, exported variables. Use `#` for private/internal comments.
 - In `editor/`: use `#` for all comments, never `##`.
-- Class headers state what the class is, what it owns and what it does not. Use `#` for internal, editor, migration, helper and service classes; use `##` only for game-scripting API.
+- Class headers state what the class is, what it owns and what it does not. In `engine/`, keep them as `##` docblocks and use the documentation-export annotations (such as `# @popochiu-docs-ignore-class` or `# @popochiu-docs-ignore`) to keep internal machinery out of the game-scripting reference; see `docs/README.md`. In `editor/`, use `#` comments.
 - Documentation-export annotations (`# @popochiu-docs-*`) use single-hash comments placed immediately before the docblock they control. See `docs/README.md`.
 - Admonitions: `TODO:` (out-of-scope work), `FIXME:` (known issues; only in draft PRs), `IMPROVE:` (possible wins out of scope), `NOTE:` (important context for future readers).
 
