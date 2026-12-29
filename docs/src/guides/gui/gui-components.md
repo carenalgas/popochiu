@@ -36,6 +36,9 @@ Displays dialogue one character at a time and handles manual or automatic advanc
 
 Positions dialogue text near the speaking character.
 
+!!! info "Overhead dialog position"
+   It uses the **PopochiuCharacter**'s `dialog_pos` to determine where to display the text.
+
 #### DialogPortrait {#dialog-portrait}
 
 ![DialogText (Portrait) in game](../../../assets/images/guides/gui/gui_component-dialog_text-portrait.png "DialogText (Portrait) in game")
@@ -46,13 +49,13 @@ Pairs dialogue text with the speaking character's portrait.
 
 ![DialogText (Caption) in game](../../../assets/images/guides/gui/gui_component-dialog_text-caption.png "DialogText (Caption) in game")
 
-Centers dialogue text near the bottom of the screen.
+Centers dialogue text near the bottom of the screen (like in a movie's subtitles).
 
 ### DialogMenu {#dialog-menu}
 
 ![DialogMenu in game](../../../assets/images/guides/gui/gui_component-dialog_menu.png "DialogMenu in game")
 
-Displays the available options for a `PopochiuDialog`. See
+Displays the available options for a `PopochiuDialog` (the lines the player can select). See
 [GUI commands and fallbacks](gui-commands-and-fallbacks.md) for how dialogue options and commands fit
 into GUI interactions.
 
@@ -73,20 +76,7 @@ pointer reaches its input zone.
 
 ![InventoryGrid in game](../../../assets/images/guides/gui/gui_component-inventory_grid.png "InventoryGrid in game")
 
-Displays items in configurable slots, columns, and visible rows. It can scroll through additional
-rows and optionally show scroll buttons.
-
-## Controls
-
-![GUI Controls in game](../../../assets/images/guides/gui/gui_component-controls.png "GUI Controls in game")
-
-### SoundVolumes {#sound-volumes}
-
-Builds volume sliders for the audio buses. It can show bus labels or display only the Master bus.
-
-### DialogueAdvancement {#dialogue-advancement}
-
-Provides an interface control for switching between manual and automatic dialogue advancement.
+Displays items in configurable slots, columns, and visible rows. It can scroll when needed and optionally show scroll buttons.
 
 ---
 
@@ -102,7 +92,7 @@ behavior. When a popup opens another popup, closing the top one returns to the p
 
 ### ConfirmationPopup {#confirmation-popup}
 
-A general confirmation dialog with OK and Cancel actions.
+A general confirmation dialog with "OK" and "Cancel" buttons.
 
 ### HistoryPopup {#history-popup}
 
@@ -119,16 +109,33 @@ Lets the player select a save slot to save or load. See
 
 ### SoundSettingsPopup {#sound-settings-popup}
 
-Contains **SoundVolumes** and restores the previous volumes when canceled.
+Contains a **SoundVolume** for each channel. Volumes are updated live, but selecting "Cancel" restores the previous volumes.
 
 ### TextSettingsPopup {#text-settings-popup}
 
 Provides text speed and dialogue advancement settings.
 
+---
+
+## Controls
+
+![GUI Controls in game](../../../assets/images/guides/gui/gui_component-controls.png "GUI Controls in game")
+
+### SoundVolumes {#sound-volumes}
+
+Builds volume sliders for the audio buses. It can show bus labels or display only the Master bus.
+
+### DialogueAdvancement {#dialogue-advancement}
+
+Provides an interface control for switching between manual and automatic dialogue advancement.
+
+---
+
 ## High-resolution scenes
 
-Some components include separate scenes for high-resolution layouts. These include **HoverText**,
-**SystemText**, **DialogueAdvancement**, **DialogMenu** and its options, **SoundVolumes**, the three
-**DialogText** presentation variants, and the base, history, quit, save/load, and text-settings
-popups. The available variants depend on the component; not every component has a separate
-high-resolution scene.
+!!! info "High-resolution scenes"
+   Some components include separate scenes for high-resolution layouts. These include **HoverText**,
+   **SystemText**, **DialogueAdvancement**, **DialogMenu** and its options, **SoundVolumes**, the three
+   **DialogText** presentation variants, and the base, history, quit, save/load, and text-settings
+   popups. The available variants depend on the component; not every component has a separate
+   high-resolution scene.

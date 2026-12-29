@@ -23,20 +23,19 @@ with a set of action icons the player cycles through before clicking on an objec
 
 The template registers four commands, exposed as the `Commands` enum of `SierraCommands`:
 
-| Enum | Command |
-| :--- | :------ |
-| `WALK` | Walk |
-| `LOOK` | Look |
-| `INTERACT` | Interact |
-| `TALK` | Talk |
+| Enum | Command | Function called |
+| :--- | :------ | :-------------- |
+| `WALK` | Walk | `on_walk()` |
+| `LOOK` | Look | `on_look()` |
+| `INTERACT` | Interact | `on_interact()` |
+| `TALK` | Talk | `on_talk()` |
 
 The player cycles through them by **right-clicking**, and applies the active one by left-clicking an
 object. Popochiu calls `on_<command>()` on that object (for example `on_talk()`), falling back to the
 command's fallback method when the object doesn't handle it. See
 [GUI commands and fallbacks](gui-commands-and-fallbacks.md).
 
-The default fallbacks use the [**SystemText**](gui-components.md#system-text) component (for example
-`<Player> has nothing to say about that object`). Override them in `res://game/gui/gui_commands.gd`.
+The default fallbacks just show neutral narration lines using the [**SystemText**](gui-components.md#system-text) component (for example `<Player> has nothing to say about that object`). Override them in `res://game/gui/gui_commands.gd`.
 
 ## How it works
 
@@ -51,13 +50,13 @@ The default fallbacks use the [**SystemText**](gui-components.md#system-text) co
 
 The GUI is centered on a top bar that appears when the cursor reaches the top of the screen:
 
-- **SierraBar** — the always-visible top bar; it shows the game name on the left, the score on the
+- **SierraBar**: the always-visible top bar; it shows the game name on the left, the score on the
   right, and the description of whatever the cursor hovers over in the middle.
-- **SierraMenu** — the menu that slides in from the top with the four action buttons, the inventory
+- **SierraMenu**: the menu that slides in from the top with the four action buttons, the inventory
   button and the settings button.
-- [**DialogPortrait**](gui-components.md#dialog-portrait) — dialogue shown in a panel with the
+- [**DialogPortrait**](gui-components.md#dialog-portrait): dialogue shown in a panel with the
   speaking character's portrait.
-- [**SystemText**](gui-components.md#system-text) and [**DialogMenu**](gui-components.md#dialog-menu) —
+- [**SystemText**](gui-components.md#system-text) and [**DialogMenu**](gui-components.md#dialog-menu):
   the shared system messages and dialogue options.
 
 The available popups are **SierraInventoryPopup**, **SierraSettingsPopup**, **SierraSoundPopup**,
@@ -99,13 +98,13 @@ the **SierraBar** component.
 Move the cursor to the top of the screen to reveal the **SierraMenu**, then select its settings
 button. The **Options** popup provides:
 
-- **Save** and **Load** — open the save/load popup in the corresponding mode. Saving lets the player
+- **Save** and **Load**: open the save/load popup in the corresponding mode. Saving lets the player
   choose a slot; loading only enables slots that contain a save.
-- **Sound options** — adjust the volume of each audio bus. Selecting **Back** restores the volumes
+- **Sound options**: adjust the volume of each audio bus. Selecting **Back** restores the volumes
   from when the popup was opened.
-- **Text options** — adjust typing speed and whether dialogue advances automatically. The scene also
+- **Text options**: adjust typing speed and whether dialogue advances automatically. The scene also
   contains a hidden style selector for dialogue placement; it is not shown in the default GUI.
-- **Quit** — opens a confirmation popup. This option is hidden in web builds.
+- **Quit**: opens a confirmation popup. This option is hidden in web builds.
 
 The options open as nested popups, so **Back** returns to the Options popup. Popups can also close by
 clicking outside them. See [GUI components](gui-components.md) for the shared popup behavior and
@@ -117,15 +116,15 @@ Unlike the other templates, the Action Bar changes the cursor to match the activ
 `gui.gd` overrides `_get_cursor_name()` to return the current command name, so the cursor shows a
 different icon for `walk`, `look`, `interact` and `talk`.
 
-To customize it, edit the frames of the **Cursor** `AnimatedSprite2D` in `gui.tscn` (or override
+To customize how each action's cursor looks, edit the frames of the **Cursor** `AnimatedSprite2D` in `gui.tscn` (or override
 `_get_cursor_name()` to point to different animations).
 
 ## Customizing
 
 Everything you can edit for this template lives in `res://game/gui/`:
 
-- `gui.gd` — override the virtual methods (including `_get_cursor_name()`).
-- `gui_commands.gd` — override the four command fallbacks (`walk()`, `look()`, `interact()`,
+- `gui.gd`: override the virtual methods (including `_get_cursor_name()`).
+- `gui_commands.gd`: override the four command fallbacks (`walk()`, `look()`, `interact()`,
   `talk()`).
-- `templates/sierra/` — the **SierraBar**, **SierraMenu**, **SierraInventoryPopup** and
+- `templates/sierra/`: the **SierraBar**, **SierraMenu**, **SierraInventoryPopup** and
   **SierraSettingsPopup** scenes and their `*_custom.gd` scripts.

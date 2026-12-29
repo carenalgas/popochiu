@@ -7,7 +7,8 @@ weight: 3043
 ![9Verb GUI sample](../../../assets/images/guides/gui/9_verb_gui-sample.png "9Verb GUI sample")
 
 The **9-Verbs** GUI is the classic LucasArts-style interface: a panel at the bottom of the screen with
-a row of verb buttons. The player picks a verb, then clicks on an object to apply it.
+verb buttons organized in a 3x3 grid. The player picks a verb, then hovers over an object to compose
+an _action phrase_. Clicking on the object applies the action.
 
 **Inspired by:** _The Secret of Monkey Island_, _Day of the Tentacle_, _Thimbleweed Park_.
 
@@ -15,13 +16,18 @@ a row of verb buttons. The player picks a verb, then clicks on an object to appl
 
 The template registers ten commands, exposed as the `Commands` enum of `NineVerbCommands`:
 
-| Enum | Command | Enum | Command |
-| :--- | :------ | :--- | :------ |
-| `WALK_TO` | Walk to | `LOOK_AT` | Look at |
-| `OPEN` | Open | `PULL` | Pull |
-| `PICK_UP` | Pick up | `GIVE` | Give |
-| `PUSH` | Push | `TALK_TO` | Talk to |
-| `CLOSE` | Close | `USE` | Use |
+| Enum | Command | Function called |
+| :--- | :------ | :-------------- |
+| `WALK_TO` | Walk to | `on_walk_to()` |
+| `OPEN` | Open | `on_open()` |
+| `PICK_UP` | Pick up | `on_pick_up()` |
+| `PUSH` | Push | `on_push()` |
+| `CLOSE` | Close | `on_close()` |
+| `LOOK_AT` | Look at | `on_look_at()` |
+| `PULL` | Pull | `on_pull()` |
+| `GIVE` | Give | `on_give()` |
+| `TALK_TO` | Talk to | `on_talk_to()` |
+| `USE` | Use | `on_use()` |
 
 !!! note "Why ten commands in a 9-Verbs GUI?"
     The nine verb buttons correspond to `OPEN` through `USE`. `WALK_TO` is the implicit default: it is
@@ -49,7 +55,7 @@ Right-clicking the object then triggers its suggested command; otherwise right-c
 character walk to the clicked point.
 
 !!! info
-    `suggested_command` is a convention, not a built-in property — the template reads it dynamically
+    `suggested_command` is a convention, not a built-in property. The template reads it dynamically
     with `get("suggested_command")`. Set it to a `NineVerbCommands.Commands` value.
 
 ## Layout
@@ -85,14 +91,14 @@ The available popups are **9VerbSettingsPopup**,
 The gear button in the middle of the bottom bar opens the **9VerbSettingsPopup**, which offers save, load,
 history and quit buttons, plus a toggle for the hover text style:
 
-- **Classic style** — the text appears centered, at the top of the bottom panel.
-- **Non-classic style** (default) — the text follows the cursor.
+- **Classic style**: the text appears centered, at the top of the bottom panel.
+- **Non-classic style** (default): the text follows the cursor.
 
 ![9Verb GUI settings](../../../assets/images/guides/gui/9_verb_gui-settings.png "9Verb GUI settings")
 
 ## Cursor
 
-The cursor is the classic pointing arrow, switching to `wait` or `gui` when appropriate, and to the
+The cursor is a crosshair, switching to `wait` or `gui` when appropriate, and to the
 `cursor` property of a hovered object when set. As in the other templates, edit the frames of the
 **Cursor** `AnimatedSprite2D` in `gui.tscn` to change its look.
 
@@ -100,7 +106,7 @@ The cursor is the classic pointing arrow, switching to `wait` or `gui` when appr
 
 Everything you can edit for this template lives in `res://game/gui/`:
 
-- `gui.gd` — override the virtual methods (hover, settings, save/load feedback, ...).
-- `gui_commands.gd` — override the verb fallbacks (for example `push()` or `look_at()`).
-- `templates/9_verb/` — the **9VerbPanel**, **9VerbInventoryGrid**, **9VerbSettingsPopup** and
+- `gui.gd`: override the virtual methods (hover, settings, save/load feedback, ...).
+- `gui_commands.gd`: override the verb fallbacks (for example `push()` or `look_at()`).
+- `templates/9_verb/`: the **9VerbPanel**, **9VerbInventoryGrid**, **9VerbSettingsPopup** and
   **9VerbQuitPopup** scenes and their `*_custom.gd` scripts.

@@ -37,15 +37,15 @@ To change them, override the methods in `res://game/gui/gui_commands.gd`. See
 
 ![SimpleClick GUI top bar](../../../assets/images/guides/gui/simple_click_gui-top_bar.png "SimpleClick GUI top bar")
 
-The GUI is mostly transparent, with a single bar that slides in when the cursor reaches the top of the
+The GUI takes almost no screen real estate, with a single bar that slides in when the cursor reaches the top of the
 screen:
 
-- **SimpleClickBar** — a bar on the **top** with the inventory on the left and the settings button on
+- **SimpleClickBar**: a bar on the **top** with the inventory on the left and the settings button on
   the right. It has two useful exported properties: `always_visible` (keep it on screen) and
   `input_zone_height` (the size of the zone that triggers the slide).
-- [**HoverText**](gui-components.md#hover-text) — the description of whatever is under the
+- [**HoverText**](gui-components.md#hover-text): the description of whatever is under the
   cursor.
-- [**DialogOverhead**](gui-components.md#dialog-overhead) — dialogue lines shown above the
+- [**DialogOverhead**](gui-components.md#dialog-overhead): dialogue lines shown above the
   speaking character.
 
 The available popups are **SimpleClickSettingsPopup**,
@@ -61,8 +61,8 @@ The available popups are **SimpleClickSettingsPopup**,
   to the top of the screen.
 - It is a horizontal bar that grows as you collect items.
 - Clicking an item selects it: the item becomes **active** and the cursor turns into the item's
-  texture. Then click another object (in the scene or in the inventory) to use it — Popochiu calls the
-  `_on_item_used(item)` method on that target.
+  texture. Then click another object (in the scene or in the inventory) to use it (Popochiu calls the
+  `_on_item_used(item)` method on that target).
 - To deselect an item, right-click anywhere on the screen.
 
 ## Settings
@@ -89,7 +89,7 @@ while the cursor hovers over them.
 
 Everything you can edit for this template lives in `res://game/gui/`:
 
-- `gui.gd` — override the virtual methods (cursor, hover, save/load feedback, ...).
-- `gui_commands.gd` — override the four click handlers to change the default behavior.
-- `templates/simple_click/` — the **SimpleClickBar** and **SimpleClickSettingsPopup** scenes and their
+- `gui.gd`: override the virtual methods (cursor, hover, save/load feedback, ...).
+- `gui_commands.gd`: override the four click handlers to change the default behavior.
+- `templates/simple_click/`: the **SimpleClickBar** and **SimpleClickSettingsPopup** scenes and their
   `*_custom.gd` scripts.

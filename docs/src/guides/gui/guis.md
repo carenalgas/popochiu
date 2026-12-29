@@ -5,7 +5,7 @@ weight: 3041
 # Game UI
 
 The **GUI** (Graphic User Interface) is how the player interacts with your game: the cursor, the
-inventory, the dialogue panels, the settings windows, and — in some templates — the buttons that let
+inventory, the dialogue panels, the settings windows, and, in some templates, the buttons that let
 the player pick an action (a _verb_) before clicking on an object.
 
 Popochiu ships with three ready-to-use GUI templates:
@@ -32,13 +32,13 @@ For the reusable interface pieces used by these templates, see [GUI components](
 
 ## How a GUI is created
 
-When you apply a template, Popochiu **copies** that template — its scene and its scripts — from the
+When you apply a template, Popochiu **copies** that template (its scene and its scripts) from the
 plugin's folder into `res://game/gui/`, inside your own project. What you get is:
 
-- `gui.tscn` — the scene that holds all the interface elements.
-- `gui.gd` — the script attached to that scene, full of virtual methods you can override.
-- `gui_commands.gd` — the script that declares the template's commands and their fallbacks.
-- a `<component>_custom.gd` script next to each copied component, ready for you to edit.
+- `gui.tscn`: the scene that holds all the interface elements.
+- `gui.gd`: the script attached to that scene, full of virtual methods you can override.
+- `gui_commands.gd`: the script that declares the template's commands and their fallbacks.
+- A `<component>_custom.gd` script next to each copied component, ready for you to edit.
 
 The copies are **decoupled from the plugin**. `gui.gd` extends the template's script inside `addons/`
 (for example `extends "res://addons/popochiu/engine/objects/gui/templates/simple_click/simple_click_gui.gd"`),
@@ -49,8 +49,8 @@ and `gui_commands.gd` extends the template's commands class (for example `extend
     `res://game/gui/`, so you can change it freely and Popochiu updates won't overwrite your work.
     The files under `addons/` belong to the plugin and must be left untouched.
 
-    Inheritance still happens — your copies extend the plugin's classes — but only as a way to reuse
-    the built-in logic. It is **not** the place where you write your own code.
+    Inheritance still happens, because your copies extend the plugin's classes, but only as a way to reuse
+    the chosen template's built-in logic. It is **not** the place where you write your own code.
 
 !!! tip
     A GUI is only generated the first time you apply a template. If you want a fresh, clean copy of
@@ -66,30 +66,30 @@ template, but most of them share the following pieces:
 
 ### Components
 
-- [**HoverText**](gui-components.md#hover-text) — shows the description of an object when the
+- [**HoverText**](gui-components.md#hover-text): shows the description of an object when the
   cursor hovers over it.
-- [**SystemText**](gui-components.md#system-text) — shows a message in the middle of the screen
+- [**SystemText**](gui-components.md#system-text): shows a message in the middle of the screen
   (for game messages or a narrator).
-- [**DialogText**](gui-components.md#dialog-text) — renders the characters' dialogue lines. It can display them
+- [**DialogText**](gui-components.md#dialog-text): renders the characters' dialogue lines. It can display them
   with [**DialogOverhead**](gui-components.md#dialog-overhead) **above the character**,
   [**DialogPortrait**](gui-components.md#dialog-portrait) in a **portrait** panel, or
   [**DialogCaption**](gui-components.md#dialog-caption) as a **caption** at the bottom of the screen.
-- [**DialogMenu**](gui-components.md#dialog-menu) — the list of options displayed when a
+- [**DialogMenu**](gui-components.md#dialog-menu): the list of options displayed when a
   `PopochiuDialog` has options.
-- [**InventoryBar**](gui-components.md#inventory-bar) / [**InventoryGrid**](gui-components.md#inventory-grid) —
+- [**InventoryBar**](gui-components.md#inventory-bar) / [**InventoryGrid**](gui-components.md#inventory-grid):
   display the player's inventory as an expandable bar or as a grid of slots.
-- [**SoundVolumes**](gui-components.md#sound-volumes) — the sliders for each audio bus.
+- [**SoundVolumes**](gui-components.md#sound-volumes): the sliders for each audio bus.
 
 ### Popups
 
 Pop-ups that can be closed with a button or by clicking outside them:
 
-- [**QuitPopup**](gui-components.md#quit-popup) — confirmation dialog to close the game.
-- [**HistoryPopup**](gui-components.md#history-popup) — the log of interactions and dialogue
+- [**QuitPopup**](gui-components.md#quit-popup): confirmation dialog to close the game.
+- [**HistoryPopup**](gui-components.md#history-popup): the log of interactions and dialogue
   lines.
-- [**SaveAndLoadPopup**](gui-components.md#save-and-load-popup) — save and load the game.
+- [**SaveAndLoadPopup**](gui-components.md#save-and-load-popup): save and load the game.
 - [**SoundSettingsPopup**](gui-components.md#sound-settings-popup) /
-  [**TextSettingsPopup**](gui-components.md#text-settings-popup) — audio and dialogue
+  [**TextSettingsPopup**](gui-components.md#text-settings-popup): audio and dialogue
   presentation settings.
 
 Template-specific pieces (like the **9VerbPanel**, the **SierraMenu**, or the **SimpleClickBar**) are
@@ -100,8 +100,8 @@ and popups.
 
 ## Commands
 
-Some templates let the player choose an action before clicking — _Open_, _Pick up_, _Talk to_, and so
-on. In Popochiu, each of these actions is a **command** (a _verb_). The GUI declares its commands and
+Some templates let the player choose an action before clicking (_Open_, _Pick up_, _Talk to_, and so
+on). In Popochiu, each of these actions is a **command** (a _verb_). The GUI declares its commands and
 their fallbacks, and your game objects respond to them with `on_<command>()` methods.
 
 Simple Click has no explicit commands (it relies on the mouse button), 9-Verbs has ten of them, and
@@ -116,7 +116,7 @@ The mouse pointer is driven by the [`PopochiuCursor`](../../reference/scripting-
 singleton. Each template ships its own cursor art as an `AnimatedSprite2D` named **Cursor** at the
 root of `gui.tscn`; at startup the GUI hands those frames to the engine with `replace_frames()`.
 
-The cursor can show different animations — for example `normal`, `wait` while the game is busy, or
+The cursor can show different animations, for example: `normal`, `wait` while the game is busy, or
 `gui` over interface elements. Which animation is shown is decided by the `_get_cursor_name()` virtual
 method in `gui.gd`:
 
@@ -135,8 +135,8 @@ To customize the cursor, edit the frames of the **Cursor** sprite in `gui.tscn`,
 
 ## Customizing a GUI
 
-The general workflow for theming any GUI — the `gui_theme.tres` file, theme overrides, layout, and
-textures — is covered in [Customize the Game UI](../../your-first-adventure/customize-the-game-ui.md).
+The general workflow for theming any GUI (the `gui_theme.tres` file, theme overrides, layout, and
+textures) is covered in [Customize the Game UI](../../your-first-adventure/customize-the-game-ui.md).
 For template-specific knobs (where the inventory sits, how many slots it has, how the settings open,
 how the cursor behaves), see each template's page:
 
