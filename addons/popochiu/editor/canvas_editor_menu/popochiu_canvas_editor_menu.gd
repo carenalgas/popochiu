@@ -257,8 +257,8 @@ func _reselect_active_object(object_ref: WeakRef) -> void:
 # Sets all the buttons color so that they are the same as the gizmos
 # or make them theme-standard if the user so prefers (see editor settings)
 func _set_toolbar_buttons_color() -> void:
-	if not PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.TOOLBAR_APPLY_COLORS_TO_BUTTONS
+	if not PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.TOOLBAR_APPLY_COLORS_TO_BUTTONS
 	):
 		# Reset button colors
 		_reset_toolbar_button_color(btn_markers)
@@ -274,41 +274,41 @@ func _set_toolbar_buttons_color() -> void:
 
 	_set_toolbar_button_color(
 		btn_markers,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_MARKER_POS_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_MARKER_POS_COLOR)
 	)
 	_set_toolbar_button_color(
 		btn_baseline,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_BASELINE_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_BASELINE_COLOR)
 	)
 	_set_toolbar_button_color(
 		btn_walk_to_point,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_WALK_TO_POINT_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_WALK_TO_POINT_COLOR)
 	)
 	_set_toolbar_button_color(
 		btn_look_at_point,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_LOOK_AT_POINT_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_LOOK_AT_POINT_COLOR)
 	)
 	_set_toolbar_button_color(
 		btn_dialog_pos,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_DIALOG_POS_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_DIALOG_POS_COLOR)
 	)
 	# Treated as a special case because walkable areas polygons have a different color
 	# from clickables and characters
 	_set_interaction_polygon_button_color()
 	_set_toolbar_button_color(
 		btn_obstacle_polygon,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_POLY_OBSTACLE_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_OBSTACLE_COLOR)
 	)
 	_set_toolbar_button_color(
 		btn_walkable_area_polygon,
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_POLY_WALKABLE_AREA_COLOR)
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_WALKABLE_AREA_COLOR)
 	)
 
 
@@ -318,14 +318,14 @@ func _set_interaction_polygon_button_color() -> void:
 	if _active_popochiu_object is PopochiuWalkableArea:
 		_set_toolbar_button_color(
 			btn_interaction_polygon,
-			PopochiuEditorConfig.get_editor_setting(
-				PopochiuEditorConfig.GIZMOS_POLY_WALKABLE_AREA_COLOR)
+			PopochiuEditorSettings.get_editor_setting(
+				PopochiuEditorSettings.GIZMOS_POLY_WALKABLE_AREA_COLOR)
 		)
 	else:
 		_set_toolbar_button_color(
 			btn_interaction_polygon,
-			PopochiuEditorConfig.get_editor_setting(
-				PopochiuEditorConfig.GIZMOS_POLY_INTERACTION_COLOR)
+			PopochiuEditorSettings.get_editor_setting(
+				PopochiuEditorSettings.GIZMOS_POLY_INTERACTION_COLOR)
 		)
 
 
@@ -416,17 +416,17 @@ func _set_buttons_visibility() -> void:
 		btn_markers.show()
 		# Scope control appears only if interaction or obstacle overlays are enabled
 		if (
-			PopochiuEditorConfig.get_editor_setting(
-				PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_INT
+			PopochiuEditorSettings.get_editor_setting(
+				PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_INT
 			)
-			or PopochiuEditorConfig.get_editor_setting(
-				PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_OBS
+			or PopochiuEditorSettings.get_editor_setting(
+				PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_OBS
 			)
 		):
 			btn_passive_scope.show()
 		# Walkable-area overlay toggle appears only if walkable overlays are enabled
-		if PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_WA
+		if PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_WA
 		):
 			btn_walkable_area_polygon.show()
 		# If we are editing a clickable object, show gizmos buttons too.
@@ -448,7 +448,7 @@ func _set_buttons_visibility() -> void:
 		btn_obstacle_polygon.show()
 
 	# Compact mode hides labels regardless of button visibility.
-	if PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.TOOLBAR_COMPACT_MODE):
+	if PopochiuEditorSettings.get_editor_setting(PopochiuEditorSettings.TOOLBAR_COMPACT_MODE):
 		return
 
 	# Label for visibility controls is always shown when toolbar is shown.
@@ -468,18 +468,18 @@ func _reset_buttons_state() -> void:
 	_update_passive_scope_button_visuals()
 	# Polygon overlay buttons start from editor settings for unselected objects.
 	btn_interaction_polygon.set_pressed_no_signal(
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_INT
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_INT
 		)
 	)
 	btn_obstacle_polygon.set_pressed_no_signal(
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_OBS
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_OBS
 		)
 	)
 	btn_walkable_area_polygon.set_pressed_no_signal(
-		PopochiuEditorConfig.get_editor_setting(
-			PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_WA
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_WA
 		)
 	)
 

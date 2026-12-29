@@ -15,7 +15,7 @@ func _init() -> void:
 #region Public #####################################################################################
 func create(param: PopochiuRoomObjFactoryParam) -> int:
 	# If everything goes well, this won't change.
-	var result_code := ResultCodes.SUCCESS
+	var result_code := PopochiuResultCodes.SUCCESS
 	
 	if param.should_setup_room_and_name:
 		_setup_room(param.room)
@@ -23,7 +23,7 @@ func create(param: PopochiuRoomObjFactoryParam) -> int:
 
 	# Create the folder
 	result_code = _create_obj_folder()
-	if result_code != ResultCodes.SUCCESS: return result_code
+	if result_code != PopochiuResultCodes.SUCCESS: return result_code
 
 	# ---- LOCAL CODE ------------------------------------------------------------------------------
 	# Create the instance
@@ -35,7 +35,7 @@ func create(param: PopochiuRoomObjFactoryParam) -> int:
 
 	# Save the marker scene (.tscn) and put it into _scene class property
 	result_code = _save_obj_scene(new_obj)
-	if result_code != ResultCodes.SUCCESS: return result_code
+	if result_code != PopochiuResultCodes.SUCCESS: return result_code
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 	
 	if param.should_add_to_room:

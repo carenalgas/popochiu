@@ -1,6 +1,9 @@
 @tool
-class_name PopochiuConfig
+class_name PopochiuProjectSettings
 extends RefCounted
+## Exposes Popochiu's Godot Project Settings: defaults, validation and typed accessors.
+##
+## Shared by editor and runtime code. Holds no runtime state.
 
 enum DialogStyle {
 	ABOVE_CHARACTER,

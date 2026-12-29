@@ -1,7 +1,8 @@
 @tool
 class_name PopochiuMigrationHelper
-extends Node
-## Helper class to assist migrating Popochiu Projects to newer versions
+extends RefCounted
+# Helps migrate Popochiu projects to newer versions.
+# Editor-only static helper; owns version checks and file/text helpers, not migration steps.
 
 const MIGRATIONS_PATH = "res://addons/popochiu/migration/migrations/"
 const MIGRATION_SECTION = "last_migration"
@@ -20,8 +21,8 @@ static func get_migrations_count() -> int:
 	).size()
 
 
-## Returns the game folder path. If this returns [member POPOCHIU_PATH], then the project is from
-## Popochiu 1.x or Popochiu 2.0.0-AlphaX.
+# Returns the game folder path. If this returns [member POPOCHIU_PATH], then the project is from
+# Popochiu 1.x or Popochiu 2.0.0-AlphaX.
 static func get_game_path() -> String:
 	if (
 		DirAccess.dir_exists_absolute(PopochiuResources.GAME_PATH)
@@ -34,10 +35,10 @@ static func get_game_path() -> String:
 		return ""
 
 
-## Returns the user project migration version from the "res://game/popochiu_data.cfg" file.
-## If the Popochiu Migration Version is greater than the user project migration version
-## then a migration needs to be done.
-## If -1 gets returned then an error has occurred.
+# Returns the user project migration version from the "res://game/popochiu_data.cfg" file.
+# If the Popochiu Migration Version is greater than the user project migration version
+# then a migration needs to be done.
+# If -1 gets returned then an error has occurred.
 static func get_user_migration_version() -> int:
 	# popochiu_data.cfg config file could not be loaded, return error
 	if PopochiuResources.get_data_cfg() == null:
@@ -52,8 +53,8 @@ static func get_user_migration_version() -> int:
 		return 0
 
 
-## Returns [code]true[/code] if this is an empty project: no rooms, no characters, no inventory
-## items, no dialogues, and no audio files.
+# Returns [code]true[/code] if this is an empty project: no rooms, no characters, no inventory
+# items, no dialogues, and no audio files.
 static func is_empty_project() -> bool:
 	return (
 		get_game_path() == PopochiuResources.GAME_PATH
@@ -65,13 +66,13 @@ static func is_empty_project() -> bool:
 	)
 
 
-## Returns [true] if the current Popochiu migration version is newer than the user's migration
-## version, which means a migration is needed.
+# Returns [true] if the current Popochiu migration version is newer than the user's migration
+# version, which means a migration is needed.
 static func is_migration_needed() -> bool:
 	return get_migrations_count() > get_user_migration_version()
 
 
-## Updates [code]res://game/popochiu_data.cfg[/code] migration version to [param version].
+# Updates [code]res://game/popochiu_data.cfg[/code] migration version to [param version].
 static func update_user_migration_version(new_version: int) -> void:
 	if PopochiuResources.set_data_value(MIGRATION_SECTION, MIGRATION_KEY, new_version) != OK:
 		PopochiuUtils.print_error(
@@ -81,8 +82,8 @@ static func update_user_migration_version(new_version: int) -> void:
 		)
 
 
-## Executes the [param steps] in [param migration] one by one and returns [code]true[/code] if
-## all finished without failing. It stops execution if a step fails.
+# Executes the [param steps] in [param migration] one by one and returns [code]true[/code] if
+# all finished without failing. It stops execution if a step fails.
 static func execute_migration_steps(migration: PopochiuMigration, steps: Array) -> bool:
 	if steps.is_empty():
 		PopochiuUtils.print_error(
@@ -110,8 +111,8 @@ static func execute_migration_steps(migration: PopochiuMigration, steps: Array) 
 	return true
 
 
-## Helper function to recursively scan the directory in [param path] and return an [Array] of
-## absolute file paths with the specified extension.
+# Helper function to recursively scan the directory in [param path] and return an [Array] of
+# absolute file paths with the specified extension.
 static func get_absolute_file_paths_for_file_extensions(
 	path: String, file_extensions: Array[String], folders_to_ignore: Array[String] = []
 ) -> Array:
@@ -144,8 +145,8 @@ static func get_absolute_file_paths_for_file_extensions(
 	return file_paths
 
 
-## Looks in the text of each file in [param file_paths] for coincidences of [param from], and
-## replace them by [param to]. If any replacement was done, returns [code]true[/code].
+# Looks in the text of each file in [param file_paths] for coincidences of [param from], and
+# replace them by [param to]. If any replacement was done, returns [code]true[/code].
 static func replace_text_in_files(from: String, to: String, file_paths: Array) -> bool:
 	return PopochiuUtils.any_exhaustive(
 		file_paths,
@@ -168,11 +169,11 @@ static func replace_text_in_files(from: String, to: String, file_paths: Array) -
 	)
 
 
-## Returns [true] if the game is checked as pixel-art based on the value in
-## [code]popochiu/pixel/pixel_art_textures[/code] or in the old [code]popochiu_settings.tres[/code]
-## file in versions prior to [i]2.0.0-beta3[/i].
+# Returns [true] if the game is checked as pixel-art based on the value in
+# [code]popochiu/pixel/pixel_art_textures[/code] or in the old [code]popochiu_settings.tres[/code]
+# file in versions prior to [i]2.0.0-beta3[/i].
 static func is_pixel_art_game() -> bool:
-	var is_pixel_art := PopochiuConfig.is_pixel_art_textures()
+	var is_pixel_art := PopochiuProjectSettings.is_pixel_art_textures()
 	
 	if FileAccess.file_exists(old_settings_file):
 		var old_settings := load(old_settings_file)
@@ -182,7 +183,7 @@ static func is_pixel_art_game() -> bool:
 	return is_pixel_art
 
 
-## Checks if [param text] exists in the text of the file at [param file_path].
+# Checks if [param text] exists in the text of the file at [param file_path].
 static func is_text_in_file(text: String, file_path: String) -> bool:
 	var file_read := FileAccess.open(file_path, FileAccess.READ)
 	var file_text := file_read.get_as_text()
@@ -191,10 +192,10 @@ static func is_text_in_file(text: String, file_path: String) -> bool:
 	return text in file_text
 
 
-## Replaces all text matches in all scripts of the game with the [param replacements].
-## [param replacements] is an [Array] of [Dictionary] with the keys [code]from[/code] and
-## [code]to[/code] to replace in the scripts. The [param folders_to_ignore] is an [Array] of
-## folder names that should be ignored when searching for scripts.
+# Replaces all text matches in all scripts of the game with the [param replacements].
+# [param replacements] is an [Array] of [Dictionary] with the keys [code]from[/code] and
+# [code]to[/code] to replace in the scripts. The [param folders_to_ignore] is an [Array] of
+# folder names that should be ignored when searching for scripts.
 static func replace_in_scripts(
 	replacements: Array[Dictionary], folders_to_ignore: Array[String] = []
 ) -> bool:
@@ -209,8 +210,8 @@ static func replace_in_scripts(
 	return replaced_matches > 0
 
 
-## Looks in the text of each file in [param file_paths] for regex matches of [param pattern], and
-## replaces them by [param to]. If any replacement was done, returns [code]true[/code].
+# Looks in the text of each file in [param file_paths] for regex matches of [param pattern], and
+# replaces them by [param to]. If any replacement was done, returns [code]true[/code].
 static func replace_regex_in_files(pattern: String, to: String, file_paths: Array) -> bool:
 	var regex := RegEx.new()
 	regex.compile(pattern)
@@ -236,10 +237,10 @@ static func replace_regex_in_files(pattern: String, to: String, file_paths: Arra
 	)
 
 
-## Replaces all regex matches in all scripts of the game with the [param replacements].
-## [param replacements] is an [Array] of [Dictionary] with the keys [code]pattern[/code] (regex)
-## and [code]to[/code] to replace in the scripts. The [param folders_to_ignore] is an [Array] of
-## folder names that should be ignored when searching for scripts.
+# Replaces all regex matches in all scripts of the game with the [param replacements].
+# [param replacements] is an [Array] of [Dictionary] with the keys [code]pattern[/code] (regex)
+# and [code]to[/code] to replace in the scripts. The [param folders_to_ignore] is an [Array] of
+# folder names that should be ignored when searching for scripts.
 static func replace_regex_in_scripts(
 	replacements: Array[Dictionary], folders_to_ignore: Array[String] = []
 ) -> bool:

@@ -52,11 +52,7 @@ enum {
 }
 
 
-const PopochiuGuiTemplatesHelper = preload(
-	"res://addons/popochiu/editor/helpers/popochiu_gui_templates_helper.gd"
-)
 const PopochiuResources = preload("res://addons/popochiu/popochiu_resources.gd")
-const PopochiuConfig = preload("res://addons/popochiu/editor/config/config.gd")
 
 
 # ---- Game configuration section ------------------------------------------------------------------
@@ -362,7 +358,7 @@ func on_confirm() -> void:
 				PopochiuResources.DEFAULT_TEXTURE_FILTER,
 				PopochiuResources.DEFAULT_TEXTURE_FILTER_LINEAR
 			)
-			PopochiuConfig.set_pixel_art_textures(false)
+			PopochiuProjectSettings.set_pixel_art_textures(false)
 		GameType.RETRO:
 			ProjectSettings.set_setting(PopochiuResources.STRETCH_MODE, "canvas_items")
 			ProjectSettings.set_setting(PopochiuResources.STRETCH_ASPECT, "keep")
@@ -370,7 +366,7 @@ func on_confirm() -> void:
 				PopochiuResources.DEFAULT_TEXTURE_FILTER,
 				PopochiuResources.DEFAULT_TEXTURE_FILTER_NEAREST
 			)
-			PopochiuConfig.set_pixel_art_textures(true)
+			PopochiuProjectSettings.set_pixel_art_textures(true)
 
 	# Handle GUI template copying based on setup state and user choices
 	await _handle_gui_template_copying(resolution_values.gui_template_name)
@@ -411,7 +407,7 @@ func _restore_from_settings() -> void:
 	var stretch_aspect: String = ProjectSettings.get_setting(
 		PopochiuResources.STRETCH_ASPECT, "ignore"
 	)
-	var is_pixel_art: bool = PopochiuConfig.is_pixel_art_textures()
+	var is_pixel_art: bool = PopochiuProjectSettings.is_pixel_art_textures()
 
 	# Set custom game type
 	if stretch_mode == "canvas_items":

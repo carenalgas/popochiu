@@ -33,8 +33,8 @@ var _font: Font
 func _enter_tree() -> void:
 	# TODO: remove the following 2 lines when the plugin is connected to the appropriate signal
 	# e.g. popochiu_ready
-	PopochiuEditorConfig.initialize_editor_settings()
-	PopochiuConfig.initialize_project_settings()
+	PopochiuEditorSettings.initialize_editor_settings()
+	PopochiuProjectSettings.initialize_project_settings()
 
 	# Read theme settings
 	_init_theme_settings()
@@ -220,11 +220,11 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 func _init_theme_settings() -> void:
 	# Read color settings (done every time to allow for runtime changes)
 	_color_settings = {
-		WALK_TO_POINT: PopochiuEditorConfig.GIZMOS_WALK_TO_POINT_COLOR,
-		LOOK_AT_POINT: PopochiuEditorConfig.GIZMOS_LOOK_AT_POINT_COLOR,
-		BASELINE: PopochiuEditorConfig.GIZMOS_BASELINE_COLOR,
-		DIALOG_POS: PopochiuEditorConfig.GIZMOS_DIALOG_POS_COLOR,
-		MARKER_POS: PopochiuEditorConfig.GIZMOS_MARKER_POS_COLOR
+		WALK_TO_POINT: PopochiuEditorSettings.GIZMOS_WALK_TO_POINT_COLOR,
+		LOOK_AT_POINT: PopochiuEditorSettings.GIZMOS_LOOK_AT_POINT_COLOR,
+		BASELINE: PopochiuEditorSettings.GIZMOS_BASELINE_COLOR,
+		DIALOG_POS: PopochiuEditorSettings.GIZMOS_DIALOG_POS_COLOR,
+		MARKER_POS: PopochiuEditorSettings.GIZMOS_MARKER_POS_COLOR
 	}
 	# Set default font from editor
 	_font = EditorInterface.get_editor_theme().default_font

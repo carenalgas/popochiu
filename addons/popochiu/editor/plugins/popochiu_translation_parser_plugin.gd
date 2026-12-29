@@ -78,7 +78,7 @@ func _get_recognized_extensions() -> PackedStringArray:
 
 func _parse_file(path: String) -> Array[PackedStringArray]:
 	# EditorTranslationParserPlugin extends RefCounted, so there is no _ready() or scene-tree
-	# lifecycle to hook into. Using a constructor (_init) would run too early, before PopochiuConfig
+	# lifecycle to hook into. Using a constructor (_init) would run too early, before settings
 	# and PopochiuResources are guaranteed to be available. Lazy initialization on the first
 	# _parse_file() call is therefore the safest point, at the cost of a ugly semaphore variable.
 	if not _is_initialized:
@@ -146,7 +146,7 @@ func _is_in_scan_paths(path: String) -> bool:
 func _get_scan_paths() -> PackedStringArray:
 	var paths: PackedStringArray = [PopochiuResources.GAME_PATH]
 
-	var extra := PopochiuConfig.get_translation_extra_scan_paths()
+	var extra := PopochiuProjectSettings.get_translation_extra_scan_paths()
 	if not extra.is_empty():
 		for p in extra:
 			var trimmed := p.strip_edges()
@@ -166,7 +166,9 @@ func _get_singular_function_names() -> PackedStringArray:
 	var names := PackedStringArray()
 	names.append_array(DEFAULT_POPOCHIU_FUNCTION_NAMES)
 	names.append_array(DEFAULT_NATIVE_FUNCTION_NAMES)
-	_append_extra_names(names, PopochiuConfig.get_translation_extra_function_names())
+	_append_extra_names(
+		names, PopochiuProjectSettings.get_translation_extra_function_names()
+	)
 	return names
 
 
@@ -175,7 +177,9 @@ func _get_plural_function_names() -> PackedStringArray:
 	var names := PackedStringArray()
 	names.append_array(DEFAULT_POPOCHIU_PLURAL_FUNCTION_NAMES)
 	names.append_array(DEFAULT_NATIVE_PLURAL_FUNCTION_NAMES)
-	_append_extra_names(names, PopochiuConfig.get_translation_extra_plural_function_names())
+	_append_extra_names(
+		names, PopochiuProjectSettings.get_translation_extra_plural_function_names()
+	)
 	return names
 
 

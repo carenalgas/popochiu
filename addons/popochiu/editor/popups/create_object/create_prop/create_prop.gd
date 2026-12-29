@@ -36,7 +36,7 @@ func _create() -> Object:
 	param.room = _room
 	param.is_interactive = interaction_checkbox.button_pressed
 	
-	if _factory.create(param) != ResultCodes.SUCCESS:
+	if _factory.create(param) != PopochiuResultCodes.SUCCESS:
 		# TODO: show a message in the popup!
 		return null
 	await get_tree().create_timer(0.1).timeout

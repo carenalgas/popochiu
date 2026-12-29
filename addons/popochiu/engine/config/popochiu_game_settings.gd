@@ -1,11 +1,12 @@
 # @popochiu-docs-category engine
 @tool
-class_name PopochiuSettings
+class_name PopochiuGameSettings
 extends Resource
 ## Stores runtime configuration settings for the game.
 ##
 ## This resource holds game-wide settings such as text speed, dialog style, inventory limits,
-## and transition layer configuration. Values are loaded from [PopochiuConfig] at initialization.
+## and transition layer configuration. Values are loaded from [PopochiuProjectSettings] at
+## initialization as a read-only runtime snapshot; it never writes back to project settings.
 
 ## The speed at which characters are displayed when a character speaks and the text is being
 ## animated
@@ -69,36 +70,36 @@ var dev_use_addon_template := false
 #region Godot ######################################################################################
 func _init() -> void:
 	# ---- GUI -------------------------------------------------------------------------------------
-	scale_gui = PopochiuConfig.is_scale_gui()
-	tl_fade_color = PopochiuConfig.get_tl_fade_color()
-	tl_skip_cutscene_time = PopochiuConfig.get_tl_skip_cutscene_time()
-	tl_cutscene_transition = PopochiuConfig.get_tl_default_cutscene_transition()
-	tl_cutscene_transition_mode = PopochiuConfig.get_tl_cutscene_transition_mode()
-	tl_room_transition = PopochiuConfig.get_tl_default_room_transition()
-	tl_room_transition_duration = PopochiuConfig.get_tl_room_transition_duration()
-	show_tl_in_first_room = PopochiuConfig.should_show_tl_in_first_room()
+	scale_gui = PopochiuProjectSettings.is_scale_gui()
+	tl_fade_color = PopochiuProjectSettings.get_tl_fade_color()
+	tl_skip_cutscene_time = PopochiuProjectSettings.get_tl_skip_cutscene_time()
+	tl_cutscene_transition = PopochiuProjectSettings.get_tl_default_cutscene_transition()
+	tl_cutscene_transition_mode = PopochiuProjectSettings.get_tl_cutscene_transition_mode()
+	tl_room_transition = PopochiuProjectSettings.get_tl_default_room_transition()
+	tl_room_transition_duration = PopochiuProjectSettings.get_tl_room_transition_duration()
+	show_tl_in_first_room = PopochiuProjectSettings.should_show_tl_in_first_room()
 	
 	# ---- Dialogs ---------------------------------------------------------------------------------
-	text_speed = PopochiuConfig.get_text_speed()
-	auto_continue_text = PopochiuConfig.is_auto_continue_text()
-	dialog_style = PopochiuConfig.get_dialog_style()
+	text_speed = PopochiuProjectSettings.get_text_speed()
+	auto_continue_text = PopochiuProjectSettings.is_auto_continue_text()
+	dialog_style = PopochiuProjectSettings.get_dialog_style()
 	
 	# ---- Characters ------------------------------------------------------------------------------
-	ignore_player_clickable = PopochiuConfig.should_ignore_player_clickable()
+	ignore_player_clickable = PopochiuProjectSettings.should_ignore_player_clickable()
 
 	# ---- Input -----------------------------------------------------------------------------------
-	double_click_delay = PopochiuConfig.get_double_click_delay()
+	double_click_delay = PopochiuProjectSettings.get_double_click_delay()
 	
 	# ---- Inventory -------------------------------------------------------------------------------
-	inventory_limit = PopochiuConfig.get_inventory_limit()
-	items_on_start = PopochiuConfig.get_inventory_items_on_start()
+	inventory_limit = PopochiuProjectSettings.get_inventory_limit()
+	items_on_start = PopochiuProjectSettings.get_inventory_items_on_start()
 	
 	# ---- Pixel game ------------------------------------------------------------------------------
-	is_pixel_art_game = PopochiuConfig.is_pixel_art_textures()
-	is_pixel_perfect = PopochiuConfig.is_pixel_perfect()
+	is_pixel_art_game = PopochiuProjectSettings.is_pixel_art_textures()
+	is_pixel_perfect = PopochiuProjectSettings.is_pixel_perfect()
 	
 	# ---- DEV -------------------------------------------------------------------------------------
-	dev_use_addon_template = PopochiuConfig.is_use_addon_template()
+	dev_use_addon_template = PopochiuProjectSettings.is_use_addon_template()
 
 
 #endregion

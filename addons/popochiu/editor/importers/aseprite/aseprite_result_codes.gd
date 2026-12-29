@@ -1,13 +1,11 @@
 @tool
 extends RefCounted
-class_name ResultCodes
+class_name PopochiuAsepriteResultCodes
+# Aseprite importer result codes and error messages.
+# Editor-only; unknown codes fall back to PopochiuResultCodes messages.
 
 enum {
-	## Base codes
-	FAILURE, # generic failure state
-	SUCCESS, # generic success state
-	## Aseprite importer errors
-	ERR_ASEPRITE_CMD_NOT_FULL_PATH,
+	ERR_ASEPRITE_CMD_NOT_FULL_PATH = 2,
 	ERR_ASEPRITE_CMD_NOT_FOUND,
 	ERR_SOURCE_FILE_NOT_FOUND,
 	ERR_OUTPUT_FOLDER_NOT_FOUND,
@@ -20,22 +18,11 @@ enum {
 	ERR_INVALID_SPRITE_NODE,
 	ERR_UNNAMED_TAG_DETECTED,
 	ERR_TAGS_OPTIONS_ARRAY_EMPTY,
-	## Popochiu Object factories errors
-	ERR_CANT_CREATE_OBJ_FOLDER,
-	ERR_CANT_OPEN_OBJ_SCRIPT_TEMPLATE,
-	ERR_CANT_CREATE_OBJ_SCRIPT,
-	ERR_CANT_SAVE_OBJ_SCENE,
-	ERR_CANT_SAVE_OBJ_RESOURCE,
-	## TransitionLayer errors
-	ERR_ANIMATION_LIBRARY_NOT_FOUND,
-	ERR_ANIMATION_NOT_FOUND,
-	ERR_ANIMATION_ALREADY_EXISTS,
-	ERR_ANIMATION_PLAY_MODE_UNKNOWN,
 }
 
 
 # ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ PUBLIC ░░░░
-static func get_error_message(code: int):
+static func get_error_message(code: int) -> String:
 	## TODO: these messages are a bit dull, having params would be better.
 	## Maybe add a param argument
 	match code:
@@ -64,25 +51,5 @@ static func get_error_message(code: int):
 			return "Unnamed tag detected"
 		ERR_TAGS_OPTIONS_ARRAY_EMPTY:
 			return "Tags options array is empty"
-		# Popochiu object factories error messages
-		ERR_CANT_CREATE_OBJ_FOLDER:
-			return "Can't create folder to host new Popochiu object"
-		ERR_CANT_OPEN_OBJ_SCRIPT_TEMPLATE:
-			return "Can't open script template for new Popochiu object"
-		ERR_CANT_CREATE_OBJ_SCRIPT:
-			return "Can't create new Popochiu object's script file (.gd)"
-		ERR_CANT_SAVE_OBJ_SCENE:
-			return "Can't create new Popochiu object's scene (.tscn)"
-		ERR_CANT_SAVE_OBJ_RESOURCE:
-			return "Can't create new Popochiu object's resource (.tres)"
-		ERR_ANIMATION_NOT_FOUND:
-			return "Animation not found in target node"
-		ERR_ANIMATION_ALREADY_EXISTS:
-			return "Animation name collision in target node"
-		ERR_ANIMATION_LIBRARY_NOT_FOUND:
-			return "AnimationLibrary not found in target node"
-		ERR_ANIMATION_PLAY_MODE_UNKNOWN:
-			return "Animation play mode unknown"
-		# Generic error message
 		_:
-			return "Import failed with code %d" % code
+			return PopochiuResultCodes.get_error_message(code)

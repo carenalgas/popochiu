@@ -15,7 +15,6 @@ var dock: Panel
 
 var _editor_file_system := EditorInterface.get_resource_filesystem()
 var _is_first_install := false
-var _input_actions := preload("res://addons/popochiu/engine/others/input_actions.gd")
 var _export_plugin: EditorExportPlugin = null
 var _translation_parser_plugin: EditorTranslationParserPlugin = null
 var _inspector_plugins := []
@@ -66,8 +65,8 @@ func _enter_tree() -> void:
 	PopochiuEditorHelper.undo_redo = get_undo_redo()
 	
 	# ---- Add custom categories to the Editor settings and Project settings -----------------------
-	PopochiuEditorConfig.initialize_editor_settings()
-	PopochiuConfig.initialize_project_settings()
+	PopochiuEditorSettings.initialize_editor_settings()
+	PopochiuProjectSettings.initialize_project_settings()
 	
 	# ---- Load Popochiu's Inspector plugins -------------------------------------------------------
 	for path in [
@@ -164,7 +163,7 @@ func _disable_plugin() -> void:
 func _create_input_actions() -> void:
 	# Register in the Project settings the Inputs for popochiu-interact,
 	# popochiu-look and popochiu-skip. Thanks QuentinCaffeino ;)
-	for d in _input_actions.ACTIONS:
+	for d in PopochiuInputActions.ACTIONS:
 		var setting_name = "input/" + d.name
 		
 		if not ProjectSettings.has_setting(setting_name):
@@ -190,7 +189,7 @@ func _create_input_actions() -> void:
 
 
 func _remove_input_actions() -> void:
-	for d in _input_actions.ACTIONS:
+	for d in PopochiuInputActions.ACTIONS:
 		var setting_name = "input/" + d.name
 		
 		if ProjectSettings.has_setting(setting_name):

@@ -6,7 +6,10 @@ extends RefCounted
 ## Defines the common interface and shared functionality for creating animations
 ## from Aseprite files for different node types.
 
-const RESULT_CODE = preload("res://addons/popochiu/editor/config/result_codes.gd")
+const RESULT_CODE = preload("res://addons/popochiu/shared/constants/popochiu_result_codes.gd")
+const ASEPRITE_RESULT_CODE = preload(
+	"res://addons/popochiu/editor/importers/aseprite/aseprite_result_codes.gd"
+)
 # Empty string equals default "Global" animation library
 const _DEFAULT_AL = PopochiuEditorHelper.EMPTY_STRING
 # Retries to get the newly exported spritesheet imported before loading it.
@@ -123,9 +126,11 @@ func _setup_common(target_node: Node, options: Dictionary) -> int:
 	_player = _find_animation_player()
 	if _player == null:
 		PopochiuUtils.print_error(
-			RESULT_CODE.get_error_message(RESULT_CODE.ERR_NO_ANIMATION_PLAYER_FOUND)
+			ASEPRITE_RESULT_CODE.get_error_message(
+				ASEPRITE_RESULT_CODE.ERR_NO_ANIMATION_PLAYER_FOUND
+			)
 		)
-		return RESULT_CODE.ERR_NO_ANIMATION_PLAYER_FOUND
+		return ASEPRITE_RESULT_CODE.ERR_NO_ANIMATION_PLAYER_FOUND
 
 	_options = options
 	return RESULT_CODE.SUCCESS
@@ -172,7 +177,7 @@ func _create_meta_tracks(animation: Animation) -> void:
 func _create_spritesheet_from_file() -> int:
 	_output = _aseprite.export_file(_options.source, _options.output_folder, _options)
 	if _output.is_empty():
-		return RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
+		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
 	return RESULT_CODE.SUCCESS
 
 
@@ -180,7 +185,7 @@ func _create_spritesheet_from_file() -> int:
 func _create_spritesheet_from_tag(selected_tag: String) -> int:
 	_output = _aseprite.export_tag(_options.source, selected_tag, _options.output_folder, _options)
 	if _output.is_empty():
-		return RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
+		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
 	return RESULT_CODE.SUCCESS
 
 
@@ -190,7 +195,7 @@ func _create_spritesheet_from_frame_range(name: String, from: int, to: int) -> i
 		_options.source, name, from, to, _options.output_folder, _options
 	)
 	if _output.is_empty():
-		return RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
+		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
 	return RESULT_CODE.SUCCESS
 
 
@@ -218,7 +223,7 @@ func _load_spritesheet_file() -> Variant:
 	var content = json.get_data()
 
 	if not _aseprite.is_valid_spritesheet(content):
-		return RESULT_CODE.ERR_INVALID_ASEPRITE_SPRITESHEET
+		return ASEPRITE_RESULT_CODE.ERR_INVALID_ASEPRITE_SPRITESHEET
 
 	# Save image and frames metadata from JSON data
 	_spritesheet_metadata.meta = content.meta
@@ -235,7 +240,7 @@ func _finalize_spritesheet_metadata() -> void:
 	_spritesheet_metadata.sprite_sheet = _output.sprite_sheet
 
 	# Remove the JSON file if config says so
-	if PopochiuEditorConfig.should_remove_source_files():
+	if PopochiuEditorSettings.should_remove_source_files():
 		DirAccess.remove_absolute(_output.data_file)
 
 	for _attempt in MAX_SPRITESHEET_IMPORT_ATTEMPTS:
@@ -431,24 +436,24 @@ func _scan_filesystem() -> void:
 func _perform_common_checks() -> int:
 	# Checks
 	if not _aseprite.check_command_path():
-		return RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 
 	if not _aseprite.test_command():
-		return RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
+		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
 
 	if not FileAccess.file_exists(_options.source):
-		return RESULT_CODE.ERR_SOURCE_FILE_NOT_FOUND
+		return ASEPRITE_RESULT_CODE.ERR_SOURCE_FILE_NOT_FOUND
 
 	if not DirAccess.dir_exists_absolute(_options.output_folder):
-		return RESULT_CODE.ERR_OUTPUT_FOLDER_NOT_FOUND
+		return ASEPRITE_RESULT_CODE.ERR_OUTPUT_FOLDER_NOT_FOUND
 
 	_target_sprite = _find_sprite_in_target()
 
 	if _target_sprite == null:
-		return RESULT_CODE.ERR_NO_SPRITE_FOUND
+		return ASEPRITE_RESULT_CODE.ERR_NO_SPRITE_FOUND
 
 	if typeof(_options.get("tags")) != TYPE_ARRAY:
-		return RESULT_CODE.ERR_TAGS_OPTIONS_ARRAY_EMPTY
+		return ASEPRITE_RESULT_CODE.ERR_TAGS_OPTIONS_ARRAY_EMPTY
 
 	if _options.wipe_old_animations:
 		_remove_animations_from_player(_player)

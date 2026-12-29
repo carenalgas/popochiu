@@ -33,7 +33,7 @@ func _on_sync_translations_pressed() -> void:
 			continue
 		_collect_translatable_files(folder, paths)
 
-	PopochiuConfig.sync_pot_files(paths)
+	PopochiuProjectSettings.sync_pot_files(paths)
 	print("[Popochiu] Registered %d files for translation template generation." % paths.size())
 
 

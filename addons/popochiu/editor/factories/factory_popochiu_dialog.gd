@@ -14,18 +14,18 @@ func _init() -> void:
 #region Public #####################################################################################
 func create(obj_name: String) -> int:
 	# If everything goes well, this won't change.
-	var result_code := ResultCodes.SUCCESS
+	var result_code := PopochiuResultCodes.SUCCESS
 
 	# Setup the class variables that depends on the object name
 	_setup_name(obj_name)
 
 	# Create the folder
 	result_code = _create_obj_folder()
-	if result_code != ResultCodes.SUCCESS: return result_code
+	if result_code != PopochiuResultCodes.SUCCESS: return result_code
 
 	# Create the script
 	result_code = _copy_script_template()
-	if result_code != ResultCodes.SUCCESS: return result_code
+	if result_code != PopochiuResultCodes.SUCCESS: return result_code
 
 	# ---- LOCAL CODE ------------------------------------------------------------------------------
 	# Create the resource (dialogs are not scenes)
@@ -38,7 +38,7 @@ func create(obj_name: String) -> int:
 
 	# Save resource (dialogs are not scenes)
 	result_code = _save_obj_resource(new_obj)
-	if result_code != ResultCodes.SUCCESS: return result_code
+	if result_code != PopochiuResultCodes.SUCCESS: return result_code
 
 	# Add the object to Popochiu dock list, plus open it in the editor
 	_add_resource_to_popochiu()
@@ -52,7 +52,7 @@ func create(obj_name: String) -> int:
 func _register_in_pot_files() -> void:
 	super()
 	if _register_for_translation and not _path_resource.is_empty():
-		PopochiuConfig.add_to_pot_files(_path_resource)
+		PopochiuProjectSettings.add_to_pot_files(_path_resource)
 
 
 #endregion

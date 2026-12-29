@@ -38,7 +38,7 @@ It can be accessed via the `E` singleton in game scripts or through `PopochiuUti
 
 ## Game State
 
-> **Position**: `engine/others/popochiu_game_state.gd`
+> **Position**: `engine/services/popochiu_game_state.gd`
 > **Engine instance**: `E.game_state` (`PopochiuUtils.e.game_state`)
 
 `PopochiuGameState` owns the persistence snapshots for rooms, characters, and inventory items.

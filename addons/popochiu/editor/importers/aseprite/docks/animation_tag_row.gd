@@ -5,7 +5,9 @@ signal tag_state_changed
 signal tag_selected(tag_name)
 signal request_delete_anim(tag_name)
 
-const RESULT_CODE = preload("res://addons/popochiu/editor/config/result_codes.gd")
+const RESULT_CODE = preload(
+	"res://addons/popochiu/editor/importers/aseprite/aseprite_result_codes.gd"
+)
 
 var _anim_tag_state: Dictionary = {}
 
@@ -192,11 +194,11 @@ func _frame_info_text(tag_from: int, tag_to: int) -> String:
 func _load_default_tag_state() -> Dictionary:
 	return {
 		"tag_name": PopochiuEditorHelper.EMPTY_STRING,
-		"import": PopochiuConfig.is_default_animation_import_enabled(),
+		"import": PopochiuProjectSettings.is_default_animation_import_enabled(),
 		"loops": false,
 		"autoplays": false,
-		"prop_visible": PopochiuConfig.is_default_animation_prop_visible(),
-		"prop_clickable": PopochiuConfig.is_default_animation_prop_clickable(),
+		"prop_visible": PopochiuProjectSettings.is_default_animation_prop_visible(),
+		"prop_clickable": PopochiuProjectSettings.is_default_animation_prop_clickable(),
 	}
 
 

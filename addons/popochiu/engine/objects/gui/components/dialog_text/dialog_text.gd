@@ -77,7 +77,7 @@ func play_text(props: Dictionary) -> void:
 	_is_waiting_input = false
 	_dialog_pos = props.position
 	
-	if PopochiuConfig.should_talk_gibberish():
+	if PopochiuProjectSettings.should_talk_gibberish():
 		msg = PopochiuUtils.d.create_gibberish(msg)
 	
 	# Call the virtual method that modifies the size of the RichTextLabel in case the dialog style

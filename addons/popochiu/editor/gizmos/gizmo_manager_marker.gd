@@ -33,14 +33,16 @@ func _create_marker_gizmo(marker: Marker2D) -> Gizmo2D:
 func _configure_gizmo(gizmo: Gizmo2D) -> void:
 	# Apply theme settings
 	gizmo.set_theme(
-		PopochiuEditorConfig.get_editor_setting(_color_settings[PopochiuGizmoPlugin.MARKER_POS]),
-		PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_HANDLER_SIZE),
+		PopochiuEditorSettings.get_editor_setting(_color_settings[PopochiuGizmoPlugin.MARKER_POS]),
+		PopochiuEditorSettings.get_editor_setting(PopochiuEditorSettings.GIZMOS_HANDLER_SIZE),
 		_font,
-		PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_FONT_SIZE)
+		PopochiuEditorSettings.get_editor_setting(PopochiuEditorSettings.GIZMOS_FONT_SIZE)
 	)
 
 	# Apply properties
-	gizmo.show_outlines = PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_SHOW_OUTLINE)
+	gizmo.show_outlines = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_SHOW_OUTLINE
+	)
 	gizmo.show_target_name = true  # Always show the marker's name
 	gizmo.show_position = true     # Always show the marker's position
 	gizmo.show_connector = false   # Never show the connector for markers

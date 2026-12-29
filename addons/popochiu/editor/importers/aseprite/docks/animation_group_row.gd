@@ -49,9 +49,9 @@ func init(group_cfg: Dictionary) -> void:
 
 	_anim_tag_state = {
 		"tag_name": "",
-		"import": PopochiuConfig.is_default_animation_import_enabled(),
-		"prop_visible": PopochiuConfig.is_default_animation_prop_visible(),
-		"prop_clickable": PopochiuConfig.is_default_animation_prop_clickable(),
+		"import": PopochiuProjectSettings.is_default_animation_import_enabled(),
+		"prop_visible": PopochiuProjectSettings.is_default_animation_prop_visible(),
+		"prop_clickable": PopochiuProjectSettings.is_default_animation_prop_clickable(),
 	}
 	_anim_tag_state.merge(group_cfg, true)
 	_setup_scene()

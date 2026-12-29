@@ -1,6 +1,8 @@
 @tool
-extends Resource
-# Helper class for operations related to the GUI templates
+class_name PopochiuGuiTemplatesHelper
+extends RefCounted
+# Copies GUI templates and components into the game project and removes replaced files.
+# Editor-only static helper; template metadata lives in PopochiuGUIInfo.
 
 static var _template_id := ""
 static var _template_theme_path := ""

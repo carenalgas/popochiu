@@ -87,7 +87,7 @@ func _on_import_pressed():
 	_importing = false
 
 	if typeof(result) == TYPE_INT and result != RESULT_CODE.SUCCESS:
-		PopochiuUtils.print_error(RESULT_CODE.get_error_message(result))
+		PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(result))
 		_finish_import_message("Some errors occurred. Please check output panel.", "Warning!")
 	else:
 		_finish_import_message(
@@ -112,7 +112,7 @@ func _customize_filter_ui():
 func _create_inventory_item(name: String) -> PopochiuInventoryItem:
 	var factory = PopochiuInventoryItemFactory.new()
 
-	if factory.create(name) != ResultCodes.SUCCESS:
+	if factory.create(name) != PopochiuResultCodes.SUCCESS:
 		return null
 
 	return factory.get_obj_scene()
@@ -147,8 +147,8 @@ func _save_inventory_item(item: PopochiuInventoryItem) -> int:
 			"Couldn't save animations for inventory item %s at %s" %
 			[item.name, item.scene_file_path]
 		)
-		return ResultCodes.ERR_CANT_SAVE_OBJ_SCENE
-	return ResultCodes.SUCCESS
+		return PopochiuResultCodes.ERR_CANT_SAVE_OBJ_SCENE
+	return PopochiuResultCodes.SUCCESS
 
 
 func _get_scene_path_for_tag(tag_name: String) -> String:

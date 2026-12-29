@@ -16,16 +16,16 @@ Line length must be kept within 100 columns to make code easily readable in Godo
 
 ```{.gdscript .code-example-good}
 await PopochiuUtils.t.play_transition(
-    PopochiuConfig.get_tl_default_room_transition(),
-    PopochiuConfig.get_tl_room_transition_duration(),
-    PopochiuConfig.get_tl_room_transition_mode_enter()
+    PopochiuProjectSettings.get_tl_default_room_transition(),
+    PopochiuProjectSettings.get_tl_room_transition_duration(),
+    PopochiuProjectSettings.get_tl_room_transition_mode_enter()
 )
 ```
 
 **Bad**:
 
 ```{.gdscript .code-example-bad}
-await PopochiuUtils.t.play_transition(PopochiuConfig.get_tl_default_room_transition(), PopochiuConfig.get_tl_room_transition_duration(), PopochiuConfig.get_tl_room_transition_mode_enter())
+await PopochiuUtils.t.play_transition(PopochiuProjectSettings.get_tl_default_room_transition(), PopochiuProjectSettings.get_tl_room_transition_duration(), PopochiuProjectSettings.get_tl_room_transition_mode_enter())
 ```
 
 As of now, no automatic linting is available as a pre-commit hook or during PR submission. Please verify that your code is compliant before submitting your PRs.

@@ -460,7 +460,7 @@ func _deregister_pot_files(paths_to_remove: PackedStringArray) -> void:
 	if paths_to_remove.is_empty():
 		return
 	
-	var files := PopochiuConfig.get_pot_files()
+	var files := PopochiuProjectSettings.get_pot_files()
 	var changed := false
 	for p in paths_to_remove:
 		var idx := files.find(p)
@@ -468,7 +468,7 @@ func _deregister_pot_files(paths_to_remove: PackedStringArray) -> void:
 			files.remove_at(idx)
 			changed = true
 	if changed:
-		PopochiuConfig.sync_pot_files(files)
+		PopochiuProjectSettings.sync_pot_files(files)
 
 
 # Recursively collects .gd and .tres file paths from [param dir] into [param result].

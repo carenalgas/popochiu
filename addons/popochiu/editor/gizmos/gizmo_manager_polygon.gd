@@ -214,32 +214,38 @@ func mark_dirty_for_node(polygon_node: Node2D) -> void:
 
 # Initialize or refresh appearance settings from editor config
 func initialize_gizmos() -> void:
-	_colors["interaction"] = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_INTERACTION_COLOR
+	_colors["interaction"] = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_POLY_INTERACTION_COLOR
 	)
-	_colors["obstacle"] = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_OBSTACLE_COLOR
+	_colors["obstacle"] = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_POLY_OBSTACLE_COLOR
 	)
-	_colors["walkable_area"] = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_WALKABLE_AREA_COLOR
+	_colors["walkable_area"] = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_POLY_WALKABLE_AREA_COLOR
 	)
-	_fill_alpha = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_FILL_ALPHA
+	_fill_alpha = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_POLY_FILL_ALPHA
 	)
-	_vertex_handler_size = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_VERTEX_HANDLER_SIZE
+	_vertex_handler_size = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_POLY_VERTEX_HANDLER_SIZE
 	)
-	_passive_alpha_factor = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_PASSIVE_ALPHA_FACTOR
+	_passive_alpha_factor = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_POLY_PASSIVE_ALPHA_FACTOR
 	)
-	_always_show[GizmoPolygon2D.PolygonCategory.INTERACTION] = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_INT
+	_always_show[GizmoPolygon2D.PolygonCategory.INTERACTION] = (
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_INT
+		)
 	)
-	_always_show[GizmoPolygon2D.PolygonCategory.OBSTACLE] = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_OBS
+	_always_show[GizmoPolygon2D.PolygonCategory.OBSTACLE] = (
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_OBS
+		)
 	)
-	_always_show[GizmoPolygon2D.PolygonCategory.WALKABLE_AREA] = PopochiuEditorConfig.get_editor_setting(
-		PopochiuEditorConfig.GIZMOS_POLY_ENABLE_UNSELECTED_WA
+	_always_show[GizmoPolygon2D.PolygonCategory.WALKABLE_AREA] = (
+		PopochiuEditorSettings.get_editor_setting(
+			PopochiuEditorSettings.GIZMOS_POLY_ENABLE_UNSELECTED_WA
+		)
 	)
 	_show_walkable_area_passive = _always_show[GizmoPolygon2D.PolygonCategory.WALKABLE_AREA]
 

@@ -5,13 +5,15 @@ extends Object
 # Static helper that traces an interaction polygon from a sprite's alpha channel.
 #
 # The pipeline parameters are read from the Project Settings under
-# [code]popochiu/auto_tracer/[/code] and configured via [PopochiuConfig]:
-# 1. Optionally denoise the image ([member PopochiuConfig.AUTOTRACE_NOISE_REDUCTION]).
+# [code]popochiu/auto_tracer/[/code] and configured via [PopochiuProjectSettings]:
+# 1. Optionally denoise the image ([member PopochiuProjectSettings.AUTOTRACE_NOISE_REDUCTION]).
 # 2. Build a [BitMap] from the alpha channel.
-# 3. Optionally grow the bitmap mask ([member PopochiuConfig.AUTOTRACE_MASK_PADDING]).
-# 4. Extract polygon outlines ([member PopochiuConfig.AUTOTRACE_APPROXIMATION]).
-# 5. Optionally expand/contract the outline ([member PopochiuConfig.AUTOTRACE_OUTLINE_MARGIN]).
-# 6. Optionally merge into a single convex hull ([member PopochiuConfig.AUTOTRACE_CONVEX_OUTLINE]).
+# 3. Optionally grow the bitmap mask ([member PopochiuProjectSettings.AUTOTRACE_MASK_PADDING]).
+# 4. Extract polygon outlines ([member PopochiuProjectSettings.AUTOTRACE_APPROXIMATION]).
+# 5. Optionally expand/contract the outline
+#    ([member PopochiuProjectSettings.AUTOTRACE_OUTLINE_MARGIN]).
+# 6. Optionally merge into a single convex hull
+#    ([member PopochiuProjectSettings.AUTOTRACE_CONVEX_OUTLINE]).
 
 
 #region Public #####################################################################################
@@ -119,12 +121,12 @@ static func _compute_interaction_polygon(clickable: Node) -> PackedVector2Array:
 
 	var polygon_levels := _compute_polygon(
 		image,
-		PopochiuConfig.get_autotrace_alpha_threshold(),
-		PopochiuConfig.get_autotrace_approximation(),
-		PopochiuConfig.get_autotrace_outline_margin(),
-		PopochiuConfig.get_autotrace_mask_padding(),
-		PopochiuConfig.is_autotrace_noise_reduction(),
-		PopochiuConfig.is_autotrace_convex_outline()
+		PopochiuProjectSettings.get_autotrace_alpha_threshold(),
+		PopochiuProjectSettings.get_autotrace_approximation(),
+		PopochiuProjectSettings.get_autotrace_outline_margin(),
+		PopochiuProjectSettings.get_autotrace_mask_padding(),
+		PopochiuProjectSettings.is_autotrace_noise_reduction(),
+		PopochiuProjectSettings.is_autotrace_convex_outline()
 	)
 
 	if polygon_levels.is_empty() or polygon_levels[0].is_empty():

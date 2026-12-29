@@ -32,7 +32,8 @@ func _create() -> Object:
 	
 	# Setup the prop helper and use it to create the prop ------------------------------------------
 	_factory = PopochiuCharacterFactory.new()
-	if _factory.create(_new_character_name, btn_is_pc.button_pressed) != ResultCodes.SUCCESS:
+	var created := _factory.create(_new_character_name, btn_is_pc.button_pressed)
+	if created != PopochiuResultCodes.SUCCESS:
 		# TODO: show a message in the popup!
 		return null
 	await get_tree().create_timer(0.1).timeout

@@ -24,7 +24,7 @@ func _create() -> Object:
 	param.obj_name = _new_hotspot_name
 	param.room = _room
 	
-	if _factory.create(param) != ResultCodes.SUCCESS:
+	if _factory.create(param) != PopochiuResultCodes.SUCCESS:
 		# TODO: show a message in the popup!
 		return null
 	await get_tree().create_timer(0.1).timeout

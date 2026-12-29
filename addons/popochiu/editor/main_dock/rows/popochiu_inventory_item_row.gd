@@ -23,7 +23,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 #region Public #####################################################################################
 func toggle_start_with_it(item: TreeItem) -> void:
 	var data := item.get_metadata(dock.COL_TEXT)
-	var items: Array = PopochiuConfig.get_inventory_items_on_start()
+	var items: Array = PopochiuProjectSettings.get_inventory_items_on_start()
 	var script_name: String = data.script_name
 	
 	if script_name in items:
@@ -31,7 +31,7 @@ func toggle_start_with_it(item: TreeItem) -> void:
 	else:
 		items.append(script_name)
 	
-	PopochiuConfig.set_inventory_items_on_start(items)
+	PopochiuProjectSettings.set_inventory_items_on_start(items)
 	
 	var is_on_start := script_name in items
 	dock.set_tag(item, START_ICON, is_on_start)
@@ -52,7 +52,7 @@ func create_row(resource: Variant) -> TreeItem:
 	var is_in_core := PopochiuResources.has_data_value("inventory_items", resource.script_name)
 	
 	# Check if the item starts in the player's inventory
-	var items: Array = PopochiuConfig.get_inventory_items_on_start()
+	var items: Array = PopochiuProjectSettings.get_inventory_items_on_start()
 	if resource.script_name in items:
 		dock.set_tag(item, START_ICON, true)
 		data.is_on_start = true
@@ -66,8 +66,8 @@ func create_row(resource: Variant) -> TreeItem:
 
 func get_menu_cfg(item: TreeItem) -> Array:
 	var data := item.get_metadata(dock.COL_TEXT)
-	var items: Array = PopochiuConfig.get_inventory_items_on_start()
-	var inventory_limit := PopochiuConfig.get_inventory_limit()
+	var items: Array = PopochiuProjectSettings.get_inventory_items_on_start()
+	var inventory_limit := PopochiuProjectSettings.get_inventory_limit()
 	# Disable the option when the inventory limit has been reached and the item is not
 	# already in the starting inventory
 	var should_disable: bool = (

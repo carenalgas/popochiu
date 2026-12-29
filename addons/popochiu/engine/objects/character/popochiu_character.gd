@@ -1733,7 +1733,7 @@ func _update_input_pickable() -> void:
 
 func _should_ignore_player_clickable() -> bool:
 	if Engine.is_editor_hint():
-		return PopochiuConfig.should_ignore_player_clickable()
+		return PopochiuProjectSettings.should_ignore_player_clickable()
 	return PopochiuUtils.e.settings.ignore_player_clickable
 
 
@@ -1747,7 +1747,7 @@ func _warn_if_player_click_is_ignored() -> void:
 	PopochiuUtils.print_warning(
 		("Character '%s' is the player character, so its 'clickable' flag is ignored. "
 		+ "Disable the '%s' project setting to make the player character clickable.")
-		% [script_name, PopochiuConfig.IGNORE_PLAYER_CLICKABLE]
+		% [script_name, PopochiuProjectSettings.IGNORE_PLAYER_CLICKABLE]
 	)
 
 

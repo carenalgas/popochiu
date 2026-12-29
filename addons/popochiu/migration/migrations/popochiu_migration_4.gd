@@ -31,9 +31,6 @@ const GAME_SAVE_AND_LOAD_POPUP_SCRIPT = (
 )
 const SaveAndLoadPopup = preload(ADDON_SAVE_AND_LOAD_POPUP_SCRIPT)
 
-var _gui_templates_helper := preload(
-	"res://addons/popochiu/editor/helpers/popochiu_gui_templates_helper.gd"
-)
 var _gui_scene: PopochiuGraphicInterface = null
 
 
@@ -90,14 +87,18 @@ func _remove_non_used_components() -> Completion:
 
 func _add_new_components() -> Completion:
 	# Copy the SimpleClickBar component to the game's GUI
-	var component_path := await _gui_templates_helper.copy_component(ADDON_SIMPLE_CLICK_BAR_SCENE)
+	var component_path := await PopochiuGuiTemplatesHelper.copy_component(
+		ADDON_SIMPLE_CLICK_BAR_SCENE
+	)
 	var component_scene: Control = (load(component_path) as PackedScene).instantiate()
 	_gui_scene.add_child(component_scene)
 	component_scene.owner = _gui_scene
 	_gui_scene.move_child(component_scene, 1)
 	
 	# Copy the SimpleClickPopup component to the game's GUI
-	component_path = await _gui_templates_helper.copy_component(ADDON_SIMPLE_CLICK_POPUP_SCENE)
+	component_path = await PopochiuGuiTemplatesHelper.copy_component(
+		ADDON_SIMPLE_CLICK_POPUP_SCENE
+	)
 	component_scene = (load(component_path) as PackedScene).instantiate()
 	_gui_scene.get_node("Popups").add_child(component_scene)
 	component_scene.owner = _gui_scene

@@ -1,7 +1,9 @@
 @tool
 extends RefCounted
 
-const RESULT_CODE = preload("res://addons/popochiu/editor/config/result_codes.gd")
+const RESULT_CODE = preload(
+	"res://addons/popochiu/editor/importers/aseprite/aseprite_result_codes.gd"
+)
 
 
 # ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ PUBLIC ░░░░
@@ -296,7 +298,7 @@ func _execute(arguments: Array, output: Array) -> int:
 
 
 func _get_aseprite_command() -> String:
-	return PopochiuEditorConfig.get_command()
+	return PopochiuEditorSettings.get_command()
 
 
 func _get_file_basename(file_path: String) -> String:
