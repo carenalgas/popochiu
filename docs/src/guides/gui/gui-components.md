@@ -28,7 +28,9 @@ Shows centered game or narrator messages. A left-click or the skip input dismiss
 
 ### DialogText {#dialog-text}
 
-Displays the dialogue lines spoken by characters (e.g. after calling `C.player.say("Hi!")`). This component can reveal characters one at a time (think of a sort of typewriter effect). The way dialogue is presented may vary depending on one of the following components (which inherit from **DialogText**).
+Displays the dialogue lines spoken by characters (e.g. after calling `C.player.say("Hi!")`). This
+component can reveal characters one at a time (think of a sort of typewriter effect). The way dialogue
+is presented may vary depending on one of the following components (which inherit from **DialogText**).
 
 #### DialogOverhead {#dialog-overhead}
 
@@ -76,13 +78,18 @@ pointer reaches its input zone.
 
 ![InventoryGrid in game](../../../assets/images/guides/gui/gui_component-inventory_grid.png "InventoryGrid in game")
 
-Displays items in configurable slots, columns, and visible rows. It can scroll when needed and optionally show scroll buttons.
+Displays items in configurable slots, columns, and visible rows. It can scroll when needed and
+optionally show scroll buttons.
 
 ---
 
 ## Popups
 
-All popups extend **PopochiuPopup**.
+Popups are GUI elements that appear on top of the game and block interaction with it. In Popochiu,
+they're mostly used to display settings menus, but you could also use them to create a puzzle, for example.
+
+!!! info
+    All popups extend **PopochiuPopup**.
 
 ### PopochiuPopup {#popochiu-popup}
 
@@ -96,22 +103,35 @@ A general confirmation dialog with "OK" and "Cancel" buttons.
 
 ### HistoryPopup {#history-popup}
 
-Displays a history of dialogue lines spoken by characters, as well as a log of the interactions performed by players, in a player-friendly way.
+![HistoryPopup in game](../../../assets/images/guides/gui/gui_popup-history.png "HistoryPopup in game")
+
+Displays a history of dialogue lines spoken by characters, as well as a log of the interactions
+performed by players, in a player-friendly way.
 
 ### QuitPopup {#quit-popup}
 
-Asks the player to confirm quitting the game.
+![QuitPopup in game](../../../assets/images/guides/gui/gui_popup-quit.png "QuitPopup in game")
+
+Asks the player to confirm quitting the game. It inherits from **ConfirmationPopup**.
 
 ### SaveAndLoadPopup {#save-and-load-popup}
+
+![SaveLoadPopup in game](../../../assets/images/guides/gui/gui_popup-save_and_load-save.png "SaveLoadPopup in game")
+
+![SaveLoadPopup in game](../../../assets/images/guides/gui/gui_popup-save_and_load-load.png "SaveLoadPopup in game")
 
 Lets the player select a save slot to save or load. See
 [Game state saving and loading](../save-and-load/game-state-saving-and-loading.md).
 
 ### SoundSettingsPopup {#sound-settings-popup}
 
+![SoundSettingsPopup in game](../../../assets/images/guides/gui/gui_popup-sound_settings.png "SoundSettingsPopup in game")
+
 Contains a **SoundVolume** for each channel. Volumes are updated live, but selecting "Cancel" restores the previous volumes.
 
 ### TextSettingsPopup {#text-settings-popup}
+
+![TextSettingsPopup in game](../../../assets/images/guides/gui/gui_popup-text_settings.png "TextSettingsPopup in game")
 
 Provides text speed and dialogue advancement settings.
 
