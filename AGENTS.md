@@ -24,6 +24,15 @@ Engine and editor classes must use the `Popochiu` prefix and tabs for indentatio
 
 **Singleton access**: Only scripts in `game/` may access engine singletons directly (`E`, `C`, `D`, etc.). Scripts in `editor/` and `engine/` must use `PopochiuUtils`, mapping each singleton to a lowercase variable (e.g. `PopochiuUtils.r.get_prop("PropName")`).
 
+## Helpers and services
+
+Before writing a helper, service, config, serializer or constants class:
+
+- Search existing helpers and services in the matching scope (`shared/`, `engine/` or `editor/`); reuse or extend the closest fit.
+- If a new class is needed, propose its name, folder/scope, responsibility and perimeter before creating it.
+- Name by role: `...Helper` for static utilities, `...Service` for stateful classes, `...Config`/`...Settings` for configuration, `...Serializer` for config encoding/decoding, `...Constants` for constants only. Keep the `Popochiu` prefix.
+- Give every new or renamed class a header comment (see Comments and documentation).
+
 ## GDScript standards
 
 Popochiu adheres to the [official GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), with these repository-specific additions:
@@ -41,8 +50,9 @@ Popochiu adheres to the [official GDScript style guide](https://docs.godotengine
 
 - Comments explain *why*, not *what*. Place them above the referenced code, starting with a capital letter and ending with a period.
 - Reference issues in comments using `#<issue_number>~` when relevant, e.g. `# Fixes #322 (Hidden characters are still visible...).`
-- In `engine/`: use `##` (GDScript doc-comment, BBCode) for **public/virtual** members — classes, methods, signals, constants, enums, exported variables. Use `#` for private/internal comments.
+- In `engine/`: use `##` (GDScript doc-comment, BBCode) for **public/virtual** members aimed at game scripting — classes, methods, signals, constants, enums, exported variables. Use `#` for private/internal comments and for internal helpers, services and classes not exposed to game scripts.
 - In `editor/`: use `#` for all comments, never `##`.
+- Class headers state what the class is, what it owns and what it does not. Use `#` for internal, editor, migration, helper and service classes; use `##` only for game-scripting API.
 - Documentation-export annotations (`# @popochiu-docs-*`) use single-hash comments placed immediately before the docblock they control. See `docs/README.md`.
 - Admonitions: `TODO:` (out-of-scope work), `FIXME:` (known issues; only in draft PRs), `IMPROVE:` (possible wins out of scope), `NOTE:` (important context for future readers).
 
