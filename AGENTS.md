@@ -30,7 +30,7 @@ Before writing a helper, service, config, serializer or constants class:
 
 - Search existing helpers and services in the matching scope (`shared/`, `engine/` or `editor/`); reuse or extend the closest fit.
 - If a new class is needed, propose its name, folder/scope, responsibility and perimeter before creating it.
-- Name by role: `...Helper` for static utilities, `...Service` for stateful classes, `...Config`/`...Settings` for configuration, `...Serializer` for config encoding/decoding, `...Constants` for constants only. Keep the `Popochiu` prefix.
+- Name by role: `...Helper` for static utilities, `...Service` for stateful classes, `...Config`/`...Settings` for configuration, `...Constants` for constants only. Keep the `Popochiu` prefix.
 - Give every new or renamed class a header comment (see Comments and documentation).
 
 ## GDScript standards

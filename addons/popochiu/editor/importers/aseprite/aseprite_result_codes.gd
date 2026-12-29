@@ -2,9 +2,10 @@
 extends RefCounted
 class_name PopochiuAsepriteResultCodes
 # Aseprite importer result codes and error messages.
-# Editor-only; unknown codes fall back to PopochiuResultCodes messages.
+# Editor-only; numeric values are disjoint from PopochiuResultCodes.
 
 enum {
+	# Starts at 2 to preserve old values and stay clear of PopochiuResultCodes (0-1, 15-23).
 	ERR_ASEPRITE_CMD_NOT_FULL_PATH = 2,
 	ERR_ASEPRITE_CMD_NOT_FOUND,
 	ERR_SOURCE_FILE_NOT_FOUND,
@@ -52,4 +53,4 @@ static func get_error_message(code: int) -> String:
 		ERR_TAGS_OPTIONS_ARRAY_EMPTY:
 			return "Tags options array is empty"
 		_:
-			return PopochiuResultCodes.get_error_message(code)
+			return "Import failed with code %d" % code

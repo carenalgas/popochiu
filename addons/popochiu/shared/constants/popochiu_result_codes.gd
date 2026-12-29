@@ -8,6 +8,7 @@ enum {
 	FAILURE, # generic failure state
 	SUCCESS, # generic success state
 	## Popochiu Object factories errors
+	# Starts at 15 to preserve old values and stay clear of Aseprite codes (2-14).
 	ERR_CANT_CREATE_OBJ_FOLDER = 15,
 	ERR_CANT_OPEN_OBJ_SCRIPT_TEMPLATE,
 	ERR_CANT_CREATE_OBJ_SCRIPT,
@@ -47,4 +48,4 @@ static func get_error_message(code: int) -> String:
 			return "Animation play mode unknown"
 		# Generic error message
 		_:
-			return "Import failed with code %d" % code
+			return "Unknown result code %d" % code

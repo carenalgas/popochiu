@@ -7,7 +7,7 @@ func _export_begin(features: PackedStringArray, is_debug: bool, path: String, fl
 	file.close()
 
 	# Clean global importer configurations from PopochiuResources
-	PopochiuAsepriteConfigSerializer.remove_config(null)
+	PopochiuAsepriteNodeConfig.remove_config(null)
 	PopochiuUtils.print_normal("Aseprite Importer: Removed inventory importer configurations from PopochiuResources")
 
 # Logic for Aseprite Importer
@@ -48,8 +48,8 @@ func _export_file(path: String, type: String, features: PackedStringArray) -> vo
 
 
 func _remove_meta(node: Node, path: String) -> bool:
-	if node.has_meta(PopochiuAsepriteConfigSerializer.LOCAL_OBJ_CONFIG_META_NAME):
-		PopochiuAsepriteConfigSerializer.remove_config(node)
+	if node.has_meta(PopochiuAsepriteNodeConfig.LOCAL_OBJ_CONFIG_META_NAME):
+		PopochiuAsepriteNodeConfig.remove_config(node)
 		PopochiuUtils.print_normal("Aseprite Importer: Removed metadata from scene %s" % path)
 		
 		return true

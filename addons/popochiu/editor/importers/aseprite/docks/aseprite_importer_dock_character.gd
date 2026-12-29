@@ -32,8 +32,8 @@ func _on_import_pressed() -> void:
 	)
 	_importing = false
 
-	if typeof(result) == TYPE_INT and result != RESULT_CODE.SUCCESS:
-		PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(result))
+	if typeof(result) == TYPE_INT and result != PopochiuResultCodes.SUCCESS:
+		PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(result))
 		_finish_import_message("Some errors occurred. Please check output panel.", "Warning!")
 	else:
 		if %AutotracePolygonsCheckButton.is_pressed():

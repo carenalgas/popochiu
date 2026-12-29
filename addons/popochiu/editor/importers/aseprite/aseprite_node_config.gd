@@ -1,7 +1,7 @@
 @tool
-class_name PopochiuAsepriteConfigSerializer
+class_name PopochiuAsepriteNodeConfig
 extends RefCounted
-# Serializes per-node Aseprite import configuration to and from node metadata.
+# Encapsulates per-node Aseprite import configuration stored in node metadata.
 # Editor-only; inventory items fall back to their project data entry.
 
 

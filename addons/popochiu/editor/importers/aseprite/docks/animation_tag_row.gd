@@ -5,10 +5,6 @@ signal tag_state_changed
 signal tag_selected(tag_name)
 signal request_delete_anim(tag_name)
 
-const RESULT_CODE = preload(
-	"res://addons/popochiu/editor/importers/aseprite/aseprite_result_codes.gd"
-)
-
 var _anim_tag_state: Dictionary = {}
 
 var tag_name_label: Control
@@ -72,7 +68,11 @@ func init(tag_cfg: Dictionary) -> void:
 
 	# Continue with initialization
 	if tag_cfg.tag_name == null or tag_cfg.tag_name == PopochiuEditorHelper.EMPTY_STRING:
-		printerr(RESULT_CODE.get_error_message(RESULT_CODE.ERR_UNNAMED_TAG_DETECTED))
+		printerr(
+			PopochiuAsepriteResultCodes.get_error_message(
+				PopochiuAsepriteResultCodes.ERR_UNNAMED_TAG_DETECTED
+			)
+		)
 		return
 
 	_anim_tag_state = _load_default_tag_state()

@@ -75,7 +75,7 @@ To create a new migration, copy the `popochiu_migration_template.gd` script into
 
 !!! tip
     Writing migrations often involves updating resources, scripts, and files in the `game` folder. This is a delicate process that requires precision.
-    Thankfully, the [Editor Helpers](#helpers-editor) and the utilities in `editor/helpers` will be incredibly helpful!
+    Thankfully, the [Editor Helpers](#helpers-editor) and `editor/helpers/popochiu_migration_helper.gd` will be incredibly helpful!
 
 <!-- TODO: Write a guide on how to implement a migration -->
 

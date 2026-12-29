@@ -78,9 +78,10 @@ func _get_recognized_extensions() -> PackedStringArray:
 
 func _parse_file(path: String) -> Array[PackedStringArray]:
 	# EditorTranslationParserPlugin extends RefCounted, so there is no _ready() or scene-tree
-	# lifecycle to hook into. Using a constructor (_init) would run too early, before settings
-	# and PopochiuResources are guaranteed to be available. Lazy initialization on the first
-	# _parse_file() call is therefore the safest point, at the cost of a ugly semaphore variable.
+	# lifecycle to hook into. Using a constructor (_init) would run too early, before project
+	# settings and PopochiuResources are guaranteed to be available. Lazy initialization on the
+	# first _parse_file() call is therefore the safest point, at the cost of a ugly semaphore
+	# variable.
 	if not _is_initialized:
 		_initialize()
 

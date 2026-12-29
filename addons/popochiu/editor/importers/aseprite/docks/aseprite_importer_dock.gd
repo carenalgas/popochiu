@@ -1,11 +1,6 @@
 @tool
 extends PanelContainer
 
-# TODO: review coding standards for those constants
-const RESULT_CODE = preload("res://addons/popochiu/shared/constants/popochiu_result_codes.gd")
-const ASEPRITE_RESULT_CODE = preload(
-	"res://addons/popochiu/editor/importers/aseprite/aseprite_result_codes.gd"
-)
 # TODO: this can be specialized, even if for a two buttons... ?
 const AnimationTagRow =\
 preload("res://addons/popochiu/editor/importers/aseprite/docks/animation_tag_row.gd")
@@ -133,15 +128,15 @@ func init() -> void:
 
 	# Check access to Aseprite executable
 	var result := _check_aseprite()
-	if result == RESULT_CODE.SUCCESS:
+	if result == PopochiuResultCodes.SUCCESS:
 		_show_importer()
 	else:
-		PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(result))
+		PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(result))
 		_show_warning()
 
 	# Load inspector dock configuration from node
 	# or from the game resources, if the node is null.
-	var cfg := PopochiuAsepriteConfigSerializer.load_config(target_node)
+	var cfg := PopochiuAsepriteNodeConfig.load_config(target_node)
 	if cfg.is_empty():
 		_load_default_config()
 	else:
@@ -377,21 +372,21 @@ func _on_tag_selected(tag_name: String) -> void:
 #region Private ####################################################################################
 func _check_aseprite() -> int:
 	if not _aseprite.check_command_path():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 
 	if not _aseprite.test_command():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 # Slow variant used only at import time: fetches the tag frame ranges needed to
 # export group spritesheets. The dock scan only needs names.
 func _list_tags_with_ranges(file: String) -> Variant:
 	if not _aseprite.check_command_path():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 	if not _aseprite.test_command():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 	return _aseprite.list_tags_with_ranges(file)
 
 
@@ -436,7 +431,7 @@ func _save_config() -> void:
 		"autotrace_polygons": %AutotracePolygonsCheckButton.is_pressed(),
 	}
 
-	PopochiuAsepriteConfigSerializer.save_config(target_node, cfg)
+	PopochiuAsepriteNodeConfig.save_config(target_node, cfg)
 
 	# Update bulk toggles to reflect the collective state of individual tags
 	_update_all_bulk_toggles_state()
@@ -472,7 +467,7 @@ func _set_source(source) -> void:
 
 
 func _reset_prefs_metadata() -> void:
-	PopochiuAsepriteConfigSerializer.remove_config(target_node)
+	PopochiuAsepriteNodeConfig.remove_config(target_node)
 	_load_default_config()
 	notify_property_list_changed()
 	_set_tags_visible(false)
@@ -704,7 +699,7 @@ func _get_tags_from_ui() -> Array:
 func _get_tags_from_source_with_ranges() -> Array:
 	var tags_found = _list_tags_with_ranges(ProjectSettings.globalize_path(_source))
 	if typeof(tags_found) == TYPE_INT:
-		PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(tags_found))
+		PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(tags_found))
 		return []
 	var tags_list = []
 	for t in tags_found:

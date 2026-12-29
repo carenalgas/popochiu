@@ -34,7 +34,7 @@ func _on_import_pressed() -> void:
 	await super()
 
 	var props_container := _root_node.get_node("Props")
-	var result: int = RESULT_CODE.SUCCESS
+	var result: int = PopochiuResultCodes.SUCCESS
 	var has_errors := false
 
 	# Refresh the frame ranges from the source file right now (this is the slow
@@ -160,9 +160,9 @@ func _on_import_pressed() -> void:
 				# Otherwise, ensure autoplay animation is unset
 				_animation_creator.setup_autoplay(PopochiuEditorHelper.EMPTY_STRING)
 
-		if result != RESULT_CODE.SUCCESS:
+		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(result))
+			PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(result))
 			continue
 
 		# If autotrace is enabled, trace the interaction polygon from the sprite's
@@ -173,9 +173,9 @@ func _on_import_pressed() -> void:
 
 		# Save the prop
 		result = await _save_prop(prop)
-		if result != RESULT_CODE.SUCCESS:
+		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(result))
+			PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 
 	# TODO: maybe check if this is better done with signals
 	_importing = false

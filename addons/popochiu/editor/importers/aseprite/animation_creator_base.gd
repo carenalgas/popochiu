@@ -6,10 +6,6 @@ extends RefCounted
 ## Defines the common interface and shared functionality for creating animations
 ## from Aseprite files for different node types.
 
-const RESULT_CODE = preload("res://addons/popochiu/shared/constants/popochiu_result_codes.gd")
-const ASEPRITE_RESULT_CODE = preload(
-	"res://addons/popochiu/editor/importers/aseprite/aseprite_result_codes.gd"
-)
 # Empty string equals default "Global" animation library
 const _DEFAULT_AL = PopochiuEditorHelper.EMPTY_STRING
 # Retries to get the newly exported spritesheet imported before loading it.
@@ -53,21 +49,21 @@ func create_tag_animations(target_node: Node, aseprite_tag: String, options: Dic
 # tag_name, anim_name, from, to, direction and, optionally, loops/autoplays).
 func create_group_animations(target_node: Node, group: Dictionary, options: Dictionary) -> int:
 	var result := _setup_common(target_node, options)
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	result = _perform_common_checks()
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	# Export only the frames covered by the group's range
 	result = await _create_spritesheet_from_frame_range(group.name, group.from, group.to)
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	# Load metadata without offset normalization (child ranges are whole-file indices)
 	result = await _load_group_spritesheet_metadata(group)
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	_setup_texture()
@@ -91,12 +87,12 @@ func _create_animations(
 	target_node: Node, options: Dictionary, tag: String = PopochiuEditorHelper.EMPTY_STRING
 ) -> int:
 	var result := _setup_common(target_node, options)
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	# Perform common checks
 	result = _perform_common_checks()
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	# Create the spritesheet based on whether we're importing a tag or the full file
@@ -105,12 +101,12 @@ func _create_animations(
 	else:
 		result = await _create_spritesheet_from_tag(tag)
 
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	# Load tags information
 	result = await _load_spritesheet_metadata(tag)
-	if result != RESULT_CODE.SUCCESS:
+	if result != PopochiuResultCodes.SUCCESS:
 		return result
 
 	# Set the texture and configure animations
@@ -126,14 +122,14 @@ func _setup_common(target_node: Node, options: Dictionary) -> int:
 	_player = _find_animation_player()
 	if _player == null:
 		PopochiuUtils.print_error(
-			ASEPRITE_RESULT_CODE.get_error_message(
-				ASEPRITE_RESULT_CODE.ERR_NO_ANIMATION_PLAYER_FOUND
+			PopochiuAsepriteResultCodes.get_error_message(
+				PopochiuAsepriteResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
 			)
 		)
-		return ASEPRITE_RESULT_CODE.ERR_NO_ANIMATION_PLAYER_FOUND
+		return PopochiuAsepriteResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
 
 	_options = options
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 ## Find the AnimationPlayer node. Can be overridden by subclasses.
@@ -177,16 +173,16 @@ func _create_meta_tracks(animation: Animation) -> void:
 func _create_spritesheet_from_file() -> int:
 	_output = _aseprite.export_file(_options.source, _options.output_folder, _options)
 	if _output.is_empty():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
-	return RESULT_CODE.SUCCESS
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_EXPORT_FAILED
+	return PopochiuResultCodes.SUCCESS
 
 
 ## Create a spritesheet with the frames of a specific tag.
 func _create_spritesheet_from_tag(selected_tag: String) -> int:
 	_output = _aseprite.export_tag(_options.source, selected_tag, _options.output_folder, _options)
 	if _output.is_empty():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
-	return RESULT_CODE.SUCCESS
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_EXPORT_FAILED
+	return PopochiuResultCodes.SUCCESS
 
 
 # Create a spritesheet with the frames inside the given range (a group tag).
@@ -195,8 +191,8 @@ func _create_spritesheet_from_frame_range(name: String, from: int, to: int) -> i
 		_options.source, name, from, to, _options.output_folder, _options
 	)
 	if _output.is_empty():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_EXPORT_FAILED
-	return RESULT_CODE.SUCCESS
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_EXPORT_FAILED
+	return PopochiuResultCodes.SUCCESS
 
 
 # Loads the exported Aseprite JSON into _spritesheet_metadata (meta and frames)
@@ -223,7 +219,7 @@ func _load_spritesheet_file() -> Variant:
 	var content = json.get_data()
 
 	if not _aseprite.is_valid_spritesheet(content):
-		return ASEPRITE_RESULT_CODE.ERR_INVALID_ASEPRITE_SPRITESHEET
+		return PopochiuAsepriteResultCodes.ERR_INVALID_ASEPRITE_SPRITESHEET
 
 	# Save image and frames metadata from JSON data
 	_spritesheet_metadata.meta = content.meta
@@ -281,7 +277,7 @@ func _load_spritesheet_metadata(selected_tag: String = PopochiuEditorHelper.EMPT
 		_spritesheet_metadata.tags[selected_tag] = t
 
 	await _finalize_spritesheet_metadata()
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 # Loads the exported spritesheet metadata for a group import. Unlike the single
@@ -310,7 +306,7 @@ func _load_group_spritesheet_metadata(group: Dictionary) -> int:
 		_spritesheet_metadata.tags[child.tag_name] = entry
 
 	await _finalize_spritesheet_metadata()
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 # Creates the default animation library when it's missing.
@@ -323,13 +319,13 @@ func _configure_animations() -> int:
 	_ensure_animation_library()
 
 	if _spritesheet_metadata.tags.size() > 0:
-		var result = RESULT_CODE.SUCCESS
+		var result = PopochiuResultCodes.SUCCESS
 		for tag in _spritesheet_metadata.tags.values():
 			var selected_frames = _spritesheet_metadata.frames.slice(tag.from, tag.to + 1)
 			result = _add_animation_frames(
 				tag.tag_name, selected_frames, tag.direction, tag.get("loops", false)
 			)
-			if result != RESULT_CODE.SUCCESS:
+			if result != PopochiuResultCodes.SUCCESS:
 				break
 		return result
 	else:
@@ -342,7 +338,7 @@ func _configure_group_animations(group: Dictionary) -> int:
 	_ensure_animation_library()
 
 	var group_from: int = group.from
-	var result := RESULT_CODE.SUCCESS
+	var result := PopochiuResultCodes.SUCCESS
 	for child in group.get("children", []):
 		var tag = _spritesheet_metadata.tags.get(child.tag_name)
 		if tag == null:
@@ -354,7 +350,7 @@ func _configure_group_animations(group: Dictionary) -> int:
 		result = _add_animation_frames(
 			child.anim_name, selected_frames, tag.direction, tag.get("loops", false)
 		)
-		if result != RESULT_CODE.SUCCESS:
+		if result != PopochiuResultCodes.SUCCESS:
 			break
 	return result
 
@@ -406,7 +402,7 @@ func _add_animation_frames(
 	animation.length = animation_length
 	animation.loop_mode = Animation.LOOP_LINEAR if is_loopable else Animation.LOOP_NONE
 
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 func _create_track(target_sprite: Node, animation: Animation, track: String) -> int:
@@ -436,29 +432,29 @@ func _scan_filesystem() -> void:
 func _perform_common_checks() -> int:
 	# Checks
 	if not _aseprite.check_command_path():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 
 	if not _aseprite.test_command():
-		return ASEPRITE_RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 
 	if not FileAccess.file_exists(_options.source):
-		return ASEPRITE_RESULT_CODE.ERR_SOURCE_FILE_NOT_FOUND
+		return PopochiuAsepriteResultCodes.ERR_SOURCE_FILE_NOT_FOUND
 
 	if not DirAccess.dir_exists_absolute(_options.output_folder):
-		return ASEPRITE_RESULT_CODE.ERR_OUTPUT_FOLDER_NOT_FOUND
+		return PopochiuAsepriteResultCodes.ERR_OUTPUT_FOLDER_NOT_FOUND
 
 	_target_sprite = _find_sprite_in_target()
 
 	if _target_sprite == null:
-		return ASEPRITE_RESULT_CODE.ERR_NO_SPRITE_FOUND
+		return PopochiuAsepriteResultCodes.ERR_NO_SPRITE_FOUND
 
 	if typeof(_options.get("tags")) != TYPE_ARRAY:
-		return ASEPRITE_RESULT_CODE.ERR_TAGS_OPTIONS_ARRAY_EMPTY
+		return PopochiuAsepriteResultCodes.ERR_TAGS_OPTIONS_ARRAY_EMPTY
 
 	if _options.wipe_old_animations:
 		_remove_animations_from_player(_player)
 
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 func _remove_animations_from_player(player: AnimationPlayer) -> void:

@@ -32,7 +32,8 @@ func _on_import_pressed():
 	# This will populate _root_node and _options class variables
 	await super()
 
-	var result: int = RESULT_CODE.SUCCESS
+	var result: int = PopochiuResultCodes.SUCCESS
+	var error_message := ""
 	var created_items: Array[PopochiuInventoryItem] = []
 
 	# Create an inventory item for each tag that must be imported
@@ -49,7 +50,8 @@ func _on_import_pressed():
 			# Create new inventory item if it doesn't exist
 			inventory_item = _create_inventory_item(item_name)
 			if inventory_item == null:
-				result = RESULT_CODE.ERR_CANT_CREATE_OBJ_FOLDER
+				result = PopochiuResultCodes.ERR_CANT_CREATE_OBJ_FOLDER
+				error_message = PopochiuResultCodes.get_error_message(result)
 
 		inventory_item.set_meta("ANIM_NAME", tag.tag_name)
 		inventory_item.set_meta("ANIM_AUTOPLAY", tag.autoplays)
@@ -69,6 +71,8 @@ func _on_import_pressed():
 			item.get_meta("ANIM_NAME"),
 			_options
 		)
+		if result != PopochiuResultCodes.SUCCESS:
+			error_message = PopochiuAsepriteResultCodes.get_error_message(result)
 
 		if item.get_meta("ANIM_AUTOPLAY", false):
 			# If the item has autoplay enabled, set it up
@@ -83,11 +87,13 @@ func _on_import_pressed():
 			continue
 
 		result = await _save_inventory_item(item)
+		if result != PopochiuResultCodes.SUCCESS:
+			error_message = PopochiuResultCodes.get_error_message(result)
 
 	_importing = false
 
-	if typeof(result) == TYPE_INT and result != RESULT_CODE.SUCCESS:
-		PopochiuUtils.print_error(ASEPRITE_RESULT_CODE.get_error_message(result))
+	if typeof(result) == TYPE_INT and result != PopochiuResultCodes.SUCCESS:
+		PopochiuUtils.print_error(error_message)
 		_finish_import_message("Some errors occurred. Please check output panel.", "Warning!")
 	else:
 		_finish_import_message(
