@@ -28,7 +28,7 @@ Shows centered game or narrator messages. A left-click or the skip input dismiss
 
 ### DialogText {#dialog-text}
 
-Displays dialogue one character at a time and handles manual or automatic advancement.
+Displays the dialogue lines spoken by characters (e.g. after calling `C.player.say("Hi!")`). This component can reveal characters one at a time (think of a sort of typewriter effect). The way dialogue is presented may vary depending on one of the following components (which inherit from **DialogText**).
 
 #### DialogOverhead {#dialog-overhead}
 
@@ -37,7 +37,7 @@ Displays dialogue one character at a time and handles manual or automatic advanc
 Positions dialogue text near the speaking character.
 
 !!! info "Overhead dialog position"
-   It uses the **PopochiuCharacter**'s `dialog_pos` to determine where to display the text.
+    It uses the **PopochiuCharacter**'s `dialog_pos` to determine where to display the text.
 
 #### DialogPortrait {#dialog-portrait}
 
@@ -96,7 +96,7 @@ A general confirmation dialog with "OK" and "Cancel" buttons.
 
 ### HistoryPopup {#history-popup}
 
-Shows the recorded dialogue and interaction history.
+Displays a history of dialogue lines spoken by characters, as well as a log of the interactions performed by players, in a player-friendly way.
 
 ### QuitPopup {#quit-popup}
 
@@ -133,9 +133,8 @@ Provides an interface control for switching between manual and automatic dialogu
 
 ## High-resolution scenes
 
-!!! info "High-resolution scenes"
-   Some components include separate scenes for high-resolution layouts. These include **HoverText**,
-   **SystemText**, **DialogueAdvancement**, **DialogMenu** and its options, **SoundVolumes**, the three
-   **DialogText** presentation variants, and the base, history, quit, save/load, and text-settings
-   popups. The available variants depend on the component; not every component has a separate
-   high-resolution scene.
+Some components include separate scenes for high-resolution layouts. These include **HoverText**,
+**SystemText**, **DialogueAdvancement**, **DialogMenu** and its options, **SoundVolumes**, the three
+**DialogText** presentation variants, and the base, history, quit, save/load, and text-settings
+popups. The available variants depend on the component; not every component has a separate
+high-resolution scene.
