@@ -69,8 +69,8 @@ func init(tag_cfg: Dictionary) -> void:
 	# Continue with initialization
 	if tag_cfg.tag_name == null or tag_cfg.tag_name == PopochiuEditorHelper.EMPTY_STRING:
 		printerr(
-			PopochiuAsepriteResultCodes.get_error_message(
-				PopochiuAsepriteResultCodes.ERR_UNNAMED_TAG_DETECTED
+			PopochiuResultCodes.get_error_message(
+				PopochiuResultCodes.ERR_UNNAMED_TAG_DETECTED
 			)
 		)
 		return

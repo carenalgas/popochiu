@@ -122,11 +122,11 @@ func _setup_common(target_node: Node, options: Dictionary) -> int:
 	_player = _find_animation_player()
 	if _player == null:
 		PopochiuUtils.print_error(
-			PopochiuAsepriteResultCodes.get_error_message(
-				PopochiuAsepriteResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
+			PopochiuResultCodes.get_error_message(
+				PopochiuResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
 			)
 		)
-		return PopochiuAsepriteResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
+		return PopochiuResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
 
 	_options = options
 	return PopochiuResultCodes.SUCCESS
@@ -173,7 +173,7 @@ func _create_meta_tracks(animation: Animation) -> void:
 func _create_spritesheet_from_file() -> int:
 	_output = _aseprite.export_file(_options.source, _options.output_folder, _options)
 	if _output.is_empty():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_EXPORT_FAILED
+		return PopochiuResultCodes.ERR_ASEPRITE_EXPORT_FAILED
 	return PopochiuResultCodes.SUCCESS
 
 
@@ -181,7 +181,7 @@ func _create_spritesheet_from_file() -> int:
 func _create_spritesheet_from_tag(selected_tag: String) -> int:
 	_output = _aseprite.export_tag(_options.source, selected_tag, _options.output_folder, _options)
 	if _output.is_empty():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_EXPORT_FAILED
+		return PopochiuResultCodes.ERR_ASEPRITE_EXPORT_FAILED
 	return PopochiuResultCodes.SUCCESS
 
 
@@ -191,7 +191,7 @@ func _create_spritesheet_from_frame_range(name: String, from: int, to: int) -> i
 		_options.source, name, from, to, _options.output_folder, _options
 	)
 	if _output.is_empty():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_EXPORT_FAILED
+		return PopochiuResultCodes.ERR_ASEPRITE_EXPORT_FAILED
 	return PopochiuResultCodes.SUCCESS
 
 
@@ -219,7 +219,7 @@ func _load_spritesheet_file() -> Variant:
 	var content = json.get_data()
 
 	if not _aseprite.is_valid_spritesheet(content):
-		return PopochiuAsepriteResultCodes.ERR_INVALID_ASEPRITE_SPRITESHEET
+		return PopochiuResultCodes.ERR_INVALID_ASEPRITE_SPRITESHEET
 
 	# Save image and frames metadata from JSON data
 	_spritesheet_metadata.meta = content.meta
@@ -432,24 +432,24 @@ func _scan_filesystem() -> void:
 func _perform_common_checks() -> int:
 	# Checks
 	if not _aseprite.check_command_path():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 
 	if not _aseprite.test_command():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 
 	if not FileAccess.file_exists(_options.source):
-		return PopochiuAsepriteResultCodes.ERR_SOURCE_FILE_NOT_FOUND
+		return PopochiuResultCodes.ERR_SOURCE_FILE_NOT_FOUND
 
 	if not DirAccess.dir_exists_absolute(_options.output_folder):
-		return PopochiuAsepriteResultCodes.ERR_OUTPUT_FOLDER_NOT_FOUND
+		return PopochiuResultCodes.ERR_OUTPUT_FOLDER_NOT_FOUND
 
 	_target_sprite = _find_sprite_in_target()
 
 	if _target_sprite == null:
-		return PopochiuAsepriteResultCodes.ERR_NO_SPRITE_FOUND
+		return PopochiuResultCodes.ERR_NO_SPRITE_FOUND
 
 	if typeof(_options.get("tags")) != TYPE_ARRAY:
-		return PopochiuAsepriteResultCodes.ERR_TAGS_OPTIONS_ARRAY_EMPTY
+		return PopochiuResultCodes.ERR_TAGS_OPTIONS_ARRAY_EMPTY
 
 	if _options.wipe_old_animations:
 		_remove_animations_from_player(_player)

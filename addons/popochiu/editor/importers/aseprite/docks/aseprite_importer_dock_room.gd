@@ -162,7 +162,7 @@ func _on_import_pressed() -> void:
 
 		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(result))
+			PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 			continue
 
 		# If autotrace is enabled, trace the interaction polygon from the sprite's

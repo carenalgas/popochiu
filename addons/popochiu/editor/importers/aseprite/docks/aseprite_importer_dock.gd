@@ -131,7 +131,7 @@ func init() -> void:
 	if result == PopochiuResultCodes.SUCCESS:
 		_show_importer()
 	else:
-		PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(result))
+		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 		_show_warning()
 
 	# Load inspector dock configuration from node
@@ -372,10 +372,10 @@ func _on_tag_selected(tag_name: String) -> void:
 #region Private ####################################################################################
 func _check_aseprite() -> int:
 	if not _aseprite.check_command_path():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 
 	if not _aseprite.test_command():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 
 	return PopochiuResultCodes.SUCCESS
 
@@ -384,9 +384,9 @@ func _check_aseprite() -> int:
 # export group spritesheets. The dock scan only needs names.
 func _list_tags_with_ranges(file: String) -> Variant:
 	if not _aseprite.check_command_path():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 	if not _aseprite.test_command():
-		return PopochiuAsepriteResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 	return _aseprite.list_tags_with_ranges(file)
 
 
@@ -699,7 +699,7 @@ func _get_tags_from_ui() -> Array:
 func _get_tags_from_source_with_ranges() -> Array:
 	var tags_found = _list_tags_with_ranges(ProjectSettings.globalize_path(_source))
 	if typeof(tags_found) == TYPE_INT:
-		PopochiuUtils.print_error(PopochiuAsepriteResultCodes.get_error_message(tags_found))
+		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(tags_found))
 		return []
 	var tags_list = []
 	for t in tags_found:

@@ -7,9 +7,22 @@ enum {
 	## Base codes
 	FAILURE, # generic failure state
 	SUCCESS, # generic success state
+	## Aseprite importer errors
+	ERR_ASEPRITE_CMD_NOT_FULL_PATH,
+	ERR_ASEPRITE_CMD_NOT_FOUND,
+	ERR_SOURCE_FILE_NOT_FOUND,
+	ERR_OUTPUT_FOLDER_NOT_FOUND,
+	ERR_ASEPRITE_EXPORT_FAILED,
+	ERR_UNKNOWN_EXPORT_MODE,
+	ERR_NO_VALID_LAYERS_FOUND,
+	ERR_INVALID_ASEPRITE_SPRITESHEET,
+	ERR_NO_ANIMATION_PLAYER_FOUND,
+	ERR_NO_SPRITE_FOUND,
+	ERR_INVALID_SPRITE_NODE,
+	ERR_UNNAMED_TAG_DETECTED,
+	ERR_TAGS_OPTIONS_ARRAY_EMPTY,
 	## Popochiu Object factories errors
-	# Starts at 15 to preserve old values and stay clear of Aseprite codes (2-14).
-	ERR_CANT_CREATE_OBJ_FOLDER = 15,
+	ERR_CANT_CREATE_OBJ_FOLDER,
 	ERR_CANT_OPEN_OBJ_SCRIPT_TEMPLATE,
 	ERR_CANT_CREATE_OBJ_SCRIPT,
 	ERR_CANT_SAVE_OBJ_SCENE,
@@ -27,6 +40,31 @@ static func get_error_message(code: int) -> String:
 	## TODO: these messages are a bit dull, having params would be better.
 	## Maybe add a param argument
 	match code:
+		# Aseprite importers error messages
+		ERR_ASEPRITE_CMD_NOT_FULL_PATH:
+			return "Aseprite command not found at given path. Please check \"Editor Settings > Popochiu > Import > Command Path\" to hold the FULL path to a valid Aseprite executable."
+		ERR_ASEPRITE_CMD_NOT_FOUND:
+			return "Aseprite command failed. Please, check if the right command is in your PATH or configured through \"Editor Settings > Popochiu > Import > Command Path\"."
+		ERR_SOURCE_FILE_NOT_FOUND:
+			return "Source file does not exist"
+		ERR_OUTPUT_FOLDER_NOT_FOUND:
+			return "Output location does not exist"
+		ERR_ASEPRITE_EXPORT_FAILED:
+			return "Unable to import file"
+		ERR_INVALID_ASEPRITE_SPRITESHEET:
+			return "Aseprite generated invalid data file"
+		ERR_NO_VALID_LAYERS_FOUND:
+			return "No valid layers found"
+		ERR_NO_ANIMATION_PLAYER_FOUND:
+			return "No AnimationPlayer found in target node"
+		ERR_NO_SPRITE_FOUND:
+			return "No sprite found in target node"
+		ERR_INVALID_SPRITE_NODE:
+			return "Specified node is not a valid recipient for animation data (supported nodes: Sprite2D, TextureRect)"
+		ERR_UNNAMED_TAG_DETECTED:
+			return "Unnamed tag detected"
+		ERR_TAGS_OPTIONS_ARRAY_EMPTY:
+			return "Tags options array is empty"
 		# Popochiu object factories error messages
 		ERR_CANT_CREATE_OBJ_FOLDER:
 			return "Can't create folder to host new Popochiu object"
@@ -48,4 +86,4 @@ static func get_error_message(code: int) -> String:
 			return "Animation play mode unknown"
 		# Generic error message
 		_:
-			return "Unknown result code %d" % code
+			return "Import failed with code %d" % code
