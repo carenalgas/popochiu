@@ -43,7 +43,7 @@ func _update_popochiu_clickable(popochiu_room: PopochiuRoom, clickable_type: Str
 	var changed = false
 
 	for obj: Node in popochiu_room.find_child(clickable_type).get_children():
-		if PopochiuEditorTypesHelper.is_popochiu_clickable(obj):
+		if PopochiuEditorTypesHelper.is_clickable(obj):
 			obj.look_at_point = obj.walk_to_point + LOOK_AT_POINT_OFFSET
 			changed = true
 			PopochiuUtils.print_normal(

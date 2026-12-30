@@ -197,7 +197,7 @@ func _on_selection_changed() -> void:
 
 	# Make sure this function works only if the user is editing a
 	# supported scene.
-	if not PopochiuEditorTypesHelper.is_popochiu_object(
+	if not PopochiuEditorTypesHelper.is_object(
 		EditorInterface.get_edited_scene_root()
 	):
 		hide()
@@ -221,7 +221,7 @@ func _on_selection_changed() -> void:
 	# Identify which PopochiuClickable or room object we are working on
 	if EditorInterface.get_selection().get_selected_nodes().size() >= 1:
 		var selected_node: Node = EditorInterface.get_selection().get_selected_nodes()[0]
-		if PopochiuEditorTypesHelper.is_popochiu_room_object(selected_node):
+		if PopochiuEditorTypesHelper.is_room_object(selected_node):
 			_active_popochiu_object = selected_node
 		elif selected_node is PopochiuRoom:
 			# The room root itself is selected: no specific object
@@ -368,7 +368,7 @@ func _set_buttons_visibility() -> void:
 
 	# If we are not in a room and we are not editing a Popochiu object, nothing to do
 	if not (
-		PopochiuEditorTypesHelper.is_popochiu_room_object(_active_popochiu_object)
+		PopochiuEditorTypesHelper.is_room_object(_active_popochiu_object)
 		or PopochiuEditorTypesHelper.is_editing_room()
 		or PopochiuEditorTypesHelper.is_editing_character()
 	):
@@ -382,7 +382,7 @@ func _set_buttons_visibility() -> void:
 	if (
 		(
 			PopochiuEditorTypesHelper.is_editing_room()
-			and PopochiuEditorTypesHelper.is_popochiu_room_object(_active_popochiu_object)
+			and PopochiuEditorTypesHelper.is_room_object(_active_popochiu_object)
 		)
 		or PopochiuEditorTypesHelper.is_editing_character()
 	):

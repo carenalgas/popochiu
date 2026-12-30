@@ -18,18 +18,18 @@ const STATE_SCRIPT_BASES := [
 
 #region Public #####################################################################################
 # Type-checking functions
-static func is_popochiu_clickable(node: Node) -> bool:
+static func is_clickable(node: Node) -> bool:
 	return node is PopochiuCharacter \
 	or node is PopochiuProp \
 	or node is PopochiuHotspot
 
 
-static func is_popochiu_object(node: Node) -> bool:
+static func is_object(node: Node) -> bool:
 	return node is PopochiuRoom \
-	or is_popochiu_room_object(node)
+	or is_room_object(node)
 
 
-static func is_popochiu_room_object(node: Node) -> bool:
+static func is_room_object(node: Node) -> bool:
 	return node is PopochiuCharacter \
 	or node is PopochiuProp \
 	or node is PopochiuHotspot \
@@ -65,11 +65,11 @@ static func is_marker(node: Node) -> bool:
 	return node is Marker2D
 
 
-static func is_popochiu_obj_polygon(node: Node) -> bool:
+static func is_obj_polygon(node: Node) -> bool:
 	return node.is_in_group(PopochiuObjectGroups.POPOCHIU_OBJECT_POLYGON_GROUP)
 
 
-static func is_popochiu_obstacle_polygon(node: Node) -> bool:
+static func is_obstacle_polygon(node: Node) -> bool:
 	return node is NavigationObstacle2D
 
 
@@ -82,6 +82,24 @@ static func is_editing_room() -> bool:
 static func is_editing_character() -> bool:
 	# If the open scene in the editor is a PopochiuRoom, return true
 	return is_character(EditorInterface.get_edited_scene_root())
+
+
+# Returns true if the script is a Popochiu object or Globals script with saved custom state.
+static func is_state_script(script: Script) -> bool:
+	if not is_instance_valid(script) or script.resource_path.is_empty():
+		return false
+	if not script.resource_path.begins_with("res://game/"):
+		return false
+	if script.resource_path == PopochiuResources.GLOBALS_SNGL:
+		return true
+
+	var base := script.get_base_script()
+	while base:
+		if String(base.get_global_name()) in STATE_SCRIPT_BASES:
+			return true
+		base = base.get_base_script()
+
+	return false
 
 
 # Quick-access functions
@@ -138,24 +156,6 @@ static func get_untyped_state_properties(script: Script) -> Array[String]:
 		result.append(String(property.name))
 
 	return result
-
-
-# Returns true if the script is a Popochiu object or Globals script with saved custom state.
-static func is_state_script(script: Script) -> bool:
-	if not is_instance_valid(script) or script.resource_path.is_empty():
-		return false
-	if not script.resource_path.begins_with("res://game/"):
-		return false
-	if script.resource_path == PopochiuResources.GLOBALS_SNGL:
-		return true
-
-	var base := script.get_base_script()
-	while base:
-		if String(base.get_global_name()) in STATE_SCRIPT_BASES:
-			return true
-		base = base.get_base_script()
-
-	return false
 
 
 #region Private ####################################################################################
