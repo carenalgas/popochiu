@@ -96,7 +96,7 @@ func _ready() -> void:
 	_btn_scan_files.pressed.connect(search_audio_files)
 	
 	# Connect to helpers' signals
-	PopochiuEditorServices.instance.signal_bus.audio_cues_deleted.connect(delete_rows)
+	PopochiuEditorServices.signal_bus.audio_cues_deleted.connect(delete_rows)
 	
 	# Connect to Editor signals. Wired once here so re-filling the tab after the Setup window
 	# closes does not try to connect the signal again.

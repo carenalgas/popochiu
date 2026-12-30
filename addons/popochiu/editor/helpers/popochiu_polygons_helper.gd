@@ -44,7 +44,7 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 	)
 	# Notify the gizmo plugin after the do so the overlay redraws immediately.
 	PopochiuEditorUIHelper.undo_redo.add_do_method(
-		PopochiuEditorServices.instance.signal_bus,
+		PopochiuEditorServices.signal_bus,
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
@@ -54,7 +54,7 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 	)
 	# Also notify after undo so the gizmo redraws when the action is undone.
 	PopochiuEditorUIHelper.undo_redo.add_undo_method(
-		PopochiuEditorServices.instance.signal_bus,
+		PopochiuEditorServices.signal_bus,
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
@@ -85,7 +85,7 @@ static func trace_interaction_polygon_direct(clickable: Node) -> bool:
 
 	# Notify the gizmo plugin with the exact node that changed, so only its gizmo
 	# gets marked dirty and the viewport overlay is redrawn.
-	PopochiuEditorServices.instance.signal_bus.interaction_polygon_autotraced.emit(interaction_polygon_node)
+	PopochiuEditorServices.signal_bus.interaction_polygon_autotraced.emit(interaction_polygon_node)
 
 	return true
 

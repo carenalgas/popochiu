@@ -236,11 +236,11 @@ func _on_dock_ready() -> void:
 
 
 func _on_scene_changed(scene_root: Node) -> void:
-	PopochiuEditorServices.instance.signal_bus.scene_changed.emit(scene_root)
+	PopochiuEditorServices.signal_bus.scene_changed.emit(scene_root)
 
 
 func _on_scene_closed(filepath: String) -> void:
-	PopochiuEditorServices.instance.signal_bus.scene_closed.emit(filepath)
+	PopochiuEditorServices.signal_bus.scene_closed.emit(filepath)
 
 
 # Connects to the script editor so opening or activating a script triggers a state check.

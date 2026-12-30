@@ -32,8 +32,8 @@ func _ready() -> void:
 	get_tree().node_added.connect(_check_node)
 	
 	# Connect to global signals
-	PopochiuEditorServices.instance.signal_bus.scene_changed.connect(scene_changed)
-	PopochiuEditorServices.instance.signal_bus.scene_closed.connect(scene_closed)
+	PopochiuEditorServices.signal_bus.scene_changed.connect(scene_changed)
+	PopochiuEditorServices.signal_bus.scene_closed.connect(scene_closed)
 
 
 #endregion

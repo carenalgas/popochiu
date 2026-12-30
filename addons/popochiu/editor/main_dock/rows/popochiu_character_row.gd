@@ -25,7 +25,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 func set_pc_item(item: TreeItem, value: bool) -> void:
 	if value:
 		# Call this first since the favs will be cleared
-		PopochiuEditorServices.instance.signal_bus.pc_changed.emit(
+		PopochiuEditorServices.signal_bus.pc_changed.emit(
 			item.get_metadata(dock.COL_TEXT).script_name
 		)
 	
