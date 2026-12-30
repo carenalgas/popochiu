@@ -241,8 +241,12 @@ func toggle_track(anim_name: String, track_name: String, value: bool) -> void:
 		anim.track_set_enabled(idx, value)
 
 
+# TODO: Move custom transition authoring into a transition-layer factory once editor authoring
+# is designed. Keep these authoring functions deprecated until then.
 ## Copy an image to the transition layer masks directory.
+##
 ## Returns PopochiuResultCodes.SUCCESS or PopochiuResultCodes.FAILURE.
+## @deprecated Unused. Custom transition authoring belongs in a transition-layer factory.
 func copy_image(texture_path: String) -> int:
 	var result_code: int
 	# Ensure the source file exists
@@ -261,7 +265,6 @@ func copy_image(texture_path: String) -> int:
 	result_code = game_tl_image_dir.copy(
 		texture_path, PopochiuResources.TRANSITION_LAYER_MASKS + file_name
 	)
-	await PopochiuEditorHelper.filesystem_scanned()
 
 	return PopochiuResultCodes.SUCCESS if result_code == OK else PopochiuResultCodes.FAILURE
 
@@ -273,6 +276,7 @@ func copy_image(texture_path: String) -> int:
 ## If [param modulate_track] is true, a modulate track will be added to the animation, using the
 ## specified [param color].
 ## Returns the created Animation resource or null on failure.
+## @deprecated Unused. Move to a transition-layer factory when custom transition authoring lands.
 func create_basic_custom_transition(
 	texture_path: String,
 	cutoff: float,
@@ -335,6 +339,7 @@ func create_basic_custom_transition(
 ## Create an animation resource and add that as a custom transition to the User animation library.
 ## If [param overwrite] is true, any existing animation with the same name will be overwritten.
 ## Returns PopochiuResultCodes.SUCCESS or PopochiuResultCodes.ERR_ANIMATION_ALREADY_EXISTS.
+## @deprecated Unused. Move to a transition-layer factory when custom transition authoring lands.
 func add_custom_transition(anim: Animation, anim_name: String, overwrite: bool = false) -> int:
 	var result_code := PopochiuResultCodes.SUCCESS
 	var tl_anim_lib := get_custom_library()
@@ -360,6 +365,7 @@ func add_custom_transition(anim: Animation, anim_name: String, overwrite: bool =
 
 
 ## Remove a custom transition from the User animation library.
+## @deprecated Unused. Move to a transition-layer factory when custom transition authoring lands.
 func remove_custom_transition(anim_name: String) -> void:
 	var tl_anim_lib: AnimationLibrary = get_custom_library()
 
