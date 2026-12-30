@@ -393,15 +393,15 @@ func _read_files(dir: EditorFileSystemDirectory) -> void:
 # [constant PopochiuResources.AudioTypes.NONE] if no prefix matches.
 func _get_audio_type_for_file(file_path: String) -> int:
 	var file_name := file_path.get_file()
-	var prefix := file_name.get_slice(PopochiuConfig.get_prefix_character(), 0)
+	var prefix := file_name.get_slice(PopochiuProjectSettings.get_prefix_character(), 0)
 	
-	if prefix in PopochiuConfig.get_music_prefixes():
+	if prefix in PopochiuProjectSettings.get_music_prefixes():
 		return PopochiuResources.AudioTypes.MUSIC
-	elif prefix in PopochiuConfig.get_sound_effect_prefixes():
+	elif prefix in PopochiuProjectSettings.get_sound_effect_prefixes():
 		return PopochiuResources.AudioTypes.SOUND_EFFECT
-	elif prefix in PopochiuConfig.get_voice_prefixes():
+	elif prefix in PopochiuProjectSettings.get_voice_prefixes():
 		return PopochiuResources.AudioTypes.VOICE
-	elif prefix in PopochiuConfig.get_ui_prefixes():
+	elif prefix in PopochiuProjectSettings.get_ui_prefixes():
 		return PopochiuResources.AudioTypes.UI
 	
 	return PopochiuResources.AudioTypes.NONE

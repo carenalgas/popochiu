@@ -77,8 +77,8 @@ func _create_obj_folder() -> int:
 			"Could not create %s directory: %s" %
 			[_path_base.get_base_dir(), _pascal_name]
 		)
-		return ResultCodes.ERR_CANT_CREATE_OBJ_FOLDER
-	return ResultCodes.SUCCESS
+		return PopochiuResultCodes.ERR_CANT_CREATE_OBJ_FOLDER
+	return PopochiuResultCodes.SUCCESS
 
 
 func _copy_script_template() -> int:
@@ -91,9 +91,9 @@ func _copy_script_template() -> int:
 			"Could not create %s script: %s" %
 			[_type_label, _path_script]
 		)
-		return ResultCodes.ERR_CANT_CREATE_OBJ_SCRIPT
+		return PopochiuResultCodes.ERR_CANT_CREATE_OBJ_SCRIPT
 
-	return ResultCodes.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 # Create the script for the object based on the template of its type.
@@ -105,7 +105,7 @@ func _create_script_from_template() -> int:
 			"Could not read script template from %s" %
 			[BASE_SCRIPT_TEMPLATE % _type_label]
 		)
-		return ResultCodes.ERR_CANT_OPEN_OBJ_SCRIPT_TEMPLATE
+		return PopochiuResultCodes.ERR_CANT_OPEN_OBJ_SCRIPT_TEMPLATE
 	
 	var new_code: String = script_template_file.get_as_text()
 	script_template_file.close()
@@ -120,9 +120,9 @@ func _create_script_from_template() -> int:
 			"Could not create %s script: %s" %
 			[_type_label, _path_script]
 		)
-		return ResultCodes.ERR_CANT_CREATE_OBJ_SCRIPT
+		return PopochiuResultCodes.ERR_CANT_CREATE_OBJ_SCRIPT
 
-	return ResultCodes.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 func _save_obj_scene(obj: Node) -> int:
@@ -133,12 +133,12 @@ func _save_obj_scene(obj: Node) -> int:
 			"Could not create %s: %s" %
 			[_type_label, _path_script]
 		)
-		return ResultCodes.ERR_CANT_SAVE_OBJ_SCENE
+		return PopochiuResultCodes.ERR_CANT_SAVE_OBJ_SCENE
 	# Load the scene to be get by the calling code
 	# Instancing the created .tscn file fixes #58
 	_scene = (load(_path_scene) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	
-	return ResultCodes.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 func _save_obj_resource(obj: Resource) -> int:
@@ -147,12 +147,12 @@ func _save_obj_resource(obj: Resource) -> int:
 			"Could not create %s: %s" %
 			[_type_label, _pascal_name]
 		)
-		return ResultCodes.ERR_CANT_SAVE_OBJ_RESOURCE
+		return PopochiuResultCodes.ERR_CANT_SAVE_OBJ_RESOURCE
 	
 	# Load the resource to be get by the calling code
 	_resource = load(_path_resource)
 
-	return ResultCodes.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 # Makes a copy of the base scene for the object (e.g. popochiu_room.tscn,
@@ -201,7 +201,7 @@ func _add_resource_to_popochiu() -> void:
 
 func _register_in_pot_files() -> void:
 	if _register_for_translation and not _path_script.is_empty():
-		PopochiuConfig.add_to_pot_files(_path_script)
+		PopochiuProjectSettings.add_to_pot_files(_path_script)
 
 
 #endregion

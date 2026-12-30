@@ -75,7 +75,7 @@ To create a new migration, copy the `popochiu_migration_template.gd` script into
 
 !!! tip
     Writing migrations often involves updating resources, scripts, and files in the `game` folder. This is a delicate process that requires precision.
-    Thankfully, the [Editor Helpers](#helpers-editor) and the utilities in `editor/migration/helpers` will be incredibly helpful!
+    Thankfully, the [Editor Helpers](#helpers-editor) and `editor/helpers/popochiu_migration_helper.gd` will be incredibly helpful!
 
 <!-- TODO: Write a guide on how to implement a migration -->
 
@@ -112,7 +112,7 @@ Key scripts include:
 
 - `popochiu_editor_helper.gd`: A collection of static functions for handling complex and frequent tasks like opening pop-ups, managing the lifecycle of game objects (creation, deletion, updating), or interacting with the Godot editor (e.g., selecting a scene, modifying dock state).
 - `popochiu_gui_templates_helper.gd`: Contains public methods for creating GUIs within the `game` folder from templates provided by the Engine. These methods are used by other Popochiu components like the Setup pop-up.
-- `popochiu_signal_bus.gd`: Implements the [Publisher-Subscriber pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) to decouple UI components in the Editor Plugin and streamline event-driven interactions.
+- The editor event bus lives in `editor/services/popochiu_signal_bus.gd` and implements the [Publisher-Subscriber pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) to decouple UI components in the Editor Plugin and streamline event-driven interactions.
 
     !!! tip "Detailed Example"
         Imagine two components (a button in the Main Dock and one in the toolbar) and a third element (e.g., a label in an inspector) that must update when either button is pressed.
@@ -127,7 +127,7 @@ Key scripts include:
 Last two structural elements are less glamorous but equally important:
 
 - The `editor/factories` folder contains classes used to build game and room objects (like Characters, Rooms, Props, etc.) from the Engine’s templates. Factories are used by creation pop-ups triggered from the Main Dock and by importers that create rooms from Aseprite files. All classes inherit from `factory_base_popochiu_obj.gd`, which provides shared functions.
-- The `editor/config` folder contains the logic for exposing Popochiu’s _Project Settings_ and _Editor Settings_, as well as functions for retrieving parameters within Plugin scripts.
+- The `editor/config` folder exposes Popochiu’s _Editor Settings_; _Project Settings_ live in `shared/config/popochiu_project_settings.gd`.
 
     !!! warning
-        Always use the getter methods in `config.gd` and `editor_config.gd` to access configuration values, ensuring that at least the default value is returned.
+        Always use the getter methods in `popochiu_project_settings.gd` and `popochiu_editor_settings.gd` to access configuration values, ensuring that at least the default value is returned.

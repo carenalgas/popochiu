@@ -28,7 +28,7 @@ func _draw() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_released("popochiu-skip"):
+	if event.is_action_released(PopochiuInputActions.SKIP):
 		close.call_deferred()
 	
 	if not PopochiuUtils.is_click_pressed(event) or not visible:

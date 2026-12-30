@@ -120,8 +120,10 @@ func play_transition(
 			await $AnimationPlayer.animation_finished
 			# Covering the scene: keep TL visible to avoid gritches at room change.
 		_:
-			var result_code = ResultCodes.ERR_ANIMATION_PLAY_MODE_UNKNOWN
-			PopochiuUtils.print_error(ResultCodes.get_error_message(result_code) + " (%s)" % mode)
+			var result_code = PopochiuResultCodes.ERR_ANIMATION_PLAY_MODE_UNKNOWN
+			PopochiuUtils.print_error(
+				PopochiuResultCodes.get_error_message(result_code) + " (%s)" % mode
+			)
 
 	# Restore overridden values
 	$AnimationPlayer.speed_scale = 1.0
@@ -149,8 +151,10 @@ func get_transition(anim_name: String) -> Animation:
 	var anim = $AnimationPlayer.get_animation(anim_name)
 
 	if anim == null:
-		var result_code := ResultCodes.ERR_ANIMATION_NOT_FOUND
-		PopochiuUtils.print_error(ResultCodes.get_error_message(result_code) + " (%s)" % anim_name)
+		var result_code := PopochiuResultCodes.ERR_ANIMATION_NOT_FOUND
+		PopochiuUtils.print_error(
+			PopochiuResultCodes.get_error_message(result_code) + " (%s)" % anim_name
+		)
 
 	return anim
 
@@ -162,9 +166,9 @@ func get_custom_library() -> AnimationLibrary:
 	)
 
 	if not tl_anim_lib:
-		var result := ResultCodes.ERR_ANIMATION_LIBRARY_NOT_FOUND
+		var result := PopochiuResultCodes.ERR_ANIMATION_LIBRARY_NOT_FOUND
 		PopochiuUtils.print_error(
-			ResultCodes.get_error_message(result)
+			PopochiuResultCodes.get_error_message(result)
 			+ " (%s)" % PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB
 		)
 
@@ -187,8 +191,10 @@ func get_custom_transition(anim_name: String) -> Animation:
 	var tl_anim := tl_anim_lib.get_animation(anim_name)
 
 	if not tl_anim:
-		var result_code := ResultCodes.ERR_ANIMATION_NOT_FOUND
-		PopochiuUtils.print_error(ResultCodes.get_error_message(result_code) + " (%s)" % anim_name)
+		var result_code := PopochiuResultCodes.ERR_ANIMATION_NOT_FOUND
+		PopochiuUtils.print_error(
+			PopochiuResultCodes.get_error_message(result_code) + " (%s)" % anim_name
+		)
 
 	return tl_anim
 
@@ -236,12 +242,12 @@ func toggle_track(anim_name: String, track_name: String, value: bool) -> void:
 
 
 ## Copy an image to the transition layer masks directory.
-## Returns ResultCodes.SUCCESS or ResultCodes.FAILURE.
+## Returns PopochiuResultCodes.SUCCESS or PopochiuResultCodes.FAILURE.
 func copy_image(texture_path: String) -> int:
 	var result_code: int
 	# Ensure the source file exists
 	if not FileAccess.file_exists(texture_path):
-		return ResultCodes.FAILURE
+		return PopochiuResultCodes.FAILURE
 
 	var file_name := texture_path.get_file()
 
@@ -257,7 +263,7 @@ func copy_image(texture_path: String) -> int:
 	)
 	await PopochiuEditorHelper.filesystem_scanned()
 
-	return ResultCodes.SUCCESS if result_code == OK else ResultCodes.FAILURE
+	return PopochiuResultCodes.SUCCESS if result_code == OK else PopochiuResultCodes.FAILURE
 
 
 ## Create a basic custom transition and return it as an Animation resource.
@@ -293,7 +299,7 @@ func create_basic_custom_transition(
 		new_anim.track_insert_key(track_index, duration, color)
 	# Texture
 	# Copy image
-	if await copy_image(texture_path) != ResultCodes.SUCCESS:
+	if await copy_image(texture_path) != PopochiuResultCodes.SUCCESS:
 		return null
 	# Load resource
 	var game_tl_texture := PopochiuResources.TRANSITION_LAYER_MASKS.path_join(texture_path.get_file())
@@ -328,9 +334,9 @@ func create_basic_custom_transition(
 
 ## Create an animation resource and add that as a custom transition to the User animation library.
 ## If [param overwrite] is true, any existing animation with the same name will be overwritten.
-## Returns ResultCodes.SUCCESS or ResultCodes.ERR_ANIMATION_ALREADY_EXISTS.
+## Returns PopochiuResultCodes.SUCCESS or PopochiuResultCodes.ERR_ANIMATION_ALREADY_EXISTS.
 func add_custom_transition(anim: Animation, anim_name: String, overwrite: bool = false) -> int:
-	var result_code := ResultCodes.SUCCESS
+	var result_code := PopochiuResultCodes.SUCCESS
 	var tl_anim_lib := get_custom_library()
 
 	# Check if the animation player has the User animation library and, if not, create it
@@ -343,8 +349,10 @@ func add_custom_transition(anim: Animation, anim_name: String, overwrite: bool =
 
 	# Check for animation name collisions
 	if tl_anim_lib.has_animation(anim_name) and not overwrite:
-		result_code = ResultCodes.ERR_ANIMATION_ALREADY_EXISTS
-		PopochiuUtils.print_error(ResultCodes.get_error_message(result_code) + " (%s)" % anim_name)
+		result_code = PopochiuResultCodes.ERR_ANIMATION_ALREADY_EXISTS
+		PopochiuUtils.print_error(
+			PopochiuResultCodes.get_error_message(result_code) + " (%s)" % anim_name
+		)
 	else:
 		tl_anim_lib.add_animation(anim_name, anim)
 
@@ -420,12 +428,12 @@ func _hide_animations(anim_list: PackedStringArray) -> PackedStringArray:
 
 # Reload transitions when the animation list changes
 func _on_animation_player_animation_list_changed() -> void:
-	PopochiuConfig.reload_transitions()
+	PopochiuProjectSettings.reload_transitions()
 
 
 # Reload transitions when the animation libraries are updated
 func _on_animation_player_animation_libraries_updated() -> void:
-	PopochiuConfig.reload_transitions()
+	PopochiuProjectSettings.reload_transitions()
 	# Reconnect to animation libraries signals when libraries are updated
 	_connect_animation_libraries_signals()
 
@@ -449,20 +457,32 @@ func _on_animation_removed(anim_name: String, lib_name: String) -> void:
 	var full_anim_name = get_simple_name(anim_name) if lib_name.is_empty() else get_custom_name(anim_name)
 
 	# Check if the removed animation was a configured default for room changes...
-	if full_anim_name.to_snake_case() == PopochiuConfig.get_tl_default_room_transition().to_snake_case():
-		var fallback = PopochiuConfig.defaults[PopochiuConfig.TL_DEFAULT_ROOM_TRANSITION]
+	if full_anim_name.to_snake_case() == (
+		PopochiuProjectSettings.get_tl_default_room_transition().to_snake_case()
+	):
+		var fallback = PopochiuProjectSettings.defaults[
+			PopochiuProjectSettings.TL_DEFAULT_ROOM_TRANSITION
+		]
 		PopochiuUtils.print_warning(
 			"Removed animation '%s' was set as the default room transition. Falling back to '%s'." % [full_anim_name, fallback]
 		)
-		ProjectSettings.set_setting(PopochiuConfig.TL_DEFAULT_ROOM_TRANSITION, fallback.capitalize())
+		ProjectSettings.set_setting(
+			PopochiuProjectSettings.TL_DEFAULT_ROOM_TRANSITION, fallback.capitalize()
+		)
 		ProjectSettings.save()
 	# ... or for cutscene skips
-	elif full_anim_name.to_snake_case() == PopochiuConfig.get_tl_default_cutscene_transition().to_snake_case():
-		var fallback = PopochiuConfig.defaults[PopochiuConfig.TL_DEFAULT_CUTSCENE_TRANSITION]
+	elif full_anim_name.to_snake_case() == (
+		PopochiuProjectSettings.get_tl_default_cutscene_transition().to_snake_case()
+	):
+		var fallback = PopochiuProjectSettings.defaults[
+			PopochiuProjectSettings.TL_DEFAULT_CUTSCENE_TRANSITION
+		]
 		PopochiuUtils.print_warning(
 			"Removed animation '%s' was set as the default cutscene transition. Falling back to '%s'." % [full_anim_name, fallback]
 		)
-		ProjectSettings.set_setting(PopochiuConfig.TL_DEFAULT_CUTSCENE_TRANSITION, fallback.capitalize())
+		ProjectSettings.set_setting(
+			PopochiuProjectSettings.TL_DEFAULT_CUTSCENE_TRANSITION, fallback.capitalize()
+		)
 		ProjectSettings.save()
 
 

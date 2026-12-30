@@ -43,18 +43,26 @@ func _init_gizmo(gizmo_id: int) -> Gizmo2D:
 
 func _set_gizmo_theme(gizmo: Gizmo2D, gizmo_id: int) -> void:
 	gizmo.set_theme(
-		PopochiuEditorConfig.get_editor_setting(_color_settings[gizmo_id]),
-		PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_HANDLER_SIZE),
+		PopochiuEditorSettings.get_editor_setting(_color_settings[gizmo_id]),
+		PopochiuEditorSettings.get_editor_setting(PopochiuEditorSettings.GIZMOS_HANDLER_SIZE),
 		_font,
-		PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_FONT_SIZE)
+		PopochiuEditorSettings.get_editor_setting(PopochiuEditorSettings.GIZMOS_FONT_SIZE)
 	)
 
 
 func _set_gizmo_properties(gizmo: Gizmo2D) -> void:
-	gizmo.show_connector = PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_SHOW_CONNECTORS)
-	gizmo.show_target_name = PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_SHOW_NODE_NAME)
-	gizmo.show_outlines = PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_SHOW_OUTLINE)
-	gizmo.show_position = PopochiuEditorConfig.get_editor_setting(PopochiuEditorConfig.GIZMOS_SHOW_POSITION)
+	gizmo.show_connector = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_SHOW_CONNECTORS
+	)
+	gizmo.show_target_name = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_SHOW_NODE_NAME
+	)
+	gizmo.show_outlines = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_SHOW_OUTLINE
+	)
+	gizmo.show_position = PopochiuEditorSettings.get_editor_setting(
+		PopochiuEditorSettings.GIZMOS_SHOW_POSITION
+	)
 
 
 func _update_properties() -> void:

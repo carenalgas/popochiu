@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
-class_name ResultCodes
+class_name PopochiuResultCodes
+## Numeric result codes and error messages shared by runtime and editor code.
 
 enum {
 	## Base codes
@@ -35,7 +36,7 @@ enum {
 
 
 # ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ PUBLIC ░░░░
-static func get_error_message(code: int):
+static func get_error_message(code: int) -> String:
 	## TODO: these messages are a bit dull, having params would be better.
 	## Maybe add a param argument
 	match code:
@@ -85,4 +86,4 @@ static func get_error_message(code: int):
 			return "Animation play mode unknown"
 		# Generic error message
 		_:
-			return "Import failed with code %d" % code
+			return "An error occurred. Unknown result code %d." % code

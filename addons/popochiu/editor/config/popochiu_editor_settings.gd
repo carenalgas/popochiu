@@ -1,6 +1,8 @@
 @tool
-class_name PopochiuEditorConfig
+class_name PopochiuEditorSettings
 extends RefCounted
+# Exposes Popochiu's Godot Editor Settings: defaults, validation and typed accessors.
+# Editor-only; runtime game settings live in PopochiuGameSettings.
 
 enum Icons { COLLAPSED, EXPANDED }
 

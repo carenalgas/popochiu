@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="PopochiuGUIInfo" load_steps=3 format=3 uid="uid://g70ov7n7io6l"]
 
-[ext_resource type="Script" uid="uid://dx8nbjp33mba4" path="res://addons/popochiu/engine/others/popochiu_gui_info.gd" id="1_0p2sc"]
+[ext_resource type="Script" uid="uid://dx8nbjp33mba4" path="res://addons/popochiu/editor/popups/setup/popochiu_gui_info.gd" id="1_0p2sc"]
 [ext_resource type="Texture2D" uid="uid://bt3bqfem8qhle" path="res://addons/popochiu/icons/btn_setup_gui_actionbar.svg" id="1_g4r4d"]
 
 [resource]

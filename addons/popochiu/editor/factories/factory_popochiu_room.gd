@@ -14,19 +14,19 @@ func _init() -> void:
 #region Public #####################################################################################
 func create(obj_name: String, set_as_main := false) -> int:
 	# If everything goes well, this won't change.
-	var result_code := ResultCodes.SUCCESS
+	var result_code := PopochiuResultCodes.SUCCESS
 
 	# Setup the class variables that depends on the object name
 	_setup_name(obj_name)
 
 	# Create the folder
 	result_code = _create_obj_folder()
-	if result_code != ResultCodes.SUCCESS:
+	if result_code != PopochiuResultCodes.SUCCESS:
 		return result_code
 	
 	# Create the script populating the template with the right references
 	result_code = _create_script_from_template()
-	if result_code != ResultCodes.SUCCESS:
+	if result_code != PopochiuResultCodes.SUCCESS:
 		return result_code
 	
 	# ---- LOCAL CODE ------------------------------------------------------------------------------
@@ -40,7 +40,7 @@ func create(obj_name: String, set_as_main := false) -> int:
 	
 	# Save the scene (.tscn)
 	result_code = _save_obj_scene(new_obj)
-	if result_code != ResultCodes.SUCCESS:
+	if result_code != PopochiuResultCodes.SUCCESS:
 		return result_code
 
 	# Add the object to Popochiu dock list, plus open it in the editor

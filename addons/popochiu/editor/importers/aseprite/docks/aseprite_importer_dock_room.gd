@@ -34,7 +34,7 @@ func _on_import_pressed() -> void:
 	await super()
 
 	var props_container := _root_node.get_node("Props")
-	var result: int = RESULT_CODE.SUCCESS
+	var result: int = PopochiuResultCodes.SUCCESS
 	var has_errors := false
 
 	# Refresh the frame ranges from the source file right now (this is the slow
@@ -160,9 +160,9 @@ func _on_import_pressed() -> void:
 				# Otherwise, ensure autoplay animation is unset
 				_animation_creator.setup_autoplay(PopochiuEditorHelper.EMPTY_STRING)
 
-		if result != RESULT_CODE.SUCCESS:
+		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(RESULT_CODE.get_error_message(result))
+			PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 			continue
 
 		# If autotrace is enabled, trace the interaction polygon from the sprite's
@@ -173,9 +173,9 @@ func _on_import_pressed() -> void:
 
 		# Save the prop
 		result = await _save_prop(prop)
-		if result != RESULT_CODE.SUCCESS:
+		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(RESULT_CODE.get_error_message(result))
+			PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 
 	# TODO: maybe check if this is better done with signals
 	_importing = false
@@ -245,7 +245,7 @@ func _create_prop(name: String, is_clickable: bool = true, is_visible: bool = tr
 	param.is_interactive = is_clickable
 	param.is_visible = is_visible
 
-	if factory.create(param) != ResultCodes.SUCCESS:
+	if factory.create(param) != PopochiuResultCodes.SUCCESS:
 		return
 
 	return factory.get_obj_scene()
@@ -258,8 +258,8 @@ func _save_prop(prop: PopochiuProp) -> int:
 			"Couldn't save animations for prop %s at %s" %
 			[prop.name, prop.scene_file_path]
 		)
-		return ResultCodes.ERR_CANT_SAVE_OBJ_SCENE
-	return ResultCodes.SUCCESS
+		return PopochiuResultCodes.ERR_CANT_SAVE_OBJ_SCENE
+	return PopochiuResultCodes.SUCCESS
 
 
 func _get_scene_path_for_prop(prop_name: String) -> String:

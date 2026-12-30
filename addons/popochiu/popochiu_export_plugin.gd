@@ -1,7 +1,5 @@
 extends EditorExportPlugin
 
-const LOCAL_OBJ_CONFIG = preload("res://addons/popochiu/editor/config/local_obj_config.gd")
-
 func _export_begin(features: PackedStringArray, is_debug: bool, path: String, flags: int) -> void:
 	var file := FileAccess.open(PopochiuResources.DATA, FileAccess.READ)
 	if file:
@@ -9,7 +7,7 @@ func _export_begin(features: PackedStringArray, is_debug: bool, path: String, fl
 	file.close()
 
 	# Clean global importer configurations from PopochiuResources
-	LOCAL_OBJ_CONFIG.remove_config(null)
+	PopochiuAsepriteNodeConfig.remove_config(null)
 	PopochiuUtils.print_normal("Aseprite Importer: Removed inventory importer configurations from PopochiuResources")
 
 # Logic for Aseprite Importer
@@ -50,8 +48,8 @@ func _export_file(path: String, type: String, features: PackedStringArray) -> vo
 
 
 func _remove_meta(node: Node, path: String) -> bool:
-	if node.has_meta(LOCAL_OBJ_CONFIG.LOCAL_OBJ_CONFIG_META_NAME):
-		LOCAL_OBJ_CONFIG.remove_config(node)
+	if node.has_meta(PopochiuAsepriteNodeConfig.LOCAL_OBJ_CONFIG_META_NAME):
+		PopochiuAsepriteNodeConfig.remove_config(node)
 		PopochiuUtils.print_normal("Aseprite Importer: Removed metadata from scene %s" % path)
 		
 		return true

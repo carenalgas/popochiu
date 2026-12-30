@@ -9,7 +9,7 @@ extends Resource
 ## Thanks GDQuest for this! ↴↴↴
 ## https://github.com/GDQuest/godot-demos-2022/tree/main/save-game
 
-# TODO: This could be in PopochiuSettings for devs to change the path
+# TODO: This could be in PopochiuGameSettings for devs to change the path
 const SAVE_GAME_PATH := "user://save_%d.json"
 # Legacy flat save key. Inventory now lives inside each character snapshot; this key is kept for
 # save-file compatibility and will be removed in Popochiu 2.4.

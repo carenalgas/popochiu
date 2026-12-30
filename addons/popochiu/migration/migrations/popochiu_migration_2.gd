@@ -30,10 +30,6 @@ const TextSpeedOption = preload(
 	PopochiuResources.GUI_ADDON_FOLDER + "components/settings_bar/resources/text_speed_option.gd"
 )
 
-var _gui_templates_helper := preload(
-	"res://addons/popochiu/editor/helpers/popochiu_gui_templates_helper.gd"
-)
-
 
 #region Virtual ####################################################################################
 ## This is code specific for this migration. This should return [code]true[/code] if the migration
@@ -179,7 +175,7 @@ func _create_new_room_objects(
 		
 		# Create the new scene (and script if needed) of the [obj]
 		var obj_factory: PopochiuRoomObjFactory = factory.get_new_instance()
-		if obj_factory.create_from(obj, popochiu_room) != ResultCodes.SUCCESS:
+		if obj_factory.create_from(obj, popochiu_room) != PopochiuResultCodes.SUCCESS:
 			continue
 		
 		# Map the properties of the [obj] to its new instance
@@ -370,7 +366,7 @@ func _move_settings_to_project_settings() -> Completion:
 		return Completion.IGNORED
 	
 	# Move custom defined values in the old [popochiu_settings.tres] file to Project Settings
-	var old_settings: PopochiuSettings = load(old_settings_file)
+	var old_settings: PopochiuGameSettings = load(old_settings_file)
 	var settings_map := {
 		# ---- GUI ---------------------------------------------------------------------------------
 		"SCALE_GUI": "",
@@ -388,15 +384,15 @@ func _move_settings_to_project_settings() -> Completion:
 	}
 	
 	for key: String in settings_map:
-		PopochiuConfig.set_project_setting(
+		PopochiuProjectSettings.set_project_setting(
 			key,
 			old_settings[key.to_lower()] if key.is_empty() else settings_map[key]
 		)
 	
 	for item_name: StringName in old_settings.items_on_start:
-		var items_on_start := PopochiuConfig.get_inventory_items_on_start()
+		var items_on_start := PopochiuProjectSettings.get_inventory_items_on_start()
 		items_on_start.append(str(item_name))
-		PopochiuConfig.set_inventory_items_on_start(items_on_start)
+		PopochiuProjectSettings.set_inventory_items_on_start(items_on_start)
 	
 	# Move custom defined values in the old [popochiu_settings.tres] to their corresponding GUI
 	# components
@@ -432,7 +428,7 @@ func _update_dialog_menu() -> Completion:
 		return Completion.IGNORED
 	
 	# Copy the new [PopochiuDialogMenuOption] component to the game's GUI components folder
-	await _gui_templates_helper.copy_components(ADDON_DIALOG_MENU_PATH)
+	await PopochiuGuiTemplatesHelper.copy_components(ADDON_DIALOG_MENU_PATH)
 	
 	# Store the scene of the new [PopochiuDialogMenuOption] in the game's graphic interface folder
 	var game_dialog_menu_option: PackedScene = load(PopochiuResources.GUI_GAME_FOLDER.path_join(

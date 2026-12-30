@@ -1,5 +1,8 @@
 @tool
+class_name PopochiuAsepriteNodeConfig
 extends RefCounted
+# Encapsulates per-node Aseprite import configuration stored in node metadata.
+# Editor-only; inventory items fall back to their project data entry.
 
 
 const LOCAL_OBJ_CONFIG_META_NAME = "_popochiu_aseprite_config_"

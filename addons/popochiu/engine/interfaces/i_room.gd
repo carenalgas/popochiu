@@ -188,9 +188,9 @@ func goto_room(
 	# Never fade the TL in, if we are entering the first room at game start
 	if use_transition and Engine.get_process_frames() > 0:
 		await PopochiuUtils.t.play_transition(
-			PopochiuConfig.get_tl_default_room_transition(),
-			PopochiuConfig.get_tl_room_transition_duration(),
-			PopochiuConfig.get_tl_room_transition_mode_leave()
+			PopochiuProjectSettings.get_tl_default_room_transition(),
+			PopochiuProjectSettings.get_tl_room_transition_duration(),
+			PopochiuProjectSettings.get_tl_room_transition_mode_leave()
 		)
 	elif Engine.get_process_frames() > 0:
 		PopochiuUtils.t.show_curtain()
@@ -299,9 +299,9 @@ func room_readied(room: PopochiuRoom) -> void:
 
 	if _use_transition_on_room_change:
 		await PopochiuUtils.t.play_transition(
-			PopochiuConfig.get_tl_default_room_transition(),
-			PopochiuConfig.get_tl_room_transition_duration(),
-			PopochiuConfig.get_tl_room_transition_mode_enter()
+			PopochiuProjectSettings.get_tl_default_room_transition(),
+			PopochiuProjectSettings.get_tl_room_transition_duration(),
+			PopochiuProjectSettings.get_tl_room_transition_mode_enter()
 		)
 
 		await PopochiuUtils.e.wait(0.3)

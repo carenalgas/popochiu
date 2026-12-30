@@ -60,13 +60,19 @@ func play_transition(
 
 	# Use defaults from config if not specified
 	if anim_name.is_empty():
-		anim_name = PopochiuConfig._get_project_setting(PopochiuConfig.TL_DEFAULT_ROOM_TRANSITION)
+		anim_name = PopochiuProjectSettings._get_project_setting(
+			PopochiuProjectSettings.TL_DEFAULT_ROOM_TRANSITION
+		)
 	if duration < 0:
-		duration = PopochiuConfig._get_project_setting(PopochiuConfig.TL_ROOM_TRANSITION_DURATION)
+		duration = PopochiuProjectSettings._get_project_setting(
+			PopochiuProjectSettings.TL_ROOM_TRANSITION_DURATION
+		)
 	if mode < 0:
-		mode = PopochiuConfig._get_project_setting(PopochiuConfig.TL_ROOM_TRANSITION_MODE_ENTER)
+		mode = PopochiuProjectSettings._get_project_setting(
+			PopochiuProjectSettings.TL_ROOM_TRANSITION_MODE_ENTER
+		)
 	if color.r < 0:
-		color = PopochiuConfig._get_project_setting(PopochiuConfig.TL_FADE_COLOR)
+		color = PopochiuProjectSettings._get_project_setting(PopochiuProjectSettings.TL_FADE_COLOR)
 
 	tl.play_transition(anim_name, duration, mode, color)
 	await tl.transition_finished
@@ -92,7 +98,7 @@ func show_curtain(color: Color = Color(-1, -1, -1, -1)) -> void:
 		return
 
 	if color.r < 0:
-		color = PopochiuConfig._get_project_setting(PopochiuConfig.TL_FADE_COLOR)
+		color = PopochiuProjectSettings._get_project_setting(PopochiuProjectSettings.TL_FADE_COLOR)
 
 	tl.show_curtain(color)
 

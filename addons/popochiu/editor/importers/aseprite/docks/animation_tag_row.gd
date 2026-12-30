@@ -5,8 +5,6 @@ signal tag_state_changed
 signal tag_selected(tag_name)
 signal request_delete_anim(tag_name)
 
-const RESULT_CODE = preload("res://addons/popochiu/editor/config/result_codes.gd")
-
 var _anim_tag_state: Dictionary = {}
 
 var tag_name_label: Control
@@ -70,7 +68,11 @@ func init(tag_cfg: Dictionary) -> void:
 
 	# Continue with initialization
 	if tag_cfg.tag_name == null or tag_cfg.tag_name == PopochiuEditorHelper.EMPTY_STRING:
-		printerr(RESULT_CODE.get_error_message(RESULT_CODE.ERR_UNNAMED_TAG_DETECTED))
+		printerr(
+			PopochiuResultCodes.get_error_message(
+				PopochiuResultCodes.ERR_UNNAMED_TAG_DETECTED
+			)
+		)
 		return
 
 	_anim_tag_state = _load_default_tag_state()
@@ -192,11 +194,11 @@ func _frame_info_text(tag_from: int, tag_to: int) -> String:
 func _load_default_tag_state() -> Dictionary:
 	return {
 		"tag_name": PopochiuEditorHelper.EMPTY_STRING,
-		"import": PopochiuConfig.is_default_animation_import_enabled(),
+		"import": PopochiuProjectSettings.is_default_animation_import_enabled(),
 		"loops": false,
 		"autoplays": false,
-		"prop_visible": PopochiuConfig.is_default_animation_prop_visible(),
-		"prop_clickable": PopochiuConfig.is_default_animation_prop_clickable(),
+		"prop_visible": PopochiuProjectSettings.is_default_animation_prop_visible(),
+		"prop_clickable": PopochiuProjectSettings.is_default_animation_prop_clickable(),
 	}
 
 

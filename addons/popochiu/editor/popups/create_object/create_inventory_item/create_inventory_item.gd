@@ -27,7 +27,7 @@ func _create() -> Object:
 	
 	# Setup the prop helper and use it to create the prop ------------------------------------------
 	_factory = PopochiuInventoryItemFactory.new()
-	if _factory.create(_new_item_name) != ResultCodes.SUCCESS:
+	if _factory.create(_new_item_name) != PopochiuResultCodes.SUCCESS:
 		# TODO: show a message in the popup!
 		return null
 	await get_tree().create_timer(0.1).timeout

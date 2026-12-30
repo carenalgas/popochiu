@@ -1,6 +1,7 @@
+class_name PopochiuSignalBus
 extends RefCounted
-# TODO: consider naming this class so all scripts have direct access to it.
-# Helper Editor class to emit and connect to signals across different components in the plugin.
+# Editor event bus: connects and emits plugin-wide signals between editor components.
+# Editor-only; owns signal declarations, not editor state.
 
 signal main_scene_changed(scene_path: String)
 signal pc_changed(script_name: String)

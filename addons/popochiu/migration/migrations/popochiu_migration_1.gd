@@ -17,9 +17,6 @@ const STEPS = [
 	"Replace deprecated method calls. (pre [i]beta 1[/i])",
 ]
 const DEFAULT_GUI_TEMPLATE = "SimpleClick"
-const PopochiuGuiTemplatesHelper = preload(
-	"res://addons/popochiu/editor/helpers/popochiu_gui_templates_helper.gd"
-)
 
 var _snake_renamed := []
 

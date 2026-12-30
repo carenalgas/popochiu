@@ -1,9 +1,6 @@
 @tool
 extends PanelContainer
 
-# TODO: review coding standards for those constants
-const RESULT_CODE = preload("res://addons/popochiu/editor/config/result_codes.gd")
-const LOCAL_OBJ_CONFIG = preload("res://addons/popochiu/editor/config/local_obj_config.gd")
 # TODO: this can be specialized, even if for a two buttons... ?
 const AnimationTagRow =\
 preload("res://addons/popochiu/editor/importers/aseprite/docks/animation_tag_row.gd")
@@ -131,15 +128,15 @@ func init() -> void:
 
 	# Check access to Aseprite executable
 	var result := _check_aseprite()
-	if result == RESULT_CODE.SUCCESS:
+	if result == PopochiuResultCodes.SUCCESS:
 		_show_importer()
 	else:
-		PopochiuUtils.print_error(RESULT_CODE.get_error_message(result))
+		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 		_show_warning()
 
 	# Load inspector dock configuration from node
 	# or from the game resources, if the node is null.
-	var cfg := LOCAL_OBJ_CONFIG.load_config(target_node)
+	var cfg := PopochiuAsepriteNodeConfig.load_config(target_node)
 	if cfg.is_empty():
 		_load_default_config()
 	else:
@@ -375,21 +372,21 @@ func _on_tag_selected(tag_name: String) -> void:
 #region Private ####################################################################################
 func _check_aseprite() -> int:
 	if not _aseprite.check_command_path():
-		return RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 
 	if not _aseprite.test_command():
-		return RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 
-	return RESULT_CODE.SUCCESS
+	return PopochiuResultCodes.SUCCESS
 
 
 # Slow variant used only at import time: fetches the tag frame ranges needed to
 # export group spritesheets. The dock scan only needs names.
 func _list_tags_with_ranges(file: String) -> Variant:
 	if not _aseprite.check_command_path():
-		return RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FULL_PATH
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FULL_PATH
 	if not _aseprite.test_command():
-		return RESULT_CODE.ERR_ASEPRITE_CMD_NOT_FOUND
+		return PopochiuResultCodes.ERR_ASEPRITE_CMD_NOT_FOUND
 	return _aseprite.list_tags_with_ranges(file)
 
 
@@ -434,7 +431,7 @@ func _save_config() -> void:
 		"autotrace_polygons": %AutotracePolygonsCheckButton.is_pressed(),
 	}
 
-	LOCAL_OBJ_CONFIG.save_config(target_node, cfg)
+	PopochiuAsepriteNodeConfig.save_config(target_node, cfg)
 
 	# Update bulk toggles to reflect the collective state of individual tags
 	_update_all_bulk_toggles_state()
@@ -453,13 +450,13 @@ func _load_default_config() -> void:
 	%SourceButton.text = "[empty]"
 	%SourceButton.tooltip_text = PopochiuEditorHelper.EMPTY_STRING
 	%VisibleLayersCheckButton.set_pressed_no_signal(
-		PopochiuConfig.is_default_only_visible_layers()
+		PopochiuProjectSettings.is_default_only_visible_layers()
 	)
 	%WipeOldAnimationsCheckButton.set_pressed_no_signal(
-		PopochiuConfig.is_default_wipe_old_anims_enabled()
+		PopochiuProjectSettings.is_default_wipe_old_anims_enabled()
 	)
 	%AutotracePolygonsCheckButton.set_pressed_no_signal(
-		PopochiuConfig.is_default_autotrace_polygons()
+		PopochiuProjectSettings.is_default_autotrace_polygons()
 	)
 
 
@@ -470,7 +467,7 @@ func _set_source(source) -> void:
 
 
 func _reset_prefs_metadata() -> void:
-	LOCAL_OBJ_CONFIG.remove_config(target_node)
+	PopochiuAsepriteNodeConfig.remove_config(target_node)
 	_load_default_config()
 	notify_property_list_changed()
 	_set_tags_visible(false)
@@ -572,12 +569,14 @@ func _add_group_rows(group: Dictionary, tags: Array) -> void:
 		"from": group.get("from", -1),
 		"to": group.get("to", -1),
 		"direction": group.get("direction", "forward"),
-		"import": group_cfg.get("import", PopochiuConfig.is_default_animation_import_enabled()),
+		"import": group_cfg.get(
+			"import", PopochiuProjectSettings.is_default_animation_import_enabled()
+		),
 		"prop_visible": group_cfg.get(
-			"prop_visible", PopochiuConfig.is_default_animation_prop_visible()
+			"prop_visible", PopochiuProjectSettings.is_default_animation_prop_visible()
 		),
 		"prop_clickable": group_cfg.get(
-			"prop_clickable", PopochiuConfig.is_default_animation_prop_clickable()
+			"prop_clickable", PopochiuProjectSettings.is_default_animation_prop_clickable()
 		),
 	})
 
@@ -700,7 +699,7 @@ func _get_tags_from_ui() -> Array:
 func _get_tags_from_source_with_ranges() -> Array:
 	var tags_found = _list_tags_with_ranges(ProjectSettings.globalize_path(_source))
 	if typeof(tags_found) == TYPE_INT:
-		PopochiuUtils.print_error(RESULT_CODE.get_error_message(tags_found))
+		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(tags_found))
 		return []
 	var tags_list = []
 	for t in tags_found:
@@ -1050,11 +1049,11 @@ func _update_default_toggle_values() -> void:
 
 	# Assign general configuration defaults
 	_bulk_toggle_configs["ImportBulk"]["default_value"] = (
-		PopochiuConfig.is_default_animation_import_enabled()
+		PopochiuProjectSettings.is_default_animation_import_enabled()
 	)
 	_bulk_toggle_configs["VisibleBulk"]["default_value"] = (
-		PopochiuConfig.is_default_animation_prop_visible()
+		PopochiuProjectSettings.is_default_animation_prop_visible()
 	)
 	_bulk_toggle_configs["ClickableBulk"]["default_value"] = (
-		PopochiuConfig.is_default_animation_prop_clickable()
+		PopochiuProjectSettings.is_default_animation_prop_clickable()
 	)

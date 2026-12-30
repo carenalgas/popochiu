@@ -24,7 +24,7 @@ extends Node
 ## E.camera.shake(2.0, 3.0)
 ## [/codeblock]
 
-## Emitted when the text speed changes in [PopochiuSettings].
+## Emitted when the text speed changes in [PopochiuGameSettings].
 signal text_speed_changed
 ## Emitted when [member current_locale] changes via [method set_locale].
 signal language_changed(locale: String)
@@ -37,7 +37,7 @@ signal game_loaded(data: Dictionary)
 ## Emitted when [member current_command] changes. Can be used to know the active command for the
 ## current GUI template.
 signal command_selected
-## Emitted when the dialog style changes in [PopochiuSettings].
+## Emitted when the dialog style changes in [PopochiuGameSettings].
 signal dialog_style_changed
 ## Sentinel signal that is never emitted. Awaiting it permanently suspends the current instruction
 ## chain, allowing new player interactions to take over (e.g. when the player clicks elsewhere while
@@ -45,7 +45,7 @@ signal dialog_style_changed
 signal await_stopped
 
 ## Path to the script with the class used to save and load game data.
-const SAVELOAD_PATH := "res://addons/popochiu/engine/others/popochiu_save_load.gd"
+const SAVELOAD_PATH := "res://addons/popochiu/engine/services/popochiu_save_load.gd"
 
 # @popochiu-docs-ignore
 #
@@ -55,8 +55,8 @@ var in_room := false : set = _set_in_room
 var clicked: PopochiuClickable = null
 ## Stores the last hovered [PopochiuClickable] for global access.
 var hovered: PopochiuClickable = null : get = get_hovered, set = set_hovered
-## A reference to [PopochiuSettings]. Can be used to quickly access its members.
-var settings := PopochiuSettings.new()
+## A reference to [PopochiuGameSettings]. Can be used to quickly access its members.
+var settings := PopochiuGameSettings.new()
 ## Engine-owned persistence snapshots for rooms, characters, and inventory items.
 ## The live scene is the runtime source of truth; this service stores snapshots for unloaded
 ## objects and builds the data used by save/load.
@@ -189,7 +189,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_released("popochiu-skip"):
+	if event.is_action_released(PopochiuInputActions.SKIP):
 		cutscene_skipped = true
 		PopochiuUtils.t.play_transition(
 			settings.tl_cutscene_transition,

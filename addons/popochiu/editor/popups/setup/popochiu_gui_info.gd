@@ -1,6 +1,7 @@
-# @popochiu-docs-ignore-class
 class_name PopochiuGUIInfo
 extends Resource
+# Metadata for a GUI template shown in the setup popup.
+# Data holder only; template copying lives in PopochiuGuiTemplatesHelper.
 
 enum GUITargetRes {
 	LOW_RESOLUTION,

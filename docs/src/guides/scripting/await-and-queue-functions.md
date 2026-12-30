@@ -232,7 +232,7 @@ func _on_room_transition_finished() -> void:
 When the player presses ESC during a cutscene:
 
 1. Popochiu sets `E.cutscene_skipped` to `true`
-2. A transition plays (configured in `PopochiuSettings`)
+2. A transition plays (configured in `PopochiuGameSettings`)
 3. All remaining instructions in the queue are still executed, but each one **checks the flag and returns immediately** instead of playing out
 
 This means your game state stays consistent. If a cutscene was supposed to move a character or change a variable, those changes still happen. The player just doesn't see the animations.

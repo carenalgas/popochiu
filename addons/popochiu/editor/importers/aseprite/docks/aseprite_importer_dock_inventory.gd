@@ -32,7 +32,7 @@ func _on_import_pressed():
 	# This will populate _root_node and _options class variables
 	await super()
 
-	var result: int = RESULT_CODE.SUCCESS
+	var result: int = PopochiuResultCodes.SUCCESS
 	var created_items: Array[PopochiuInventoryItem] = []
 
 	# Create an inventory item for each tag that must be imported
@@ -49,7 +49,7 @@ func _on_import_pressed():
 			# Create new inventory item if it doesn't exist
 			inventory_item = _create_inventory_item(item_name)
 			if inventory_item == null:
-				result = RESULT_CODE.ERR_CANT_CREATE_OBJ_FOLDER
+				result = PopochiuResultCodes.ERR_CANT_CREATE_OBJ_FOLDER
 
 		inventory_item.set_meta("ANIM_NAME", tag.tag_name)
 		inventory_item.set_meta("ANIM_AUTOPLAY", tag.autoplays)
@@ -86,8 +86,8 @@ func _on_import_pressed():
 
 	_importing = false
 
-	if typeof(result) == TYPE_INT and result != RESULT_CODE.SUCCESS:
-		PopochiuUtils.print_error(RESULT_CODE.get_error_message(result))
+	if typeof(result) == TYPE_INT and result != PopochiuResultCodes.SUCCESS:
+		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
 		_finish_import_message("Some errors occurred. Please check output panel.", "Warning!")
 	else:
 		_finish_import_message(
@@ -112,7 +112,7 @@ func _customize_filter_ui():
 func _create_inventory_item(name: String) -> PopochiuInventoryItem:
 	var factory = PopochiuInventoryItemFactory.new()
 
-	if factory.create(name) != ResultCodes.SUCCESS:
+	if factory.create(name) != PopochiuResultCodes.SUCCESS:
 		return null
 
 	return factory.get_obj_scene()
@@ -147,8 +147,8 @@ func _save_inventory_item(item: PopochiuInventoryItem) -> int:
 			"Couldn't save animations for inventory item %s at %s" %
 			[item.name, item.scene_file_path]
 		)
-		return ResultCodes.ERR_CANT_SAVE_OBJ_SCENE
-	return ResultCodes.SUCCESS
+		return PopochiuResultCodes.ERR_CANT_SAVE_OBJ_SCENE
+	return PopochiuResultCodes.SUCCESS
 
 
 func _get_scene_path_for_tag(tag_name: String) -> String:

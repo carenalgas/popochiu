@@ -30,7 +30,6 @@ const MIGRATIONS_PANEL_SCENE = preload(
 	"res://addons/popochiu/editor/popups/migrations_panel/migrations_panel.tscn"
 )
 # ---- Classes -------------------------------------------------------------------------------------
-const PopochiuSignalBus = preload("res://addons/popochiu/editor/helpers/popochiu_signal_bus.gd")
 const DeleteConfirmation = preload(POPUPS_FOLDER + "delete_confirmation/delete_confirmation.gd")
 const Progress = preload(POPUPS_FOLDER + "progress/progress.gd")
 const CreateObject = preload(CREATE_OBJECT_FOLDER + "create_object.gd")
