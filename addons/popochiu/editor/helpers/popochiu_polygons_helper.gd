@@ -22,7 +22,7 @@ extends Object
 # Supports [PopochiuProp] and [PopochiuCharacter] (both expose a [Sprite2D] child named
 # [code]Sprite2D[/code]).
 # The resulting polygon is written to the [CollisionPolygon2D] child named
-# [code]InteractionPolygon[/code] and registered with [member PopochiuEditorHelper.undo_redo]
+# [code]InteractionPolygon[/code] and registered with [member PopochiuEditorUIHelper.undo_redo]
 # so the action can be undone.
 # Returns [code]false[/code] if no suitable sprite is found or tracing produced no polygons.
 static func trace_interaction_polygon(clickable: Node) -> bool:
@@ -36,32 +36,32 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 
 	var previous_polygon := interaction_polygon_node.polygon.duplicate()
 
-	PopochiuEditorHelper.undo_redo.create_action(
+	PopochiuEditorUIHelper.undo_redo.create_action(
 		"Autotrace interaction polygon for " + clickable.name
 	)
-	PopochiuEditorHelper.undo_redo.add_do_property(
+	PopochiuEditorUIHelper.undo_redo.add_do_property(
 		interaction_polygon_node, "polygon", polygon
 	)
 	# Notify the gizmo plugin after the do so the overlay redraws immediately.
-	PopochiuEditorHelper.undo_redo.add_do_method(
-		PopochiuEditorHelper.signal_bus,
+	PopochiuEditorUIHelper.undo_redo.add_do_method(
+		PopochiuSignalBus.get_instance(),
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
 	)
-	PopochiuEditorHelper.undo_redo.add_undo_property(
+	PopochiuEditorUIHelper.undo_redo.add_undo_property(
 		interaction_polygon_node, "polygon", previous_polygon
 	)
 	# Also notify after undo so the gizmo redraws when the action is undone.
-	PopochiuEditorHelper.undo_redo.add_undo_method(
-		PopochiuEditorHelper.signal_bus,
+	PopochiuEditorUIHelper.undo_redo.add_undo_method(
+		PopochiuSignalBus.get_instance(),
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
 	)
 	# The commit_action() call executes the do-actions immediately by default,
 	# so the signal fires and the gizmo redraws right away.
-	PopochiuEditorHelper.undo_redo.commit_action()
+	PopochiuEditorUIHelper.undo_redo.commit_action()
 
 	return true
 
@@ -85,7 +85,7 @@ static func trace_interaction_polygon_direct(clickable: Node) -> bool:
 
 	# Notify the gizmo plugin with the exact node that changed, so only its gizmo
 	# gets marked dirty and the viewport overlay is redrawn.
-	PopochiuEditorHelper.signal_bus.interaction_polygon_autotraced.emit(interaction_polygon_node)
+	PopochiuSignalBus.get_instance().interaction_polygon_autotraced.emit(interaction_polygon_node)
 
 	return true
 

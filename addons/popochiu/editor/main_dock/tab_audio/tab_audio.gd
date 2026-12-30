@@ -96,7 +96,7 @@ func _ready() -> void:
 	_btn_scan_files.pressed.connect(search_audio_files)
 	
 	# Connect to helpers' signals
-	PopochiuEditorHelper.signal_bus.audio_cues_deleted.connect(delete_rows)
+	PopochiuSignalBus.get_instance().audio_cues_deleted.connect(delete_rows)
 	
 	# Connect to Editor signals. Wired once here so re-filling the tab after the Setup window
 	# closes does not try to connect the signal again.
@@ -124,7 +124,7 @@ func search_audio_files() -> void:
 	if _audio_cues_to_create.is_empty():
 		return
 	
-	var progress_dialog := await PopochiuEditorHelper.show_progress()
+	var progress_dialog := await PopochiuEditorUIHelper.show_progress()
 	progress_dialog.label.text = "Creating PopochiuAudioCues..."
 	progress_dialog.progress_bar.max_value = _audio_cues_to_create.size()
 	
@@ -143,7 +143,7 @@ func search_audio_files() -> void:
 	
 	# Reimport WAV files so they can be changed to LOOP without the need to manually reimport them
 	if not _wavs_to_reimport.is_empty():
-		await PopochiuEditorHelper.secs_passed(0.1)
+		await PopochiuEditorUIHelper.secs_passed(0.1)
 		
 		_reimport_wavs()
 
@@ -459,10 +459,10 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 		)
 		PopochiuResources.set_data_value("audio", target, target_data)
 	else:
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 		return
 	
-	await PopochiuEditorHelper.secs_passed(0.1)
+	await PopochiuEditorUIHelper.secs_passed(0.1)
 	
 	# Add the AudioCue to the A singleton
 	PopochiuResources.update_autoloads(true)
@@ -544,7 +544,7 @@ func _stop(item: TreeItem) -> void:
 
 func _remove_audio(item: TreeItem) -> void:
 	var data := item.get_metadata(COL_TEXT)
-	delete_dialog = PopochiuEditorHelper.DELETE_CONFIRMATION_SCENE.instantiate()
+	delete_dialog = PopochiuEditorUIHelper.DELETE_CONFIRMATION_SCENE.instantiate()
 	
 	if data.get("is_cue", false):
 		delete_dialog.title = "Remove %s cue" % data.audio_cue.resource_name
@@ -556,7 +556,7 @@ func _remove_audio(item: TreeItem) -> void:
 		delete_dialog.message = DELETE_AUDIO_FILE_MSG % data.path
 		delete_dialog.on_confirmed = _delete_audio_file.bind(item)
 	
-	PopochiuEditorHelper.show_delete_confirmation(delete_dialog)
+	PopochiuEditorUIHelper.show_delete_confirmation(delete_dialog)
 
 
 func _remove_from_popochiu(item: TreeItem) -> void:
@@ -655,7 +655,7 @@ func _reimport_wavs() -> void:
 			func (stream_dic: Dictionary) -> String:
 				return stream_dic.stream.resource_path
 	)))
-	await PopochiuEditorHelper.filesystem_scanned()
+	await PopochiuEditorPathsHelper.filesystem_scanned()
 	
 	for stream_dic: Dictionary in streams_to_reimport:
 		var stream: AudioStreamWAV = stream_dic.stream

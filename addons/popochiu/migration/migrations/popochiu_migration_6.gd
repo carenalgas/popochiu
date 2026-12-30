@@ -85,7 +85,7 @@ func _update_inventory_item_by_path(scene_path: String) -> bool:
 	)
 
 	# Save the scene
-	if PopochiuEditorHelper.pack_scene(item_instance) != OK:
+	if PopochiuSceneHelper.pack_scene(item_instance) != OK:
 		PopochiuUtils.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after adding AnimationPlayer." %
 			[VERSION, item_instance.script_name]

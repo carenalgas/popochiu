@@ -11,7 +11,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Hotspots"
 	_icon = preload("res://addons/popochiu/icons/hotspot.svg")
 	_create_text = "Create hotspot"
-	_popup = PopochiuEditorHelper.CREATE_HOTSPOT
+	_popup = PopochiuEditorUIHelper.CREATE_HOTSPOT
 	_method = "get_hotspots"
 	_type_class = PopochiuHotspot
 	_parent_name = "Hotspots"

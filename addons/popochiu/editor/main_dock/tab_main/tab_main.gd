@@ -37,9 +37,9 @@ func _ready() -> void:
 	create_clicked.connect(_on_create_clicked)
 	
 	# Connect to helper signals
-	PopochiuEditorHelper.signal_bus.main_scene_changed.connect(_set_main_scene)
-	PopochiuEditorHelper.signal_bus.pc_changed.connect(_set_pc)
-	PopochiuEditorHelper.signal_bus.main_object_added.connect(_add_to_list)
+	PopochiuSignalBus.get_instance().main_scene_changed.connect(_set_main_scene)
+	PopochiuSignalBus.get_instance().pc_changed.connect(_set_pc)
+	PopochiuSignalBus.get_instance().main_object_added.connect(_add_to_list)
 
 
 #endregion
@@ -204,7 +204,7 @@ func _on_menu_item_selected(item: TreeItem, id: int) -> void:
 
 func _on_create_clicked(group_item: TreeItem) -> void:
 	var type_key: int = group_item.get_metadata(COL_TEXT).type
-	PopochiuEditorHelper.show_creation_popup(_row_instances[type_key].get_popup())
+	PopochiuEditorUIHelper.show_creation_popup(_row_instances[type_key].get_popup())
 
 
 #endregion

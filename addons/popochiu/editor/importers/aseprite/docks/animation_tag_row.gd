@@ -18,8 +18,8 @@ var delete_anim_button: Control
 
 # When the row is a child of a group, _display_name holds the animation name
 # (group prefix stripped) and _group_name the group it belongs to.
-var _display_name: String = PopochiuEditorHelper.EMPTY_STRING
-var _group_name: String = PopochiuEditorHelper.EMPTY_STRING
+var _display_name: String = ""
+var _group_name: String = ""
 
 #region Public #####################################################################################
 func init(tag_cfg: Dictionary) -> void:
@@ -67,7 +67,7 @@ func init(tag_cfg: Dictionary) -> void:
 		delete_anim_button.pressed.connect(_on_delete_anim_pressed)
 
 	# Continue with initialization
-	if tag_cfg.tag_name == null or tag_cfg.tag_name == PopochiuEditorHelper.EMPTY_STRING:
+	if tag_cfg.tag_name == null or tag_cfg.tag_name == "":
 		printerr(
 			PopochiuResultCodes.get_error_message(
 				PopochiuResultCodes.ERR_UNNAMED_TAG_DETECTED
@@ -193,7 +193,7 @@ func _frame_info_text(tag_from: int, tag_to: int) -> String:
 
 func _load_default_tag_state() -> Dictionary:
 	return {
-		"tag_name": PopochiuEditorHelper.EMPTY_STRING,
+		"tag_name": "",
 		"import": PopochiuProjectSettings.is_default_animation_import_enabled(),
 		"loops": false,
 		"autoplays": false,

@@ -146,7 +146,7 @@ func _update_prop_by_path(scene_path: String) -> bool:
 	obstacle_polygon.affect_navigation_mesh = true
 
 	# Save the scene
-	if PopochiuEditorHelper.pack_scene(prop_instance) != OK:
+	if PopochiuSceneHelper.pack_scene(prop_instance) != OK:
 		PopochiuUtils.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after adding ObstaclePolygon." %
 			[VERSION, prop_instance.script_name]

@@ -99,7 +99,7 @@ func _normalize_inventory_component_unique_names() -> Completion:
 		if not changed:
 			continue
 
-		if PopochiuEditorHelper.pack_scene(scene, scene_data.path) != OK:
+		if PopochiuSceneHelper.pack_scene(scene, scene_data.path) != OK:
 			PopochiuUtils.print_error(
 				"Migration %d: Couldn't update GUI component scene %s" % [VERSION, scene_data.path]
 			)

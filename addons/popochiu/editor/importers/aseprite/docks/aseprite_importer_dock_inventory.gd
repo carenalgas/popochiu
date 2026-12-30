@@ -75,7 +75,7 @@ func _on_import_pressed():
 			_animation_creator.setup_autoplay(item.get_meta("ANIM_NAME"))
 		else:
 			# Otherwise, ensure autoplay animation is unset
-			_animation_creator.setup_autoplay(PopochiuEditorHelper.EMPTY_STRING)
+			_animation_creator.setup_autoplay("")
 
 	# Save all created items
 	for item in created_items:
@@ -153,7 +153,7 @@ func _save_inventory_item(item: PopochiuInventoryItem) -> int:
 
 func _get_scene_path_for_tag(tag_name: String) -> String:
 	if not tag_name:
-		return PopochiuEditorHelper.EMPTY_STRING
+		return ""
 
 	# For inventory items, the config stores the scene path directly.
 	var item_name: String = tag_name.to_pascal_case()
@@ -163,7 +163,7 @@ func _get_scene_path_for_tag(tag_name: String) -> String:
 
 	if scene_path.is_empty():
 		PopochiuUtils.print_warning("No inventory item scene found for '%s'" % item_name)
-		return PopochiuEditorHelper.EMPTY_STRING
+		return ""
 
 	return scene_path
 
@@ -183,7 +183,7 @@ func _select_animation(tag_name: String) -> void:
 	EditorInterface.open_scene_from_path(scene_path)
 
 	# Wait a frame to ensure the scene is fully loaded
-	await PopochiuEditorHelper.frame_processed()
+	await PopochiuEditorUIHelper.frame_processed()
 
 	# Get the current scene root (should be the inventory item now)
 	var item_scene_root: Node = EditorInterface.get_edited_scene_root()
@@ -220,7 +220,7 @@ func _delete_animation_for_tag(tag_name: String) -> void:
 	var animation_player: AnimationPlayer = item_scene_root.get_node_or_null("AnimationPlayer")
 	_handle_animation_in_player(tag_name, animation_player, HANDLE_ANIM_DELETE)
 
-	PopochiuEditorHelper.pack_scene(item_scene_root)
+	PopochiuSceneHelper.pack_scene(item_scene_root)
 
 	# Clean up the instance
 	item_scene_root.queue_free()

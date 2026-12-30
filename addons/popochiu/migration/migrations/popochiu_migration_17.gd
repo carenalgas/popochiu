@@ -539,7 +539,7 @@ func _set_scene_node_unique_name(scene_path: String, node_names: Array[String]) 
 	if node.name != node_names[0]:
 		node.name = node_names[0]
 	node.unique_name_in_owner = true
-	return PopochiuEditorHelper.pack_scene(scene, scene_path) == OK
+	return PopochiuSceneHelper.pack_scene(scene, scene_path) == OK
 
 
 #endregion

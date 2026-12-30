@@ -3,10 +3,10 @@ extends RefCounted
 
 # ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ PUBLIC ░░░░
 func export_file(file_name: String, output_folder: String, options: Dictionary) -> Dictionary:
-	var exception_pattern = options.get('exception_pattern', PopochiuEditorHelper.EMPTY_STRING)
+	var exception_pattern = options.get('exception_pattern', "")
 	var only_visible_layers = options.get('only_visible_layers', false)
 	var output_name = (
-		file_name if options.get('output_filename') == PopochiuEditorHelper.EMPTY_STRING
+		file_name if options.get('output_filename') == ""
 		else options.get('output_filename', file_name)
 	)
 	var basename = _get_file_basename(output_name)
@@ -33,7 +33,7 @@ func export_file(file_name: String, output_folder: String, options: Dictionary) 
 
 
 func export_layers(file_name: String, output_folder: String, options: Dictionary) -> Array:
-	var exception_pattern = options.get('exception_pattern', PopochiuEditorHelper.EMPTY_STRING)
+	var exception_pattern = options.get('exception_pattern', "")
 	var only_visible_layers = options.get('only_visible_layers', false)
 	var layers = list_layers(file_name, only_visible_layers)
 	var exception_regex = _compile_regex(exception_pattern)
@@ -42,7 +42,7 @@ func export_layers(file_name: String, output_folder: String, options: Dictionary
 
 	for layer in layers:
 		if (
-			layer != PopochiuEditorHelper.EMPTY_STRING
+			layer != ""
 			and (not exception_regex or exception_regex.search(layer) == null)
 		):
 			output.push_back(export_layer(file_name, layer, output_folder, options))
@@ -194,7 +194,7 @@ func _export_with_selector(
 	options: Dictionary
 ) -> Dictionary:
 	var output_prefix: String = options.get(
-		'output_filename', PopochiuEditorHelper.EMPTY_STRING
+		'output_filename', ""
 	).strip_edges()
 	var output_dir := output_folder.replace("res://", "./").strip_edges()
 	var data_file := "%s/%s%s.json" % [output_dir, output_prefix, output_name]
@@ -301,7 +301,7 @@ func _get_file_basename(file_path: String) -> String:
 
 
 func _compile_regex(pattern: String) -> RegEx:
-	if pattern == PopochiuEditorHelper.EMPTY_STRING:
+	if pattern == "":
 		return null
 
 	var rgx = RegEx.new()

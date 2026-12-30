@@ -16,7 +16,7 @@ var autoplays_spacer: Control
 var loops_spacer: Control
 
 var _anim_tag_state: Dictionary = {}
-var _display_name: String = PopochiuEditorHelper.EMPTY_STRING
+var _display_name: String = ""
 
 #region Public #####################################################################################
 func init(group_cfg: Dictionary) -> void:

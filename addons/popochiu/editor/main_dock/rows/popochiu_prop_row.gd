@@ -11,7 +11,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Props"
 	_icon = preload("res://addons/popochiu/icons/prop.svg")
 	_create_text = "Create prop"
-	_popup = PopochiuEditorHelper.CREATE_PROP
+	_popup = PopochiuEditorUIHelper.CREATE_PROP
 	_method = "get_props"
 	_type_class = PopochiuProp
 	_parent_name = "Props"

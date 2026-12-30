@@ -17,7 +17,7 @@ enum ImporterType {
 var _tab_container: TabContainer = null
 var _dock_tabs: Dictionary = {}
 var _scene_check_timer: Timer
-var _current_scene_path := PopochiuEditorHelper.EMPTY_STRING
+var _current_scene_path := ""
 var _popup_active := false
 
 
@@ -68,7 +68,7 @@ func _exit_tree() -> void:
 
 #region Private ######################################################################################
 func _on_scene_changed(scene_root: Node) -> void:
-	_current_scene_path = scene_root.scene_file_path if scene_root else PopochiuEditorHelper.EMPTY_STRING
+	_current_scene_path = scene_root.scene_file_path if scene_root else ""
 	_update_dock_visibility()
 
 	# Check if we need to restart the timer
@@ -125,10 +125,14 @@ func _update_tab_states() -> void:
 	var active_tab_set := false
 	
 	# Update Character tab
-	_update_tab_for_type(ImporterType.CHARACTER, PopochiuEditorHelper.is_editing_character(), target_node)
+	_update_tab_for_type(
+		ImporterType.CHARACTER, PopochiuEditorTypesHelper.is_editing_character(), target_node
+	)
 	
 	# Update Room tab
-	_update_tab_for_type(ImporterType.ROOM, PopochiuEditorHelper.is_editing_room(), target_node)
+	_update_tab_for_type(
+		ImporterType.ROOM, PopochiuEditorTypesHelper.is_editing_room(), target_node
+	)
 	
 	# Update Inventory tab (always visible and available)
 	_update_tab_for_type(ImporterType.INVENTORY, true, null)
@@ -163,9 +167,15 @@ func _set_appropriate_active_tab() -> void:
 	var room_tab_index:int = _dock_tabs[ImporterType.ROOM].get_index()
 	var inventory_tab_index:int = _dock_tabs[ImporterType.INVENTORY].get_index()
 	
-	if PopochiuEditorHelper.is_editing_character() and not _tab_container.is_tab_hidden(character_tab_index):
+	if (
+		PopochiuEditorTypesHelper.is_editing_character()
+		and not _tab_container.is_tab_hidden(character_tab_index)
+	):
 		_tab_container.current_tab = character_tab_index
-	elif PopochiuEditorHelper.is_editing_room() and not _tab_container.is_tab_hidden(room_tab_index):
+	elif (
+		PopochiuEditorTypesHelper.is_editing_room()
+		and not _tab_container.is_tab_hidden(room_tab_index)
+	):
 		_tab_container.current_tab = room_tab_index
 	elif not _tab_container.is_tab_hidden(inventory_tab_index):
 		_tab_container.current_tab = inventory_tab_index

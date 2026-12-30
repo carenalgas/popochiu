@@ -69,9 +69,9 @@ func _delete_popochiu_folder_autoloads() -> Completion:
 	var autoloads_path := PopochiuMigrationHelper.POPOCHIU_PATH.path_join("Autoloads")
 	
 	if DirAccess.dir_exists_absolute(autoloads_path):
-		all_done = PopochiuEditorHelper.remove_recursive(autoloads_path)
+		all_done = PopochiuEditorPathsHelper.remove_recursive(autoloads_path)
 	elif DirAccess.dir_exists_absolute(autoloads_path.to_lower()):
-		all_done = PopochiuEditorHelper.remove_recursive(autoloads_path.to_lower())
+		all_done = PopochiuEditorPathsHelper.remove_recursive(autoloads_path.to_lower())
 	
 	_reload_needed = true
 	return Completion.DONE if all_done else Completion.FAILED
@@ -120,7 +120,7 @@ func _move_game_data() -> Completion:
 ## Rename [constant PopochiuResources.GAME_PATH] files and folders to snake case.
 func _rename_files_and_folders_to_snake_case() -> Completion:
 	var any_renamed := PopochiuUtils.any_exhaustive(
-		PopochiuEditorHelper.get_absolute_directory_paths_at(PopochiuResources.GAME_PATH),
+		PopochiuEditorPathsHelper.get_absolute_directory_paths_at(PopochiuResources.GAME_PATH),
 		func (folder: String) -> bool:
 			var any_file_renamed := _rename_files_to_snake_case(folder)
 			var any_folder_renamed := _rename_folders_to_snake_case(folder)
@@ -164,7 +164,7 @@ func _rename_files_to_snake_case(folder_path: String) -> bool:
 ## Rename [param path] folders and the content in the folders recursively to snake_case
 func _rename_folders_to_snake_case(path: String) -> bool:
 	return PopochiuUtils.any_exhaustive(
-		PopochiuEditorHelper.get_absolute_directory_paths_at(path),
+		PopochiuEditorPathsHelper.get_absolute_directory_paths_at(path),
 		func (sub_folder: String) -> bool:
 			# recursively rename files/folders to snake_case
 			var any_subfolder_renamed = _rename_folders_to_snake_case(sub_folder)
@@ -198,7 +198,7 @@ func _select_gui_template() -> Completion:
 		)
 		return Completion.DONE
 	else:
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 		return Completion.IGNORED
 
 
@@ -318,7 +318,7 @@ func _update_root_name_and_texture_filter(scene_file_path: String) -> bool:
 	if PopochiuMigrationHelper.is_pixel_art_game():
 		scene.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
-	if PopochiuEditorHelper.pack_scene(scene, scene_file_path) != OK:
+	if PopochiuSceneHelper.pack_scene(scene, scene_file_path) != OK:
 		PopochiuUtils.print_error(
 			"Couldn't update root node name for inventory item: [b]%s[/b]" % scene.script_name
 		)
@@ -390,7 +390,7 @@ func _update_character(scene_path: String) -> bool:
 				animation.remove_track(texture_track)
 				was_scene_updated = true
 	
-	if was_scene_updated and PopochiuEditorHelper.pack_scene(popochiu_character, scene_path) != OK:
+	if was_scene_updated and PopochiuSceneHelper.pack_scene(popochiu_character, scene_path) != OK:
 		PopochiuUtils.print_error("Couldn't update [b]%s[/b]." % popochiu_character.script_name)
 	
 	return was_scene_updated

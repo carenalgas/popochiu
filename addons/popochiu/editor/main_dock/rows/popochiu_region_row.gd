@@ -11,7 +11,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Regions"
 	_icon = preload("res://addons/popochiu/icons/region.svg")
 	_create_text = "Create regions"
-	_popup = PopochiuEditorHelper.CREATE_REGION
+	_popup = PopochiuEditorUIHelper.CREATE_REGION
 	_method = "get_regions"
 	_type_class = PopochiuRegion
 	_parent_name = "Regions"

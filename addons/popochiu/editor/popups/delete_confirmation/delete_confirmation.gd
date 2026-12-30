@@ -15,12 +15,12 @@ var on_canceled: Callable
 
 #region Public #####################################################################################
 func on_about_to_popup() -> void:
-	PopochiuEditorHelper.override_font(message_rtl, "normal_font", "main")
-	PopochiuEditorHelper.override_font(message_rtl, "bold_font", "bold")
-	PopochiuEditorHelper.override_font(message_rtl, "mono_font", "source")
-	PopochiuEditorHelper.override_font(ask_rtl, "normal_font", "main")
-	PopochiuEditorHelper.override_font(ask_rtl, "bold_font", "bold")
-	PopochiuEditorHelper.override_font(ask_rtl, "mono_font", "source")
+	PopochiuEditorUIHelper.override_font(message_rtl, "normal_font", "main")
+	PopochiuEditorUIHelper.override_font(message_rtl, "bold_font", "bold")
+	PopochiuEditorUIHelper.override_font(message_rtl, "mono_font", "source")
+	PopochiuEditorUIHelper.override_font(ask_rtl, "normal_font", "main")
+	PopochiuEditorUIHelper.override_font(ask_rtl, "bold_font", "bold")
+	PopochiuEditorUIHelper.override_font(ask_rtl, "mono_font", "source")
 	
 	message_rtl.text = message
 	ask_rtl.text = ask

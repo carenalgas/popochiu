@@ -41,9 +41,9 @@ func _create() -> Object:
 
 
 func _on_about_to_popup() -> void:
-	PopochiuEditorHelper.override_font(rtl_is_main, "normal_font", "main")
-	PopochiuEditorHelper.override_font(rtl_is_main, "bold_font", "bold")
-	PopochiuEditorHelper.override_font(rtl_is_main, "mono_font", "source")
+	PopochiuEditorUIHelper.override_font(rtl_is_main, "normal_font", "main")
+	PopochiuEditorUIHelper.override_font(rtl_is_main, "bold_font", "bold")
+	PopochiuEditorUIHelper.override_font(rtl_is_main, "mono_font", "source")
 	
 	_check_if_first_room()
 	info.hide()

@@ -84,7 +84,7 @@ static func copy_gui_template(
 	on_progress.call(100, "All in place. Thanks for your patience.")
 	PopochiuUtils.print_normal("[wave]Selected GUI template successfully applied[/wave]")
 	await _wait()
-	await PopochiuEditorHelper.filesystem_scanned()
+	await PopochiuEditorPathsHelper.filesystem_scanned()
 	
 	on_complete.call()
 
@@ -359,7 +359,7 @@ static func _update_scene_script(script_path: String) -> int:
 
 
 static func _wait(max := 1.0) -> void:
-	await PopochiuEditorHelper.secs_passed(randf_range(0.5, max))
+	await PopochiuEditorUIHelper.secs_passed(randf_range(0.5, max))
 
 
 #endregion

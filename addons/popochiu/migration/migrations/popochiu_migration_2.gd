@@ -58,7 +58,7 @@ func _do_migration() -> bool:
 ## walkable area that didn't exist prior [i]beta 1[/i].
 func _update_objects_in_rooms() -> Completion:
 	var any_room_updated := PopochiuUtils.any_exhaustive(
-		PopochiuEditorHelper.get_rooms(), _update_room
+		PopochiuEditorTypesHelper.get_rooms(), _update_room
 	)
 	
 	_reload_needed = any_room_updated
@@ -92,7 +92,7 @@ func _update_room(popochiu_room: PopochiuRoom) -> bool:
 				return true
 		)
 	
-	if PopochiuEditorHelper.pack_scene(popochiu_room) != OK:
+	if PopochiuSceneHelper.pack_scene(popochiu_room) != OK:
 		PopochiuUtils.print_error(
 			"Migration 2: Couldn't update [b]%s[/b] after adding new nodes." %
 			popochiu_room.script_name
@@ -105,7 +105,7 @@ func _update_room(popochiu_room: PopochiuRoom) -> bool:
 		if added_nodes and not room_object_updated:
 			room_object_updated = added_nodes
 	
-	if room_object_updated and PopochiuEditorHelper.pack_scene(popochiu_room) != OK:
+	if room_object_updated and PopochiuSceneHelper.pack_scene(popochiu_room) != OK:
 		PopochiuUtils.print_error(
 			"Migration 2: Couldn't update [b]%s[/b] after adding lacking nodes." %
 			popochiu_room.script_name
@@ -279,9 +279,9 @@ func _add_lacking_nodes(source: Node) -> bool:
 	var was_updated := false
 	
 	if (
-		PopochiuEditorHelper.is_prop(obj_scene)
-		or PopochiuEditorHelper.is_hotspot(obj_scene)
-		or PopochiuEditorHelper.is_region(obj_scene)
+		PopochiuEditorTypesHelper.is_prop(obj_scene)
+		or PopochiuEditorTypesHelper.is_hotspot(obj_scene)
+		or PopochiuEditorTypesHelper.is_region(obj_scene)
 	) and not obj_scene.has_node("InteractionPolygon"):
 		var interaction_polygon := CollisionPolygon2D.new()
 		interaction_polygon.name = "InteractionPolygon"
@@ -292,7 +292,10 @@ func _add_lacking_nodes(source: Node) -> bool:
 		obj_scene.move_child(interaction_polygon, 0)
 		interaction_polygon.owner = obj_scene
 		was_updated = true
-	elif PopochiuEditorHelper.is_walkable_area(obj_scene) and not obj_scene.has_node("Perimeter"):
+	elif (
+		PopochiuEditorTypesHelper.is_walkable_area(obj_scene)
+		and not obj_scene.has_node("Perimeter")
+	):
 		var perimeter := NavigationRegion2D.new()
 		perimeter.name = "Perimeter"
 		var polygon := NavigationPolygon.new()
@@ -304,14 +307,14 @@ func _add_lacking_nodes(source: Node) -> bool:
 		obj_scene.clear_and_bake(perimeter.navigation_polygon)
 		was_updated = true
 	
-	if PopochiuEditorHelper.is_prop(obj_scene) and not obj_scene.has_node("AnimationPlayer"):
+	if PopochiuEditorTypesHelper.is_prop(obj_scene) and not obj_scene.has_node("AnimationPlayer"):
 		var animation_player := AnimationPlayer.new()
 		obj_scene.add_child(animation_player)
 		animation_player.owner = obj_scene
 		was_updated = true
 	
 	if was_updated:
-		PopochiuEditorHelper.pack_scene(obj_scene)
+		PopochiuSceneHelper.pack_scene(obj_scene)
 	
 	return was_updated
 
@@ -347,7 +350,7 @@ func _add_scaling_polygon_to(scene_path: String) -> bool:
 		popochiu_character.move_child(scaling_polygon, 1)
 		scaling_polygon.owner = popochiu_character
 	
-	if was_scene_updated and PopochiuEditorHelper.pack_scene(popochiu_character) != OK:
+	if was_scene_updated and PopochiuSceneHelper.pack_scene(popochiu_character) != OK:
 		PopochiuUtils.print_error(
 			"Couldn't update [b]%s[/b] with new voices array." % popochiu_character.script_name
 		)
@@ -399,12 +402,12 @@ func _move_settings_to_project_settings() -> Completion:
 	if FileAccess.file_exists(GAME_INVENTORY_BAR_PATH):
 		var inventory_bar: Control = load(GAME_INVENTORY_BAR_PATH).instantiate()
 		inventory_bar.always_visible = old_settings.inventory_always_visible
-		PopochiuEditorHelper.pack_scene(inventory_bar)
+		PopochiuSceneHelper.pack_scene(inventory_bar)
 	
 	if FileAccess.file_exists(GAME_SETTINGS_BAR_PATH):
 		var settings_bar: PanelContainer = load(GAME_SETTINGS_BAR_PATH).instantiate()
 		settings_bar.always_visible = old_settings.toolbar_always_visible
-		PopochiuEditorHelper.pack_scene(settings_bar)
+		PopochiuSceneHelper.pack_scene(settings_bar)
 	
 	# Remove the old [popochiu_settings.tres]
 	if DirAccess.remove_absolute(old_settings_file) != OK:
@@ -443,7 +446,7 @@ func _update_dialog_menu() -> Completion:
 		opt.owner = null
 		opt.free()
 	
-	var done := PopochiuEditorHelper.pack_scene(game_dialog_menu)
+	var done := PopochiuSceneHelper.pack_scene(game_dialog_menu)
 	if done != OK:
 		PopochiuUtils.print_error(
 			"Couldn't update PopochiuDialogMenuOption reference in PopochiuDialogMenu"
@@ -453,7 +456,7 @@ func _update_dialog_menu() -> Completion:
 	# Update the dependency to [PopochiuDialogMenuOption] in the game's graphic interface scene
 	var game_gui: PopochiuGraphicInterface = load(PopochiuResources.GUI_GAME_SCENE).instantiate()
 	game_gui.get_node("DialogMenu").option_scene = game_dialog_menu_option
-	done = PopochiuEditorHelper.pack_scene(game_gui)
+	done = PopochiuSceneHelper.pack_scene(game_gui)
 	if done != OK:
 		PopochiuUtils.print_error(
 			"Couldn't update PopochiuDialogMenuOption reference in PopochiuGraphicInterface"
@@ -512,7 +515,7 @@ func _update_simple_click_settings_bar() -> Completion:
 	# Assign the options to the component in the game's graphic interface component and save the
 	# SettingsBat scene
 	dialog_speed_button.speed_options = speed_options
-	var scene_updated := PopochiuEditorHelper.pack_scene(game_settings_bar)
+	var scene_updated := PopochiuSceneHelper.pack_scene(game_settings_bar)
 	
 	return Completion.DONE if scene_updated == OK else Completion.FAILED
 
@@ -563,7 +566,7 @@ func _remove_helper_nodes_in(scene_path: String) -> bool:
 		_remove_node(popochiu_clickable, "DialogPos")
 		was_scene_updated = true
 	
-	if was_scene_updated and PopochiuEditorHelper.pack_scene(popochiu_clickable, scene_path) != OK:
+	if was_scene_updated and PopochiuSceneHelper.pack_scene(popochiu_clickable, scene_path) != OK:
 			PopochiuUtils.print_error(
 				"Couldn't remove helper nodes in [b]%s[/b]." % popochiu_clickable.script_name
 			)
@@ -625,7 +628,7 @@ func _replace_deprecated() -> Completion:
 ## and [member PopochiuRoom.height] properties.
 func _update_rooms_sizes() -> Completion:
 	var any_room_updated := PopochiuUtils.any_exhaustive(
-		PopochiuEditorHelper.get_rooms(), _update_room_size
+		PopochiuEditorTypesHelper.get_rooms(), _update_room_size
 	)
 	
 	_reload_needed = any_room_updated
@@ -661,7 +664,7 @@ func _update_room_size(popochiu_room: PopochiuRoom) -> bool:
 	
 	popochiu_room.height = maxi(height, viewport_height)
 	
-	if PopochiuEditorHelper.pack_scene(popochiu_room) != OK:
+	if PopochiuSceneHelper.pack_scene(popochiu_room) != OK:
 		PopochiuUtils.print_error(
 			"Migration 2: Couldn't update the [code]width[/code] and [code]height[/code] of" +\
 			" [b]%s[/b] room." % popochiu_room.script_name

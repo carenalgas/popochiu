@@ -80,7 +80,7 @@ func _remove_non_used_components() -> Completion:
 	for node: Control in nodes_to_remove:
 		node.owner = null
 		node.queue_free()
-	await PopochiuEditorHelper.frame_processed()
+	await PopochiuEditorUIHelper.frame_processed()
 	
 	return Completion.DONE
 
@@ -105,7 +105,7 @@ func _add_new_components() -> Completion:
 	_gui_scene.get_node("Popups").move_child(component_scene, 0)
 	
 	# Save the GUI scene with all the changes made by this and previous steps
-	PopochiuEditorHelper.pack_scene(_gui_scene, PopochiuResources.GUI_GAME_SCENE)
+	PopochiuSceneHelper.pack_scene(_gui_scene, PopochiuResources.GUI_GAME_SCENE)
 	return Completion.DONE
 
 

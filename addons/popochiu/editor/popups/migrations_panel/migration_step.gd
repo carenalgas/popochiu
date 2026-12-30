@@ -8,9 +8,9 @@ extends HBoxContainer
 
 #region Godot ######################################################################################
 func _ready() -> void:
-	PopochiuEditorHelper.override_font(description, "normal_font", "output_source")
-	PopochiuEditorHelper.override_font(description, "bold_font", "output_source_bold")
-	PopochiuEditorHelper.override_font(description, "italics_font", "output_source_italic")
+	PopochiuEditorUIHelper.override_font(description, "normal_font", "output_source")
+	PopochiuEditorUIHelper.override_font(description, "bold_font", "output_source_bold")
+	PopochiuEditorUIHelper.override_font(description, "italics_font", "output_source_italic")
 	progress.hide()
 
 
@@ -22,7 +22,7 @@ func start() -> void:
 	progress.visible = true
 	while progress.visible:
 		progress.texture = get_theme_icon("Progress%d" % idx, "EditorIcons")
-		await PopochiuEditorHelper.secs_passed(0.1)
+		await PopochiuEditorUIHelper.secs_passed(0.1)
 		
 		idx = wrapi(idx + 1, 1, 9)
 

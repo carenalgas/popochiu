@@ -73,21 +73,21 @@ func _set_context_toolbar_transparent() -> void:
 
 
 func _sync_polygon_toolbar_state() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.INTERACTION_POLYGON,
 		btn_interaction_polygon.button_pressed
 	)
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.OBSTACLE_POLYGON,
 		btn_obstacle_polygon.button_pressed
 	)
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.WALKABLE_AREA_POLYGON,
 		btn_walkable_area_polygon.button_pressed
 	)
 	_update_passive_scope_button_visuals()
-	PopochiuEditorHelper.signal_bus.gizmo_passive_scope_changed.emit(_passive_scope)
-	PopochiuEditorHelper.signal_bus.gizmo_walkable_passive_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_passive_scope_changed.emit(_passive_scope)
+	PopochiuSignalBus.get_instance().gizmo_walkable_passive_visibility_changed.emit(
 		btn_walkable_area_polygon.button_pressed
 	)
 
@@ -96,35 +96,35 @@ func _sync_polygon_toolbar_state() -> void:
 
 #region Signals ####################################################################################
 func _toggle_markers_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.MARKER_POS,
 		btn_markers.button_pressed
 	)
 
 
 func _toggle_baseline_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.BASELINE,
 		btn_baseline.button_pressed
 	)
 
 
 func _toggle_walk_to_point_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.WALK_TO_POINT,
 		btn_walk_to_point.button_pressed
 	)
 
 
 func _toggle_look_at_point_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.LOOK_AT_POINT,
 		btn_look_at_point.button_pressed
 	)
 
 
 func _toggle_dialog_pos_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.DIALOG_POS,
 		btn_dialog_pos.button_pressed
 	)
@@ -135,7 +135,7 @@ func _toggle_dialog_pos_visibility() -> void:
 # We also toggle WALKABLE_AREA_POLYGON because for PopochiuWalkableArea objects
 # the perimeter polygon is categorised as WALKABLE_AREA internally.
 func _toggle_interaction_polygon_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.INTERACTION_POLYGON,
 		btn_interaction_polygon.button_pressed
 	)
@@ -143,7 +143,7 @@ func _toggle_interaction_polygon_visibility() -> void:
 
 # Toggle the obstacle polygon gizmo visibility via the signal bus.
 func _toggle_obstacle_polygon_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.OBSTACLE_POLYGON,
 		btn_obstacle_polygon.button_pressed
 	)
@@ -158,18 +158,18 @@ func _toggle_passive_scope() -> void:
 		_passive_scope = PopochiuGizmoPlugin.PASSIVE_SCOPE_SELECTED
 
 	_update_passive_scope_button_visuals()
-	PopochiuEditorHelper.signal_bus.gizmo_passive_scope_changed.emit(_passive_scope)
+	PopochiuSignalBus.get_instance().gizmo_passive_scope_changed.emit(_passive_scope)
 
 
 # Toggle the walkable area polygon visibility via the signal bus. This is
 # a separate setting from the main visibility settings, since it affects the
 # visibility of passive gizmos that are not directly tied to the selected object.
 func _toggle_walkable_area_polygon_visibility() -> void:
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.WALKABLE_AREA_POLYGON,
 		btn_walkable_area_polygon.button_pressed
 	)
-	PopochiuEditorHelper.signal_bus.gizmo_walkable_passive_visibility_changed.emit(
+	PopochiuSignalBus.get_instance().gizmo_walkable_passive_visibility_changed.emit(
 		btn_walkable_area_polygon.button_pressed
 	)
 
@@ -197,7 +197,7 @@ func _on_selection_changed() -> void:
 
 	# Make sure this function works only if the user is editing a
 	# supported scene.
-	if not PopochiuEditorHelper.is_popochiu_object(
+	if not PopochiuEditorTypesHelper.is_popochiu_object(
 		EditorInterface.get_edited_scene_root()
 	):
 		hide()
@@ -221,7 +221,7 @@ func _on_selection_changed() -> void:
 	# Identify which PopochiuClickable or room object we are working on
 	if EditorInterface.get_selection().get_selected_nodes().size() >= 1:
 		var selected_node: Node = EditorInterface.get_selection().get_selected_nodes()[0]
-		if PopochiuEditorHelper.is_popochiu_room_object(selected_node):
+		if PopochiuEditorTypesHelper.is_popochiu_room_object(selected_node):
 			_active_popochiu_object = selected_node
 		elif selected_node is PopochiuRoom:
 			# The room root itself is selected: no specific object
@@ -368,9 +368,9 @@ func _set_buttons_visibility() -> void:
 
 	# If we are not in a room and we are not editing a Popochiu object, nothing to do
 	if not (
-		PopochiuEditorHelper.is_popochiu_room_object(_active_popochiu_object)
-		or PopochiuEditorHelper.is_editing_room()
-		or PopochiuEditorHelper.is_editing_character()
+		PopochiuEditorTypesHelper.is_popochiu_room_object(_active_popochiu_object)
+		or PopochiuEditorTypesHelper.is_editing_room()
+		or PopochiuEditorTypesHelper.is_editing_character()
 	):
 		return
 
@@ -381,10 +381,10 @@ func _set_buttons_visibility() -> void:
 	# in a room scene. Same when the scene is a character scene.
 	if (
 		(
-			PopochiuEditorHelper.is_editing_room()
-			and PopochiuEditorHelper.is_popochiu_room_object(_active_popochiu_object)
+			PopochiuEditorTypesHelper.is_editing_room()
+			and PopochiuEditorTypesHelper.is_popochiu_room_object(_active_popochiu_object)
 		)
-		or PopochiuEditorHelper.is_editing_character()
+		or PopochiuEditorTypesHelper.is_editing_character()
 	):
 		btn_interaction_polygon.show()
 
@@ -394,24 +394,24 @@ func _set_buttons_visibility() -> void:
 	# have no sprite to trace.
 	if (
 		(
-			PopochiuEditorHelper.is_editing_room()
-			and PopochiuEditorHelper.is_prop(_active_popochiu_object)
+			PopochiuEditorTypesHelper.is_editing_room()
+			and PopochiuEditorTypesHelper.is_prop(_active_popochiu_object)
 		)
-		or PopochiuEditorHelper.is_editing_character()
+		or PopochiuEditorTypesHelper.is_editing_character()
 	):
 		btn_trace_interaction_polygon.show()
 
 	# Exception: in a room scene with a character selected,
 	# we don't show the interaction polygon button.
 	if (
-		PopochiuEditorHelper.is_editing_room()
-		and PopochiuEditorHelper.is_character(_active_popochiu_object)
+		PopochiuEditorTypesHelper.is_editing_room()
+		and PopochiuEditorTypesHelper.is_character(_active_popochiu_object)
 	):
 		btn_interaction_polygon.hide()
 		btn_trace_interaction_polygon.hide()
 
 	# If we are in a room scene...
-	if PopochiuEditorHelper.is_editing_room():
+	if PopochiuEditorTypesHelper.is_editing_room():
 		# We always show the markers button
 		btn_markers.show()
 		# Scope control appears only if interaction or obstacle overlays are enabled
@@ -443,7 +443,7 @@ func _set_buttons_visibility() -> void:
 
 	# If we are in a Character scene, show polygon, obstacle polygon and dialogpos
 	# gizmo buttons.
-	elif PopochiuEditorHelper.is_editing_character():
+	elif PopochiuEditorTypesHelper.is_editing_character():
 		btn_dialog_pos.show()
 		btn_obstacle_polygon.show()
 

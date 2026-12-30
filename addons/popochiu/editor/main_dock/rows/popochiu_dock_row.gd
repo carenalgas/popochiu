@@ -184,9 +184,9 @@ func remove_from_core(item: TreeItem, should_save_and_delete := true) -> void:
 	if is_open_scene:
 		# open_scene_from_path() only focuses an already-open tab, then close_scene() closes it.
 		EditorInterface.open_scene_from_path(open_scene_path)
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 		EditorInterface.close_scene()
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 	
 	# Check if the files should be deleted in the file system
 	if delete_files:

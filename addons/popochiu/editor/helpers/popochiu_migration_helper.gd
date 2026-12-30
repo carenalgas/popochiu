@@ -89,7 +89,7 @@ static func execute_migration_steps(migration: PopochiuMigration, steps: Array) 
 		PopochiuUtils.print_error(
 			"No steps to execute for Migration %d" % migration.get_version()
 		)
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 		return false
 	
 	var idx := 0

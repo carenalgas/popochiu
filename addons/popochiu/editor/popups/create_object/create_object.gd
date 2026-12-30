@@ -50,9 +50,9 @@ func _set_info_text() -> void:
 
 #region Public #####################################################################################
 func on_about_to_popup() -> void:
-	PopochiuEditorHelper.override_font(info, "normal_font", "main")
-	PopochiuEditorHelper.override_font(info, "bold_font", "bold")
-	PopochiuEditorHelper.override_font(info, "mono_font", "source")
+	PopochiuEditorUIHelper.override_font(info, "normal_font", "main")
+	PopochiuEditorUIHelper.override_font(info, "bold_font", "bold")
+	PopochiuEditorUIHelper.override_font(info, "mono_font", "source")
 	
 	error_icon.texture = get_theme_icon("StatusError", "EditorIcons")
 	error_feedback.add_theme_color_override("font_color", get_theme_color("error_color", "Editor"))
@@ -69,7 +69,7 @@ func create() -> void:
 	if not created_object or not is_instance_valid(created_object):
 		return
 	
-	# Fix #481: Scan the filesystem directly instead of using the PopochiuEditorHelper function
+	# Fix #481: Scan the filesystem directly instead of using the helper function
 	# because it was being cancelled due to a script reload.
 	EditorInterface.get_resource_filesystem().scan.call_deferred()
 	await EditorInterface.get_resource_filesystem().filesystem_changed
