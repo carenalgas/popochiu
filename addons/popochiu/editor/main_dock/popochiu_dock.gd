@@ -16,7 +16,7 @@ signal move_folders_pressed
 
 #region Godot ######################################################################################
 func _ready() -> void:
-	version.text = "v" + PopochiuProject.get_version()
+	version.text = "v" + PopochiuEditorServices.project.get_version()
 	btn_setup.icon = get_theme_icon("Edit", "EditorIcons")
 	btn_docs.icon = get_theme_icon("HelpSearch", "EditorIcons")
 	

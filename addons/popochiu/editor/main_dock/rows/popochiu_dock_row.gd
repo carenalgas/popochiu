@@ -221,7 +221,7 @@ func add_to_core(item: TreeItem) -> void:
 		return
 	
 	# Add the object to its corresponding singleton
-	PopochiuProject.update_autoloads(true)
+	PopochiuEditorServices.project.update_autoloads(true)
 	
 	dock.set_dimmed(item, false)
 	data.in_core = true

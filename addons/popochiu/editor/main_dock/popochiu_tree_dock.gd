@@ -588,7 +588,7 @@ func _delete_audio_cue_in_data(audio_cue: AudioCue) -> bool:
 			return false
 		
 		# Fix #59 : remove the AudioCue from the A singleton
-		PopochiuProject.remove_audio_autoload(
+		PopochiuEditorServices.project.remove_audio_autoload(
 			cue_group, audio_cue.resource_name, audio_cue.resource_path
 		)
 		break

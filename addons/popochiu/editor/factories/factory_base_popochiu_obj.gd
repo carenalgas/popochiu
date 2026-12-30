@@ -190,7 +190,7 @@ func _add_resource_to_popochiu() -> void:
 	# Add the object to the proper singleton
 	# NOTE: We could improve this by ONLY updating the autoloads for the specific type of the created
 	# object (instead of trying to update everything each time)
-	PopochiuProject.update_autoloads(true)
+	PopochiuEditorServices.project.update_autoloads(true)
 
 	# Register the script for translation template generation
 	_register_in_pot_files()

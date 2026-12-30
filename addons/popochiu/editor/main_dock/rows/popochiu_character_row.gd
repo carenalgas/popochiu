@@ -81,7 +81,7 @@ func on_menu_item_selected(item: TreeItem, id: int) -> void:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuProject.remove_autoload_obj(PopochiuProject.C_SNGL, name)
+	PopochiuEditorServices.project.remove_autoload_obj(PopochiuProject.C_SNGL, name)
 	PopochiuData.erase_data_value("characters", name)
 
 	# Drop the PC reference when the removed character was the Player-controlled Character.

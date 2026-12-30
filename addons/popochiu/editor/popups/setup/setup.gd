@@ -262,7 +262,7 @@ func on_about_to_popup() -> void:
 	if parent is ConfirmationDialog:
 		_dialog_ok_button = parent.get_ok_button()
 		# Update button label based on setup state.
-		_dialog_ok_button.text = "Update" if PopochiuProject.is_setup_done() else "Create"
+		_dialog_ok_button.text = "Update" if PopochiuEditorServices.project.is_setup_done() else "Create"
 		# Initialize the OK button state.
 		_update_dialog_ok_button()
 
@@ -302,7 +302,7 @@ func define_content() -> void:
 
 	# Games that have been already setup in wizard mode need this
 	# to properly set buttons status when the popup gets open by the user.
-	if PopochiuProject.is_setup_done() and _current_mode == SetupMode.WIZARD:
+	if PopochiuEditorServices.project.is_setup_done() and _current_mode == SetupMode.WIZARD:
 		# Ensure wizard starts at step 0 and navigation is properly updated.
 		wizard_steps.current_tab = 0
 		_update_navigation()
@@ -321,7 +321,7 @@ func define_content() -> void:
 
 	# Ensure both wizard and custom GUI elements are populated with templates
 	# For existing games, always populate wizard buttons; for new games, only if game type is selected
-	if game_type_button_group.get_pressed_button() != null or PopochiuProject.is_setup_done():
+	if game_type_button_group.get_pressed_button() != null or PopochiuEditorServices.project.is_setup_done():
 		_populate_wizard_gui_buttons()
 	_populate_custom_gui_dropdown()
 
@@ -419,7 +419,7 @@ func _restore_from_settings() -> void:
 		opt_game_type.selected = 0 # Custom (index 0 in dropdown)
 
 	# Set wizard selections based on current settings (only for existing games)
-	if PopochiuProject.is_setup_done():
+	if PopochiuEditorServices.project.is_setup_done():
 		_populate_wizard_from_settings(
 			Vector2i(game_width, game_height), Vector2i(test_width, test_height), is_pixel_art
 		)
@@ -1058,7 +1058,7 @@ func _get_template_name_from_path(gui_path: String) -> String:
 # Handle GUI template copying based on setup state and user preferences
 func _handle_gui_template_copying(template_name: String) -> void:
 	# First setup: always copy the template and mark setup as complete
-	if not PopochiuProject.is_setup_done() or not PopochiuProject.is_gui_set():
+	if not PopochiuEditorServices.project.is_setup_done() or not PopochiuEditorServices.project.is_gui_set():
 		PopochiuData.set_data_value("setup", "done", true)
 		await _copy_template(template_name)
 		return
@@ -1391,7 +1391,7 @@ func _on_custom_game_ui_changed(index: int) -> void:
 		return
 
 	# Show confirmation for template change only if there's an existing GUI to override
-	if PopochiuProject.is_setup_done():
+	if PopochiuEditorServices.project.is_setup_done():
 		_show_template_change_confirmation(new_template_name)
 
 	_update_custom_gui_tooltip()
@@ -1475,7 +1475,7 @@ func _on_wizard_gui_selected(btn: Button) -> void:
 		return
 
 	# Show confirmation for template change only if there's an existing GUI to override
-	if PopochiuProject.is_setup_done():
+	if PopochiuEditorServices.project.is_setup_done():
 		_show_template_change_confirmation(new_template_name)
 
 	# Update tooltip

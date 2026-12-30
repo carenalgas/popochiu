@@ -265,7 +265,7 @@ func _delete_rows_without_audio_cue() -> void:
 					remove_item(item)
 				
 				# Fix #59 : remove the AudioCue from the A singleton
-				PopochiuProject.remove_audio_autoload(group, audio_cue_name, resource_path)
+				PopochiuEditorServices.project.remove_audio_autoload(group, audio_cue_name, resource_path)
 				return false
 		)
 		
@@ -432,7 +432,7 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 	ac.audio = stream
 	# The resource name becomes the variable name in the A autoload script, so it has to
 	# be a valid identifier even when the developers name the audio files freely (#539)
-	ac.resource_name = PopochiuProject.get_valid_identifier(cue_name)
+	ac.resource_name = PopochiuEditorServices.project.get_valid_identifier(cue_name)
 	var error: int = ResourceSaver.save(ac, "%s/%s" % [path.get_base_dir(), cue_file_name])
 	assert(error == OK, "[Popochiu] Couldn't create PopochiuAudioCue: %s" % cue_file_name)
 	
@@ -465,7 +465,7 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 	await PopochiuEditorUIHelper.secs_passed(0.1)
 	
 	# Add the AudioCue to the A singleton
-	PopochiuProject.update_autoloads(true)
+	PopochiuEditorServices.project.update_autoloads(true)
 	
 	# Check if the AudioCue was created when assigning the audio file from the "Not assigned" group
 	if is_instance_valid(audio_item):
@@ -579,7 +579,7 @@ func _remove_from_popochiu(item: TreeItem) -> void:
 			PopochiuData.set_data_value("audio", cue_group, group_data)
 	
 	# Remove the AudioCue from the A singleton
-	PopochiuProject.remove_audio_autoload(
+	PopochiuEditorServices.project.remove_audio_autoload(
 		cue_group, item.get_text(COL_TEXT), audio_cue.resource_path
 	)
 	

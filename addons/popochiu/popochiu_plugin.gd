@@ -36,7 +36,7 @@ func _get_plugin_name():
 
 func _init():
 	if Engine.is_editor_hint():
-		_is_first_install = PopochiuProject.init_file_structure()
+		_is_first_install = PopochiuEditorServices.project.init_file_structure()
 	
 	# Load Popochiu singletons
 	add_autoload_singleton("Globals", PopochiuProject.GLOBALS_SNGL)
@@ -216,12 +216,12 @@ func _on_dock_ready() -> void:
 	else:
 		dock.check_open_scenes()
 	
-	PopochiuProject.create_auto_loads()
-	PopochiuProject.update_autoloads(true)
+	PopochiuEditorServices.project.create_auto_loads()
+	PopochiuEditorServices.project.update_autoloads(true)
 	_editor_file_system.scan_sources()
 	dock.fill_data()
 	
-	if not PopochiuProject.is_setup_done() or not PopochiuProject.is_gui_set():
+	if not PopochiuEditorServices.project.is_setup_done() or not PopochiuEditorServices.project.is_gui_set():
 		PopochiuEditorUIHelper.show_setup()
 	
 	if not EditorInterface.is_plugin_enabled("popochiu/editor/gizmos"):

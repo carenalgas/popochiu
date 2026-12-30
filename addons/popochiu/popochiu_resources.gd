@@ -93,27 +93,27 @@ const TRANSITION_LAYER_CUSTOM_ANIMLIB = PopochiuData.TRANSITION_LAYER_CUSTOM_ANI
 
 #region Public #####################################################################################
 static func get_valid_identifier(text: String) -> String:
-	return PopochiuProject.get_valid_identifier(text)
+	return PopochiuEditorServices.project.get_valid_identifier(text)
 
 
 static func init_file_structure() -> bool:
-	return PopochiuProject.init_file_structure()
+	return PopochiuEditorServices.project.init_file_structure()
 
 
 static func create_auto_loads() -> void:
-	PopochiuProject.create_auto_loads()
+	PopochiuEditorServices.project.create_auto_loads()
 
 
 static func update_autoloads(save := false) -> void:
-	PopochiuProject.update_autoloads(save)
+	PopochiuEditorServices.project.update_autoloads(save)
 
 
 static func remove_autoload_obj(id: String, script_name: String) -> void:
-	PopochiuProject.remove_autoload_obj(id, script_name)
+	PopochiuEditorServices.project.remove_autoload_obj(id, script_name)
 
 
 static func remove_audio_autoload(type: String, var_name: String, path: String) -> void:
-	PopochiuProject.remove_audio_autoload(type, var_name, path)
+	PopochiuEditorServices.project.remove_audio_autoload(type, var_name, path)
 
 
 static func get_data_cfg() -> ConfigFile:
@@ -175,19 +175,19 @@ static func get_section_keys(section: String) -> Array:
 
 
 static func get_plugin_cfg() -> ConfigFile:
-	return PopochiuProject.get_plugin_cfg()
+	return PopochiuEditorServices.project.get_plugin_cfg()
 
 
 static func get_version() -> String:
-	return PopochiuProject.get_version()
+	return PopochiuEditorServices.project.get_version()
 
 
 static func is_setup_done() -> bool:
-	return PopochiuProject.is_setup_done()
+	return PopochiuEditorServices.project.is_setup_done()
 
 
 static func is_gui_set() -> bool:
-	return PopochiuProject.is_gui_set()
+	return PopochiuEditorServices.project.is_gui_set()
 
 
 #endregion

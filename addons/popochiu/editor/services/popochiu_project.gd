@@ -136,7 +136,7 @@ const VAR_AUDIO_CUE_MUSIC = "var %s: AudioCueMusic = load(\"%s\")\n"
 ## that is not a letter, a digit or an underscore becomes an underscore, and a leading digit
 ## gets an underscore in front of it. Used when generating the autoload scripts whose variables
 ## derive from names the developers may type freely.
-static func get_valid_identifier(text: String) -> String:
+func get_valid_identifier(text: String) -> String:
 	var regex := RegEx.new()
 	regex.compile("[^a-z0-9_]")
 	var sanitized: String = regex.sub(text.to_lower(), "_", true)
@@ -148,7 +148,7 @@ static func get_valid_identifier(text: String) -> String:
 
 
 # Verify if the folders (where Popochiu's objects will be) exists
-static func init_file_structure() -> bool:
+func init_file_structure() -> bool:
 	var is_first_install := !DirAccess.dir_exists_absolute(PopochiuData.GAME_PATH)
 
 	# Create the folders that does not exist
@@ -211,7 +211,7 @@ static func init_file_structure() -> bool:
 	return is_first_install
 
 
-static func create_auto_loads() -> void:
+func create_auto_loads() -> void:
 	for key: String in SNGL_SETUP:
 		if not FileAccess.file_exists(key):
 			var file := FileAccess.open(key, FileAccess.WRITE)
@@ -224,7 +224,7 @@ static func create_auto_loads() -> void:
 		file.close()
 
 
-static func update_autoloads(save := false) -> void:
+func update_autoloads(save := false) -> void:
 	# ---- Update autoload files -------------------------------------------------------------------
 	for id: String in SNGL_SETUP:
 		if FileAccess.file_exists(id):
@@ -338,7 +338,7 @@ static func update_autoloads(save := false) -> void:
 		ResourceSaver.call_deferred("save", cue.resource_path, cue)
 
 
-static func remove_autoload_obj(id: String, script_name: String) -> void:
+func remove_autoload_obj(id: String, script_name: String) -> void:
 	var sngl_setup: Dictionary = SNGL_SETUP[id]
 	var snake_name := script_name.to_snake_case()
 	var class_path: String = sngl_setup["class"] % [snake_name, snake_name]
@@ -353,7 +353,7 @@ static func remove_autoload_obj(id: String, script_name: String) -> void:
 	ResourceSaver.save(s, id)
 
 
-static func remove_audio_autoload(type: String, var_name: String, path: String) -> void:
+func remove_audio_autoload(type: String, var_name: String, path: String) -> void:
 	var s: Script = load(A_SNGL)
 	var code := s.source_code
 
@@ -366,7 +366,7 @@ static func remove_audio_autoload(type: String, var_name: String, path: String) 
 	ResourceSaver.save(s, A_SNGL)
 
 
-static func get_plugin_cfg() -> ConfigFile:
+func get_plugin_cfg() -> ConfigFile:
 	var config := ConfigFile.new()
 	var err: int = config.load(CFG)
 
@@ -377,15 +377,15 @@ static func get_plugin_cfg() -> ConfigFile:
 	return null
 
 
-static func get_version() -> String:
+func get_version() -> String:
 	return get_plugin_cfg().get_value("plugin", "version")
 
 
-static func is_setup_done() -> bool:
+func is_setup_done() -> bool:
 	return PopochiuData.get_data_value("setup", "done", false)
 
 
-static func is_gui_set() -> bool:
+func is_gui_set() -> bool:
 	return (
 		!PopochiuData.get_data_value("ui", "template", "").is_empty()
 		and DirAccess.dir_exists_absolute(PopochiuData.GUI_GAME_FOLDER)
@@ -395,13 +395,13 @@ static func is_gui_set() -> bool:
 #endregion
 
 #region Private ####################################################################################
-static func _create_empty_file(path):
+func _create_empty_file(path):
 	var file = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("")
 	file.close()
 
 
-static func _get_directories() -> Dictionary:
+func _get_directories() -> Dictionary:
 	return {
 		BASE = PopochiuData.GAME_PATH,
 		AUTOLOADS = PopochiuData.GAME_PATH + "/autoloads/",

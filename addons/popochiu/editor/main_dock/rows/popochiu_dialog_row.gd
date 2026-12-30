@@ -37,7 +37,7 @@ func create_row(resource: Variant) -> TreeItem:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuProject.remove_autoload_obj(PopochiuProject.D_SNGL, name)
+	PopochiuEditorServices.project.remove_autoload_obj(PopochiuProject.D_SNGL, name)
 	PopochiuData.erase_data_value("dialogs", name)
 
 

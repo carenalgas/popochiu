@@ -99,7 +99,7 @@ func on_button_clicked(item: TreeItem, id: int) -> void:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuProject.remove_autoload_obj(PopochiuProject.R_SNGL, name)
+	PopochiuEditorServices.project.remove_autoload_obj(PopochiuProject.R_SNGL, name)
 	PopochiuData.erase_data_value("rooms", name)
 
 

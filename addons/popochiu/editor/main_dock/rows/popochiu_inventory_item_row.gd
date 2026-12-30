@@ -96,7 +96,7 @@ func on_menu_item_selected(item: TreeItem, id: int) -> void:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuProject.remove_autoload_obj(PopochiuProject.I_SNGL, name)
+	PopochiuEditorServices.project.remove_autoload_obj(PopochiuProject.I_SNGL, name)
 	PopochiuData.erase_data_value("inventory_items", name)
 
 
