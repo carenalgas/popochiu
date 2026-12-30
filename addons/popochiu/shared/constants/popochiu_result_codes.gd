@@ -86,4 +86,4 @@ static func get_error_message(code: int) -> String:
 			return "Animation play mode unknown"
 		# Generic error message
 		_:
-			return "An error occurred. Unknown result code %d" % code
+			return "An error occurred. Unknown result code %d." % code
