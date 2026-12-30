@@ -50,12 +50,12 @@ static func do_migrations() -> void:
 	migrations_popup.confirmed.connect(_run_migrations)
 	migrations_popup.canceled.connect(
 		func () -> void:
-			PopochiuSignalBus.get_instance().migrations_done.emit()
+			PopochiuSignalBus.instance.migrations_done.emit()
 			migrations_popup.queue_free()
 	)
 	migrations_popup.show()
 	
-	await PopochiuSignalBus.get_instance().migrations_done
+	await PopochiuSignalBus.instance.migrations_done
 
 
 #endregion
@@ -91,7 +91,7 @@ static func _run_migrations() -> void:
 			if should_reload:
 				EditorInterface.restart_editor(false)
 			else:
-				PopochiuSignalBus.get_instance().migrations_done.emit()
+				PopochiuSignalBus.instance.migrations_done.emit()
 				migrations_popup.queue_free()
 	)
 

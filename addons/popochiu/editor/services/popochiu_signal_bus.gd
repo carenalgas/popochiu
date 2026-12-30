@@ -1,9 +1,10 @@
+@tool
 class_name PopochiuSignalBus
 extends RefCounted
 # Editor event bus: connects and emits plugin-wide signals between editor components.
 # Editor-only; owns signal declarations, not editor state.
 
-static var _instance: PopochiuSignalBus
+static var instance: PopochiuSignalBus
 
 signal main_scene_changed(scene_path: String)
 signal pc_changed(script_name: String)
@@ -18,8 +19,5 @@ signal scene_changed(scene_root: Node)
 signal scene_closed(filepath: String)
 
 
-static func get_instance() -> PopochiuSignalBus:
-	if _instance == null:
-		_instance = PopochiuSignalBus.new()
-
-	return _instance
+static func _static_init() -> void:
+	instance = PopochiuSignalBus.new()

@@ -24,7 +24,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 func set_main(item: TreeItem, value: bool) -> void:
 	if value:
 		# Call this first since the favs will be cleared
-		PopochiuSignalBus.get_instance().main_scene_changed.emit(
+		PopochiuSignalBus.instance.main_scene_changed.emit(
 			item.get_metadata(dock.COL_TEXT).path
 		)
 	

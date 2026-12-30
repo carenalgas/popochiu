@@ -37,9 +37,9 @@ func _ready() -> void:
 	create_clicked.connect(_on_create_clicked)
 	
 	# Connect to helper signals
-	PopochiuSignalBus.get_instance().main_scene_changed.connect(_set_main_scene)
-	PopochiuSignalBus.get_instance().pc_changed.connect(_set_pc)
-	PopochiuSignalBus.get_instance().main_object_added.connect(_add_to_list)
+	PopochiuSignalBus.instance.main_scene_changed.connect(_set_main_scene)
+	PopochiuSignalBus.instance.pc_changed.connect(_set_pc)
+	PopochiuSignalBus.instance.main_object_added.connect(_add_to_list)
 
 
 #endregion

@@ -196,7 +196,7 @@ func _add_resource_to_popochiu() -> void:
 	_register_in_pot_files()
 
 	# Update the related list in the dock
-	PopochiuSignalBus.get_instance().main_object_added.emit(_type, _pascal_name)
+	PopochiuSignalBus.instance.main_object_added.emit(_type, _pascal_name)
 
 
 func _register_in_pot_files() -> void:

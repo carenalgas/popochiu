@@ -546,7 +546,7 @@ func _delete_files(dir: EditorFileSystemDirectory) -> int:
 	
 	# Delete the rows of audio files and the deleted AudioCues in the Audio tab
 	if not deleted_audios.is_empty():
-		PopochiuSignalBus.get_instance().audio_cues_deleted.emit(deleted_audios)
+		PopochiuSignalBus.instance.audio_cues_deleted.emit(deleted_audios)
 	
 	# Remove extra files (like .import)
 	for file_name: String in DirAccess.get_files_at(dir.get_path()):
