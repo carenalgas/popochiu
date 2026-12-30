@@ -28,7 +28,7 @@ func _do_migration() -> bool:
 ## Update all rooms' Marker2D nodes to be invisible
 func _update_markers_in_rooms() -> Completion:
     var any_room_updated := PopochiuUtils.any_exhaustive(
-        PopochiuEditorHelper.get_rooms(), _update_room
+        PopochiuEditorTypesHelper.get_rooms(), _update_room
     )
 
     _reload_needed = any_room_updated
@@ -54,7 +54,7 @@ func _update_room(popochiu_room: PopochiuRoom) -> bool:
             )
     
     # Save the scene if changes were made
-    if changed and PopochiuEditorHelper.pack_scene(popochiu_room) != OK:
+    if changed and PopochiuSceneHelper.pack_scene(popochiu_room) != OK:
         PopochiuUtils.print_error(
             "Migration %d: Couldn't update [b]%s[/b] after updating markers." %
             [VERSION, popochiu_room.script_name]

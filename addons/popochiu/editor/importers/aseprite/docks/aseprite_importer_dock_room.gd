@@ -158,7 +158,7 @@ func _on_import_pressed() -> void:
 				_animation_creator.setup_autoplay(prop.get_meta("ANIM_NAME"))
 			else:
 				# Otherwise, ensure autoplay animation is unset
-				_animation_creator.setup_autoplay(PopochiuEditorHelper.EMPTY_STRING)
+				_animation_creator.setup_autoplay("")
 
 		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
@@ -204,7 +204,7 @@ func _get_autoplay_child(children: Array) -> String:
 	for child: Dictionary in children:
 		if child.get("autoplays", false):
 			return child.get("anim_name", "")
-	return PopochiuEditorHelper.EMPTY_STRING
+	return ""
 
 
 func _customize_tag_ui(tag_row: AnimationTagRow) -> void:
@@ -264,7 +264,7 @@ func _save_prop(prop: PopochiuProp) -> int:
 
 func _get_scene_path_for_prop(prop_name: String) -> String:
 	if not is_instance_valid(target_node) or not prop_name:
-		return PopochiuEditorHelper.EMPTY_STRING
+		return ""
 
 	# In a room, props are in the "Props" node
 	var props_container := target_node.get_node_or_null("Props")
@@ -272,7 +272,7 @@ func _get_scene_path_for_prop(prop_name: String) -> String:
 		PopochiuUtils.print_warning(
 			"No Props container found in room. Are you sure this is a valid room?"
 		)
-		return PopochiuEditorHelper.EMPTY_STRING
+		return ""
 
 	# Find the prop with the matching name
 	var prop: PopochiuProp = props_container.get_node_or_null(prop_name)
@@ -281,7 +281,7 @@ func _get_scene_path_for_prop(prop_name: String) -> String:
 		PopochiuUtils.print_warning(
 			"No prop named '%s' found in room. Did you import this animation?" % prop_name
 		)
-		return PopochiuEditorHelper.EMPTY_STRING
+		return ""
 
 	return prop.scene_file_path
 
@@ -316,7 +316,7 @@ func _select_animation(tag_name: String) -> void:
 	EditorInterface.open_scene_from_path(prop_scene_path)
 
 	# Wait a frame to ensure the scene is fully loaded
-	await PopochiuEditorHelper.frame_processed()
+	await PopochiuEditorUIHelper.frame_processed()
 
 	# Get the current scene root (should be the prop now)
 	var prop_scene_root: Node = EditorInterface.get_edited_scene_root()
@@ -363,7 +363,7 @@ func _delete_animation_for_tag(tag_name: String) -> void:
 	var animation_player: AnimationPlayer = prop_scene_root.get_node_or_null("AnimationPlayer")
 	_handle_animation_in_player(anim_name, animation_player, HANDLE_ANIM_DELETE)
 
-	PopochiuEditorHelper.pack_scene(prop_scene_root)
+	PopochiuSceneHelper.pack_scene(prop_scene_root)
 
 	# Clean up the instance
 	prop_scene_root.queue_free()

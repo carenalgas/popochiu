@@ -62,7 +62,7 @@ func _enter_tree() -> void:
 	print_rich("[wave]%s[/wave]" % SYMBOL)
 	
 	# ---- Assign values to the utility script for the Editor side of the plugin -------------------
-	PopochiuEditorHelper.undo_redo = get_undo_redo()
+	PopochiuEditorUIHelper.undo_redo = get_undo_redo()
 	
 	# ---- Add custom categories to the Editor settings and Project settings -----------------------
 	PopochiuEditorSettings.initialize_editor_settings()
@@ -200,7 +200,7 @@ func _remove_input_actions() -> void:
 
 
 func _on_dock_ready() -> void:
-	PopochiuEditorHelper.dock = dock
+	PopochiuEditorUIHelper.dock = dock
 	
 	# Check if new migrations exist and run them if they do
 	await MigrationsManager.do_migrations()
@@ -222,7 +222,7 @@ func _on_dock_ready() -> void:
 	dock.fill_data()
 	
 	if not PopochiuResources.is_setup_done() or not PopochiuResources.is_gui_set():
-		PopochiuEditorHelper.show_setup()
+		PopochiuEditorUIHelper.show_setup()
 	
 	if not EditorInterface.is_plugin_enabled("popochiu/editor/gizmos"):
 		EditorInterface.set_plugin_enabled("popochiu/editor/gizmos", true)
@@ -236,11 +236,11 @@ func _on_dock_ready() -> void:
 
 
 func _on_scene_changed(scene_root: Node) -> void:
-	PopochiuEditorHelper.signal_bus.scene_changed.emit(scene_root)
+	PopochiuSignalBus.instance.scene_changed.emit(scene_root)
 
 
 func _on_scene_closed(filepath: String) -> void:
-	PopochiuEditorHelper.signal_bus.scene_closed.emit(filepath)
+	PopochiuSignalBus.instance.scene_closed.emit(filepath)
 
 
 # Connects to the script editor so opening or activating a script triggers a state check.
@@ -287,7 +287,7 @@ func _check_state_script(script: Script) -> void:
 		return
 
 	var script_path: String = script.resource_path
-	var untyped_properties := PopochiuEditorHelper.get_untyped_state_properties(script)
+	var untyped_properties := PopochiuEditorTypesHelper.get_untyped_state_properties(script)
 
 	if untyped_properties.is_empty():
 		_reported_script_issues.erase(script_path)

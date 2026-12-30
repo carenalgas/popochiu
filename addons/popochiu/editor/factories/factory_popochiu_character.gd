@@ -51,7 +51,7 @@ func create(obj_name: String, is_pc := false) -> int:
 	# ---- LOCAL CODE ------------------------------------------------------------------------------
 	# Set as PC
 	if is_pc:
-		PopochiuEditorHelper.signal_bus.pc_changed.emit(new_obj.script_name)
+		PopochiuSignalBus.instance.pc_changed.emit(new_obj.script_name)
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 	
 	return result_code

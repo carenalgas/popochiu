@@ -14,7 +14,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Characters"
 	_icon = preload("res://addons/popochiu/icons/character.svg")
 	_create_text = "Create character"
-	_popup = PopochiuEditorHelper.CREATE_CHARACTER
+	_popup = PopochiuEditorUIHelper.CREATE_CHARACTER
 	_folder_path = PopochiuResources.CHARACTERS_PATH
 	_scene_template = PopochiuResources.CHARACTERS_PATH.path_join("%s/character_%s.tscn")
 
@@ -25,7 +25,9 @@ func _init(dock: PopochiuTreeDock) -> void:
 func set_pc_item(item: TreeItem, value: bool) -> void:
 	if value:
 		# Call this first since the favs will be cleared
-		PopochiuEditorHelper.signal_bus.pc_changed.emit(item.get_metadata(dock.COL_TEXT).script_name)
+		PopochiuSignalBus.instance.pc_changed.emit(
+			item.get_metadata(dock.COL_TEXT).script_name
+		)
 	
 	dock.set_tag(item, PLAYER_ICON, value)
 	item.get_metadata(dock.COL_TEXT).is_pc = value

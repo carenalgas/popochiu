@@ -29,7 +29,7 @@ func _do_migration() -> bool:
 ## Update all rooms clickables to set a default value for the look_at_point property.
 func _update_objects_in_rooms() -> Completion:
 	var any_room_updated := PopochiuUtils.any_exhaustive(
-		PopochiuEditorHelper.get_rooms(), _update_room
+		PopochiuEditorTypesHelper.get_rooms(), _update_room
 	)
 
 	_reload_needed = any_room_updated
@@ -43,7 +43,7 @@ func _update_popochiu_clickable(popochiu_room: PopochiuRoom, clickable_type: Str
 	var changed = false
 
 	for obj: Node in popochiu_room.find_child(clickable_type).get_children():
-		if PopochiuEditorHelper.is_popochiu_clickable(obj):
+		if PopochiuEditorTypesHelper.is_clickable(obj):
 			obj.look_at_point = obj.walk_to_point + LOOK_AT_POINT_OFFSET
 			changed = true
 			PopochiuUtils.print_normal(
@@ -59,7 +59,7 @@ func _update_room(popochiu_room: PopochiuRoom) -> bool:
 	room_updated = _update_popochiu_clickable(popochiu_room, "Props") or room_updated
 	room_updated = _update_popochiu_clickable(popochiu_room, "Hotspots") or room_updated
 	
-	if room_updated and PopochiuEditorHelper.pack_scene(popochiu_room) != OK:
+	if room_updated and PopochiuSceneHelper.pack_scene(popochiu_room) != OK:
 		PopochiuUtils.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after updating clickables." %
 			[VERSION, popochiu_room.script_name]

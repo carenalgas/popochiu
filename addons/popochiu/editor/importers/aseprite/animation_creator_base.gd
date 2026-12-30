@@ -7,7 +7,7 @@ extends RefCounted
 ## from Aseprite files for different node types.
 
 # Empty string equals default "Global" animation library
-const _DEFAULT_AL = PopochiuEditorHelper.EMPTY_STRING
+const _DEFAULT_AL = ""
 # Retries to get the newly exported spritesheet imported before loading it.
 const MAX_SPRITESHEET_IMPORT_ATTEMPTS := 5
 
@@ -35,7 +35,7 @@ func init(aseprite: RefCounted, editor_file_system: EditorFileSystem = null) -> 
 
 ## Create animations from all tags in the Aseprite file.
 func create_all_animations(target_node: Node, options: Dictionary) -> int:
-	return await _create_animations(target_node, options, PopochiuEditorHelper.EMPTY_STRING)
+	return await _create_animations(target_node, options, "")
 
 
 ## Create animations from a specific Aseprite tag.
@@ -72,8 +72,8 @@ func create_group_animations(target_node: Node, group: Dictionary, options: Dict
 
 
 ## Configure autoplay based on the specified mode and context.
-func setup_autoplay(animation: String = PopochiuEditorHelper.EMPTY_STRING) -> void:
-	_player.autoplay = PopochiuEditorHelper.EMPTY_STRING  # Reset autoplay to default
+func setup_autoplay(animation: String = "") -> void:
+	_player.autoplay = ""  # Reset autoplay to default
 	if not animation.is_empty():
 		_player.autoplay = animation.to_snake_case()
 
@@ -84,7 +84,7 @@ func setup_autoplay(animation: String = PopochiuEditorHelper.EMPTY_STRING) -> vo
 #region Protected #################################################################################
 ## Main animation creation logic that handles both full-file and tag-based imports.
 func _create_animations(
-	target_node: Node, options: Dictionary, tag: String = PopochiuEditorHelper.EMPTY_STRING
+	target_node: Node, options: Dictionary, tag: String = ""
 ) -> int:
 	var result := _setup_common(target_node, options)
 	if result != PopochiuResultCodes.SUCCESS:
@@ -151,7 +151,7 @@ func _setup_texture() -> void:
 ## Get the appropriate property track path. Must be implemented by subclasses.
 func _get_frame_property_track() -> String:
 	assert(false, "_get_frame_property_track must be implemented by subclasses")
-	return PopochiuEditorHelper.EMPTY_STRING
+	return ""
 
 
 ## Get the frame key for animation. Must be implemented by subclasses.
@@ -245,7 +245,7 @@ func _finalize_spritesheet_metadata() -> void:
 			return
 
 
-func _load_spritesheet_metadata(selected_tag: String = PopochiuEditorHelper.EMPTY_STRING) -> int:
+func _load_spritesheet_metadata(selected_tag: String = "") -> int:
 	var content = await _load_spritesheet_file()
 	if typeof(content) != TYPE_DICTIONARY:
 		return content

@@ -50,7 +50,7 @@ func create(obj_name: String, set_as_main := false) -> int:
 	# Set as main room
 	# Changed _set_as_main_check.pressed to _set_as_main_check.button_pressed in order to fix #56
 	if set_as_main:
-		PopochiuEditorHelper.signal_bus.main_scene_changed.emit(_scene.scene_file_path)
+		PopochiuSignalBus.instance.main_scene_changed.emit(_scene.scene_file_path)
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 
 	return result_code

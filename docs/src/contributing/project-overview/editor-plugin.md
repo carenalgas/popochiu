@@ -110,8 +110,11 @@ The `editor/helpers` folder contains classes and functions commonly used by many
 
 Key scripts include:
 
-- `popochiu_editor_helper.gd`: A collection of static functions for handling complex and frequent tasks like opening pop-ups, managing the lifecycle of game objects (creation, deletion, updating), or interacting with the Godot editor (e.g., selecting a scene, modifying dock state).
+- `popochiu_editor_ui_helper.gd`: Static functions for opening Popochiu dialogs, running setup, selecting nodes, showing progress and the migrations panel, and other editor UI utilities.
+- `popochiu_editor_paths_helper.gd`: Static functions for filesystem scans and cleanup, path validation and function-name validation.
+- `popochiu_editor_types_helper.gd`: Static functions for classifying Popochiu nodes and editor contexts, loading project rooms, and validating saved custom-state scripts.
 - `popochiu_gui_templates_helper.gd`: Contains public methods for creating GUIs within the `game` folder from templates provided by the Engine. These methods are used by other Popochiu components like the Setup pop-up.
+- `popochiu_migration_helper.gd`: Static helpers for migration version checks and file/text updates.
 - The editor event bus lives in `editor/services/popochiu_signal_bus.gd` and implements the [Publisher-Subscriber pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) to decouple UI components in the Editor Plugin and streamline event-driven interactions.
 
     !!! tip "Detailed Example"

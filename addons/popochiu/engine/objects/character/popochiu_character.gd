@@ -63,8 +63,6 @@ signal inventory_item_removed(item: PopochiuInventoryItem, quantity: int)
 ## without being added or removed entirely.
 signal inventory_item_quantity_updated(item: PopochiuInventoryItem, old_quantity: int, new_quantity: int)
 
-## Empty string constant to perform type checks (String is not nullable in GDScript. See #381, #382).
-const EMPTY_STRING = ""
 ## Standard idle animation name.
 const STANDARD_IDLE_ANIMATION = "idle"
 ## Standard walk animation name.
@@ -175,11 +173,11 @@ var dialog_pos_override: Vector2 = Vector2.INF
 
 
 ## Stores the [member PopochiuRoom.script_name] of the previously visited [PopochiuRoom].
-var last_room := EMPTY_STRING
+var last_room := ""
 ## The suffix text to add to animation names.
-var anim_suffix := EMPTY_STRING
+var anim_suffix := ""
 ## The current emotion used by the character.
-var emotion := EMPTY_STRING
+var emotion := ""
 ##
 var scaling_region: Dictionary = {}
 ## A temporary walk speed override. When strictly greater than [code]0[/code], replaces
@@ -227,7 +225,7 @@ var _looking_dir: int = Looking.DOWN
 var _is_talking := false
 # Holds a suffixes fallback list for the animations to play.
 # Initialized to the suffixes corresponding to the DOWN direction.
-var _animation_suffixes: Array = ['_d', '_dr', '_dl', '_r', '_l', EMPTY_STRING]
+var _animation_suffixes: Array = ['_d', '_dr', '_dl', '_r', '_l', ""]
 # Holds the last PopochiuClickable that the character reached.
 var _last_reached_clickable: PopochiuClickable = null
 # Holds the animation that's currently selected in the character's AnimationPlayer.
@@ -729,7 +727,7 @@ func face_away() -> void:
 	# Calculate opposite direction: add 4 and wrap around using modulo 8
 	_looking_dir = (_looking_dir + 4) % 8
 	# Update animation suffixes for the new direction
-	_animation_suffixes = _valid_animation_suffixes[_looking_dir] + [EMPTY_STRING]
+	_animation_suffixes = _valid_animation_suffixes[_looking_dir] + [""]
 	# Wait for the idle animation to play with the new direction
 	await idle()
 
@@ -1194,13 +1192,13 @@ func face_direction(destination: Vector2) -> void:
 	# Set the animation suffixes for the current facing direction.
 	# Note that we add a fallback empty string to the list, in case the only
 	# available animation is the base one ('walk', 'talk', etc).
-	_animation_suffixes = _valid_animation_suffixes[_looking_dir] + [EMPTY_STRING]
+	_animation_suffixes = _valid_animation_suffixes[_looking_dir] + [""]
 
 
 ## Returns the [Texture] of the avatar defined for the [param emo] emotion.
 ## Returns [code]null[/code] if no avatar is found. If there is an avatar defined for the
 ## [code]""[/code] emotion, that one is returned by default.
-func get_avatar_for_emotion(emo := EMPTY_STRING) -> Texture:
+func get_avatar_for_emotion(emo := "") -> Texture:
 	var texture: Texture = null
 
 	while not texture and not avatars.is_empty():
@@ -1388,7 +1386,7 @@ func update_scale() -> void:
 ## Resets the animation prefix.
 ## Same as assigning an empty string to the prefix.
 func reset_animation_prefix() -> void:
-	animation_prefix = PopochiuEditorHelper.EMPTY_STRING
+	animation_prefix = ""
 
 
 ## Adds [param quantity] of [param item] to this character's inventory and waits until any GUI
@@ -1511,7 +1509,7 @@ func set_voices(value: Array) -> void:
 			var arr: Array[AudioCueSound] = []
 
 			voices[idx] = {
-				emotion = EMPTY_STRING,
+				emotion = "",
 				variations = arr
 			}
 		elif not value[idx].variations.is_empty():
@@ -1525,7 +1523,7 @@ func set_avatars(value: Array) -> void:
 	for idx in value.size():
 		if not value[idx]:
 			avatars[idx] = {
-				emotion = EMPTY_STRING,
+				emotion = "",
 				avatar = Texture.new(),
 			}
 
@@ -1760,10 +1758,10 @@ func _on_player_changed(old_player: PopochiuCharacter, new_player: PopochiuChara
 		_update_input_pickable()
 
 
-func _get_vo_cue(emotion := EMPTY_STRING) -> String:
+func _get_vo_cue(emotion := "") -> String:
 	for v in voices:
 		if v.emotion.to_lower() == emotion.to_lower():
-			var cue_name := EMPTY_STRING
+			var cue_name := ""
 
 			if not v.variations.is_empty():
 				if not v.has('not_played') or v.not_played.is_empty():
@@ -1776,7 +1774,7 @@ func _get_vo_cue(emotion := EMPTY_STRING) -> String:
 				cue_name = v.variations[idx].resource_name
 
 			return cue_name
-	return EMPTY_STRING
+	return ""
 
 
 func _get_valid_oriented_animation(animation_label: String) -> String:
@@ -1789,7 +1787,7 @@ func _get_valid_oriented_animation(animation_label: String) -> String:
 		if not animation_result.is_empty():
 			return animation_result
 
-	return EMPTY_STRING
+	return ""
 
 
 # Generate prioritized list of animation names to try (in order of preference)
@@ -1847,7 +1845,7 @@ func _try_animation_with_suffixes(animation_label: String) -> String:
 		if animation_player.has_animation(animation):
 			return animation
 
-	return EMPTY_STRING
+	return ""
 
 
 func _walk_to_node(node: Node2D, offset: Vector2) -> void:

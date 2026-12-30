@@ -40,7 +40,7 @@ func _add_animation_players_to_inventory_items() -> Completion:
 	dir.list_dir_begin()
 	var file_name := dir.get_next()
 	
-	while file_name != "":
+	while not file_name.is_empty():
 		if dir.current_is_dir():
 			# Fix #474: It was trying to use a Resource file instead of a PackedScene. Thanks to
 			# @idbrii for reporting the issue.
@@ -85,7 +85,7 @@ func _update_inventory_item_by_path(scene_path: String) -> bool:
 	)
 
 	# Save the scene
-	if PopochiuEditorHelper.pack_scene(item_instance) != OK:
+	if PopochiuSceneHelper.pack_scene(item_instance) != OK:
 		PopochiuUtils.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after adding AnimationPlayer." %
 			[VERSION, item_instance.script_name]

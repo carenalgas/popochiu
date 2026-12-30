@@ -11,7 +11,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Markers"
 	_icon = preload("res://addons/popochiu/icons/marker.svg")
 	_create_text = "Create marker"
-	_popup = PopochiuEditorHelper.CREATE_MARKER
+	_popup = PopochiuEditorUIHelper.CREATE_MARKER
 	_method = "get_markers"
 	_type_class = Marker2D
 	_parent_name = "Markers"

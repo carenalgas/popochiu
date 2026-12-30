@@ -3,7 +3,7 @@ class_name MigrationsManager
 extends Node
 
 static var migrations_to_execute := []
-static var migrations_panel: PopochiuEditorHelper.MigrationsPanel
+static var migrations_panel: PopochiuEditorUIHelper.MigrationsPanel
 static var migrations_popup: AcceptDialog
 
 
@@ -15,15 +15,15 @@ static func do_migrations() -> void:
 		PopochiuMigrationHelper.update_user_migration_version(
 			PopochiuMigrationHelper.get_migrations_count()
 		)
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 		return
 	
 	if not PopochiuMigrationHelper.is_migration_needed():
-		await PopochiuEditorHelper.frame_processed()
+		await PopochiuEditorUIHelper.frame_processed()
 		return
 	
-	migrations_panel = PopochiuEditorHelper.MIGRATIONS_PANEL_SCENE.instantiate()
-	migrations_popup = await PopochiuEditorHelper.show_migrations(migrations_panel)
+	migrations_panel = PopochiuEditorUIHelper.MIGRATIONS_PANEL_SCENE.instantiate()
+	migrations_popup = await PopochiuEditorUIHelper.show_migrations(migrations_panel)
 	migrations_popup.hide()
 	
 	# Get the list of migrations to apply
@@ -50,12 +50,12 @@ static func do_migrations() -> void:
 	migrations_popup.confirmed.connect(_run_migrations)
 	migrations_popup.canceled.connect(
 		func () -> void:
-			PopochiuEditorHelper.signal_bus.migrations_done.emit()
+			PopochiuSignalBus.instance.migrations_done.emit()
 			migrations_popup.queue_free()
 	)
 	migrations_popup.show()
 	
-	await PopochiuEditorHelper.signal_bus.migrations_done
+	await PopochiuSignalBus.instance.migrations_done
 
 
 #endregion
@@ -91,7 +91,7 @@ static func _run_migrations() -> void:
 			if should_reload:
 				EditorInterface.restart_editor(false)
 			else:
-				PopochiuEditorHelper.signal_bus.migrations_done.emit()
+				PopochiuSignalBus.instance.migrations_done.emit()
 				migrations_popup.queue_free()
 	)
 

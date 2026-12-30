@@ -101,8 +101,8 @@ func scene_changed(scene_root: Node) -> void:
 	# Updated the opened room's info
 	opened_room = scene_root
 	
-	if not PopochiuEditorHelper.undo_redo.history_changed.is_connected(_check_undoredo_history):
-		PopochiuEditorHelper.undo_redo.history_changed.connect(_check_undoredo_history)
+	if not PopochiuEditorUIHelper.undo_redo.history_changed.is_connected(_check_undoredo_history):
+		PopochiuEditorUIHelper.undo_redo.history_changed.connect(_check_undoredo_history)
 	
 	room_name.text = opened_room.script_name
 	
@@ -193,7 +193,7 @@ func _on_menu_item_selected(item: TreeItem, id: int) -> void:
 
 func _on_create_clicked(group_item: TreeItem) -> void:
 	var type_key: int = group_item.get_metadata(COL_TEXT).type
-	PopochiuEditorHelper.show_creation_popup(_row_instances[type_key].get_popup())
+	PopochiuEditorUIHelper.show_creation_popup(_row_instances[type_key].get_popup())
 
 
 # Adds the clicked character in the "+ Add character to room" menu to the current room
@@ -209,7 +209,7 @@ func _on_character_selected(id: int) -> void:
 	instance.owner = opened_room
 
 	EditorInterface.save_scene()
-	PopochiuEditorHelper.select_node(instance)
+	PopochiuEditorUIHelper.select_node(instance)
 
 
 func _on_characters_item_selected() -> void:
@@ -221,7 +221,7 @@ func _on_characters_item_selected() -> void:
 	var data := item.get_metadata(COL_TEXT)
 	if is_instance_valid(opened_room):
 		var node: Node = opened_room.get_node("Characters/%s" % data.node_path)
-		PopochiuEditorHelper.select_node(node)
+		PopochiuEditorUIHelper.select_node(node)
 
 
 func _on_characters_button_clicked(
@@ -341,8 +341,8 @@ func _clear_content() -> void:
 	if characters_container.child_exiting_tree.is_connected(_on_character_child_removed):
 		characters_container.child_exiting_tree.disconnect(_on_character_child_removed)
 	
-	if PopochiuEditorHelper.undo_redo.history_changed.is_connected(_check_undoredo_history):
-		PopochiuEditorHelper.undo_redo.history_changed.disconnect(_check_undoredo_history)
+	if PopochiuEditorUIHelper.undo_redo.history_changed.is_connected(_check_undoredo_history):
+		PopochiuEditorUIHelper.undo_redo.history_changed.disconnect(_check_undoredo_history)
 	
 	opened_room = null
 	
@@ -371,7 +371,7 @@ func _select_file() -> void:
 
 
 func _select_root_node() -> void:
-	PopochiuEditorHelper.select_node(EditorInterface.get_edited_scene_root())
+	PopochiuEditorUIHelper.select_node(EditorInterface.get_edited_scene_root())
 
 
 func _open_room_script() -> void:
@@ -480,14 +480,14 @@ func _create_character_item(char_name: String, path: String, node_path: String) 
 
 
 func _remove_character_from_room(item: TreeItem) -> void:
-	delete_dialog = PopochiuEditorHelper.DELETE_CONFIRMATION_SCENE.instantiate()
+	delete_dialog = PopochiuEditorUIHelper.DELETE_CONFIRMATION_SCENE.instantiate()
 	delete_dialog.title = "Remove character in room"
 	delete_dialog.message = (
 		"Are you sure you want to remove [b]%s[/b] from this room?" % item.get_text(COL_TEXT)
 	)
 	delete_dialog.on_confirmed = _on_remove_character_confirmed.bind(item)
 	
-	PopochiuEditorHelper.show_delete_confirmation(delete_dialog)
+	PopochiuEditorUIHelper.show_delete_confirmation(delete_dialog)
 
 
 #endregion

@@ -30,7 +30,7 @@ const AudioCue = preload("res://addons/popochiu/engine/audio_manager/audio_cue.g
 
 var _context_menu: PopupMenu
 var _context_item: TreeItem
-var delete_dialog: PopochiuEditorHelper.DeleteConfirmation
+var delete_dialog: PopochiuEditorUIHelper.DeleteConfirmation
 
 @onready var filter: LineEdit = %Filter
 @onready var tree: Tree = %Tree
@@ -227,7 +227,7 @@ func remove_object(item: TreeItem) -> void:
 		EditorInterface.get_resource_filesystem().get_filesystem_path(path.get_base_dir())
 	)
 	
-	delete_dialog = PopochiuEditorHelper.DELETE_CONFIRMATION_SCENE.instantiate()
+	delete_dialog = PopochiuEditorUIHelper.DELETE_CONFIRMATION_SCENE.instantiate()
 	delete_dialog.title = "Remove %s from %s" % [object_name, location]
 	delete_dialog.message = DELETE_MESSAGE % [object_name, location]
 	delete_dialog.ask = DELETE_ASK_MESSAGE % [
@@ -237,7 +237,7 @@ func remove_object(item: TreeItem) -> void:
 	]
 	delete_dialog.on_confirmed = _remove_from_core.bind(item)
 	
-	PopochiuEditorHelper.show_delete_confirmation(delete_dialog)
+	PopochiuEditorUIHelper.show_delete_confirmation(delete_dialog)
 
 
 # Removes this object's directory (subfolders included) from the file system.
@@ -452,7 +452,7 @@ func _deferred_open(path: String) -> void:
 		# to make inspector, gizmos and toolbar available
 		# for the opened object scene
 		if EditorInterface.get_edited_scene_root():
-			PopochiuEditorHelper.select_node(EditorInterface.get_edited_scene_root())
+			PopochiuEditorUIHelper.select_node(EditorInterface.get_edited_scene_root())
 
 
 # Removes the given [param paths_to_remove] from the POT generation list in a single batch save.
@@ -546,7 +546,7 @@ func _delete_files(dir: EditorFileSystemDirectory) -> int:
 	
 	# Delete the rows of audio files and the deleted AudioCues in the Audio tab
 	if not deleted_audios.is_empty():
-		PopochiuEditorHelper.signal_bus.audio_cues_deleted.emit(deleted_audios)
+		PopochiuSignalBus.instance.audio_cues_deleted.emit(deleted_audios)
 	
 	# Remove extra files (like .import)
 	for file_name: String in DirAccess.get_files_at(dir.get_path()):

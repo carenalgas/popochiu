@@ -13,7 +13,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Inventory items"
 	_icon = preload("res://addons/popochiu/icons/inventory_item.svg")
 	_create_text = "Create inventory item"
-	_popup = PopochiuEditorHelper.CREATE_INVENTORY_ITEM
+	_popup = PopochiuEditorUIHelper.CREATE_INVENTORY_ITEM
 	_folder_path = PopochiuResources.INVENTORY_ITEMS_PATH
 	_scene_template = PopochiuResources.INVENTORY_ITEMS_PATH.path_join("%s/inventory_item_%s.tscn")
 

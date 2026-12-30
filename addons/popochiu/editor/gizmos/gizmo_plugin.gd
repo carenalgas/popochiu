@@ -56,16 +56,16 @@ func _enter_tree() -> void:
 	EditorInterface.get_editor_settings().settings_changed.connect(
 		_on_gizmo_settings_changed
 	)
-	PopochiuEditorHelper.signal_bus.gizmo_visibility_changed.connect(
+	PopochiuSignalBus.instance.gizmo_visibility_changed.connect(
 		_on_gizmo_visibility_changed
 	)
-	PopochiuEditorHelper.signal_bus.gizmo_passive_scope_changed.connect(
+	PopochiuSignalBus.instance.gizmo_passive_scope_changed.connect(
 		_on_gizmo_passive_scope_changed
 	)
-	PopochiuEditorHelper.signal_bus.gizmo_walkable_passive_visibility_changed.connect(
+	PopochiuSignalBus.instance.gizmo_walkable_passive_visibility_changed.connect(
 		_on_gizmo_walkable_passive_visibility_changed
 	)
-	PopochiuEditorHelper.signal_bus.interaction_polygon_autotraced.connect(
+	PopochiuSignalBus.instance.interaction_polygon_autotraced.connect(
 		_on_interaction_polygon_autotraced
 	)
 
@@ -79,8 +79,8 @@ func _edit(object: Object) -> void:
 
 	# If the user isn't editing a Room or Character scene, no gizmos should be shown
 	if not (
-		PopochiuEditorHelper.is_editing_room() or
-		PopochiuEditorHelper.is_editing_character()
+		PopochiuEditorTypesHelper.is_editing_room() or
+		PopochiuEditorTypesHelper.is_editing_character()
 	):
 		# Clear all gizmos when not in a relevant scene
 		_marker_manager.reset()
@@ -120,7 +120,10 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 	# This is necessary to aviod errors when opening scenes that are not rooms or characters,
 	# coming from a room with markers! Godot calls this method still once before loading the
 	# new scene but it finds no markers to attach to.
-	if not (PopochiuEditorHelper.is_editing_room() or PopochiuEditorHelper.is_editing_character()):
+	if not (
+		PopochiuEditorTypesHelper.is_editing_room()
+		or PopochiuEditorTypesHelper.is_editing_character()
+	):
 		return
 
 	_clickable_manager.draw_gizmos(viewport_control)

@@ -114,7 +114,7 @@ static func _remove_config_from_popochiu_resources():
 
 
 static func _decode_base64(string: String):
-	if string != "":
+	if not string.is_empty():
 		return Marshalls.base64_to_utf8(string)
 	return null
 

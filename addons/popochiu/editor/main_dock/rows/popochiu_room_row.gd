@@ -13,7 +13,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Rooms"
 	_icon = preload("res://addons/popochiu/icons/room.svg")
 	_create_text = "Create room"
-	_popup = PopochiuEditorHelper.CREATE_ROOM
+	_popup = PopochiuEditorUIHelper.CREATE_ROOM
 	_folder_path = PopochiuResources.ROOMS_PATH
 	_scene_template = PopochiuResources.ROOMS_PATH.path_join("%s/room_%s.tscn")
 
@@ -24,7 +24,9 @@ func _init(dock: PopochiuTreeDock) -> void:
 func set_main(item: TreeItem, value: bool) -> void:
 	if value:
 		# Call this first since the favs will be cleared
-		PopochiuEditorHelper.signal_bus.main_scene_changed.emit(item.get_metadata(dock.COL_TEXT).path)
+		PopochiuSignalBus.instance.main_scene_changed.emit(
+			item.get_metadata(dock.COL_TEXT).path
+		)
 	
 	dock.set_tag(item, MAIN_ICON, value)
 	item.get_metadata(dock.COL_TEXT).is_main = value

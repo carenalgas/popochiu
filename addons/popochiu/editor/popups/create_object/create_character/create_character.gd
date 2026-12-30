@@ -44,9 +44,9 @@ func _create() -> Object:
 
 
 func _on_about_to_popup() -> void:
-	PopochiuEditorHelper.override_font(rtl_is_pc, "normal_font", "main")
-	PopochiuEditorHelper.override_font(rtl_is_pc, "bold_font", "bold")
-	PopochiuEditorHelper.override_font(rtl_is_pc, "italics_font", "doc_italic")
+	PopochiuEditorUIHelper.override_font(rtl_is_pc, "normal_font", "main")
+	PopochiuEditorUIHelper.override_font(rtl_is_pc, "bold_font", "bold")
+	PopochiuEditorUIHelper.override_font(rtl_is_pc, "italics_font", "doc_italic")
 	
 	_check_if_has_pc()
 	info.hide()

@@ -104,7 +104,7 @@ func _update_character_by_path(scene_path: String) -> bool:
 		return false
 
 	# Save the scene
-	if PopochiuEditorHelper.pack_scene(char_instance) != OK:
+	if PopochiuSceneHelper.pack_scene(char_instance) != OK:
 		PopochiuUtils.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after migrating follow_player." %
 			[VERSION, char_instance.script_name]

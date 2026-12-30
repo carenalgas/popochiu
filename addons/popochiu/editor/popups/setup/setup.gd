@@ -380,7 +380,7 @@ func on_confirm() -> void:
 # GDScript VM and crashes the editor.
 func on_dialog_confirmed(dialog: ConfirmationDialog) -> void:
 	await on_confirm()
-	PopochiuEditorHelper.complete_setup(dialog)
+	PopochiuEditorUIHelper.complete_setup(dialog)
 
 
 #endregion
@@ -527,7 +527,7 @@ func _show_gui_warning() -> void:
 	opt_game_ui.disabled = true
 
 	add_child(warning_dialog)
-	PopochiuEditorHelper.set_dialog_non_exclusive(warning_dialog)
+	PopochiuEditorUIHelper.set_dialog_non_exclusive(warning_dialog)
 	warning_dialog.popup_centered()
 	warning_dialog.tree_exited.connect(warning_dialog.queue_free)
 
@@ -569,7 +569,7 @@ func _show_template_change_confirmation(new_template_name: String) -> void:
 	)
 
 	add_child(confirmation_dialog)
-	PopochiuEditorHelper.set_dialog_non_exclusive(confirmation_dialog)
+	PopochiuEditorUIHelper.set_dialog_non_exclusive(confirmation_dialog)
 	confirmation_dialog.popup_centered()
 
 
@@ -851,7 +851,7 @@ func _load_templates() -> void:
 	var dir_name: String = dir.get_next()
 
 	# For each directory, look for template info resource
-	while dir_name != "":
+	while not dir_name.is_empty():
 		if dir.current_is_dir() and not dir_name.begins_with("."):
 			var info_path: String = "%s/%s/%s_gui_info.tres" % [template_dir, dir_name, dir_name]
 

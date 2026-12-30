@@ -32,8 +32,8 @@ func _ready() -> void:
 	get_tree().node_added.connect(_check_node)
 	
 	# Connect to global signals
-	PopochiuEditorHelper.signal_bus.scene_changed.connect(scene_changed)
-	PopochiuEditorHelper.signal_bus.scene_closed.connect(scene_closed)
+	PopochiuSignalBus.instance.scene_changed.connect(scene_changed)
+	PopochiuSignalBus.instance.scene_closed.connect(scene_closed)
 
 
 #endregion
@@ -81,7 +81,7 @@ func search_audio_files() -> void:
 
 
 func open_setup() -> void:
-	PopochiuEditorHelper.show_setup()
+	PopochiuEditorUIHelper.show_setup()
 
 
 # If there are no other opened scenes in the Editor, this function connects to

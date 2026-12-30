@@ -12,7 +12,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	if PopochiuEditorHelper.is_room(EditorInterface.get_edited_scene_root()):
+	if PopochiuEditorTypesHelper.is_room(EditorInterface.get_edited_scene_root()):
 		_room = EditorInterface.get_edited_scene_root()
 		_group_folder = _room.scene_file_path.get_base_dir().path_join(_group_folder + "/%s")
 		_info_folder = _info_folder % _group_folder.replace("/%s", "/&n")
@@ -28,7 +28,7 @@ func create() -> void:
 	if not created_node or not is_instance_valid(created_node):
 		return
 	
-	# Fix #481: Scan the filesystem directly instead of using the PopochiuEditorHelper function
+	# Fix #481: Scan the filesystem directly instead of using the helper function
 	# because it was being cancelled due to a script reload.
 	EditorInterface.get_resource_filesystem().scan.call_deferred()
 	await EditorInterface.get_resource_filesystem().filesystem_changed

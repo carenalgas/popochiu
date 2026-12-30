@@ -40,8 +40,8 @@ var _aseprite := preload("../aseprite_controller.gd").new() # TODO: should be ab
 var _root_node: Node
 var _options: Dictionary
 # ---- Importer parameters variables
-var _source: String = PopochiuEditorHelper.EMPTY_STRING
-var _output_folder := PopochiuEditorHelper.EMPTY_STRING
+var _source: String = ""
+var _output_folder := ""
 var _file_dialog_aseprite: FileDialog
 var _tags_cache: Array = []
 var _importing := false
@@ -270,7 +270,7 @@ func _on_import_pressed() -> void:
 		else _root_node.scene_file_path.get_base_dir()
 	)
 
-	if _source == PopochiuEditorHelper.EMPTY_STRING:
+	if _source.is_empty():
 		_show_message("Aseprite file not selected")
 		_importing = false
 		return
@@ -306,7 +306,7 @@ func _on_reset_pressed() -> void:
 
 
 func _on_request_delete_anim(tag_name: String) -> void:
-	var delete_dialog = PopochiuEditorHelper.DELETE_CONFIRMATION_SCENE.instantiate()
+	var delete_dialog = PopochiuEditorUIHelper.DELETE_CONFIRMATION_SCENE.instantiate()
 
 	delete_dialog.title = "Remove animation for tag %s?" % tag_name
 	var anim_name := tag_name.to_snake_case()
@@ -317,7 +317,7 @@ func _on_request_delete_anim(tag_name: String) -> void:
 	delete_dialog.ask = "Remove the animation for tag [b]%s[/b]?" % tag_name
 	delete_dialog.on_confirmed = _delete_animation_for_tag.bind(tag_name)
 
-	PopochiuEditorHelper.show_delete_confirmation(delete_dialog)
+	PopochiuEditorUIHelper.show_delete_confirmation(delete_dialog)
 
 
 # Called when project settings that affect default values have changed.
@@ -439,16 +439,16 @@ func _save_config() -> void:
 
 func _load_default_config() -> void:
 	# Reset variables
-	_source = PopochiuEditorHelper.EMPTY_STRING
+	_source = ""
 	_tags_cache = []
-	_output_folder = PopochiuEditorHelper.EMPTY_STRING
+	_output_folder = ""
 
 	# Empty tags list
 	_empty_tags_container()
 
 	# Reset inspector fields
 	%SourceButton.text = "[empty]"
-	%SourceButton.tooltip_text = PopochiuEditorHelper.EMPTY_STRING
+	%SourceButton.tooltip_text = ""
 	%VisibleLayersCheckButton.set_pressed_no_signal(
 		PopochiuProjectSettings.is_default_only_visible_layers()
 	)
@@ -476,7 +476,7 @@ func _reset_prefs_metadata() -> void:
 func _open_source_dialog() -> void:
 	_file_dialog_aseprite = _create_aseprite_file_selection()
 	get_parent().add_child(_file_dialog_aseprite)
-	if _source != PopochiuEditorHelper.EMPTY_STRING:
+	if not _source.is_empty():
 		_file_dialog_aseprite.set_current_dir(
 			ProjectSettings.globalize_path(
 				_source.get_base_dir()
@@ -542,7 +542,7 @@ func _populate_tags(tags: Array) -> void:
 			_add_group_rows(item, tags)
 		else:
 			var tag: Dictionary = item.get("tag", {})
-			if tag.get("tag_name", PopochiuEditorHelper.EMPTY_STRING) == PopochiuEditorHelper.EMPTY_STRING:
+			if tag.get("tag_name", "") == "":
 				continue
 			_add_single_tag_row(tag)
 
@@ -554,7 +554,7 @@ func _populate_tags(tags: Array) -> void:
 # support groups, e.g. characters and inventory items).
 func _populate_flat_tags(tags: Array) -> void:
 	for t in tags:
-		if t.tag_name == PopochiuEditorHelper.EMPTY_STRING:
+		if t.tag_name == "":
 			continue
 		_add_single_tag_row(t)
 
@@ -687,7 +687,7 @@ func _get_tags_from_ui() -> Array:
 	var tags_list = []
 	for tag_row in _get_all_tag_rows():
 		var tag_row_cfg: Dictionary = tag_row.get_cfg()
-		if tag_row_cfg.tag_name == PopochiuEditorHelper.EMPTY_STRING:
+		if tag_row_cfg.tag_name == "":
 			continue
 		tags_list.push_back(tag_row_cfg)
 	return tags_list
@@ -706,11 +706,11 @@ func _get_tags_from_source_with_ranges() -> Array:
 		# Ranges arrive as dicts (from list_tags_with_ranges), but stay safe
 		# against name-only strings just in case.
 		if typeof(t) == TYPE_STRING:
-			if t == PopochiuEditorHelper.EMPTY_STRING:
+			if t.is_empty():
 				continue
 			tags_list.push_back({ "tag_name": t })
 		elif typeof(t) == TYPE_DICTIONARY:
-			if t.get("tag_name", PopochiuEditorHelper.EMPTY_STRING) == PopochiuEditorHelper.EMPTY_STRING:
+			if t.get("tag_name", "") == "":
 				continue
 			tags_list.push_back(t)
 	return tags_list
@@ -718,13 +718,13 @@ func _get_tags_from_source_with_ranges() -> Array:
 
 func _show_message(
 	message: String,
-	title: String = PopochiuEditorHelper.EMPTY_STRING,
+	title: String = "",
 	object: Object = null,
-	method := PopochiuEditorHelper.EMPTY_STRING
+	method := ""
 ) -> void:
 	var warning_dialog = AcceptDialog.new()
 
-	if title != PopochiuEditorHelper.EMPTY_STRING:
+	if not title.is_empty():
 		warning_dialog.title = title
 
 	warning_dialog.dialog_text = message
@@ -737,7 +737,7 @@ func _show_message(
 	warning_dialog.confirmed.connect(callback)
 	warning_dialog.close_requested.connect(callback)
 
-	PopochiuEditorHelper.show_dialog(warning_dialog)
+	PopochiuEditorUIHelper.show_dialog(warning_dialog)
 
 
 # Shows a non-blocking "working" dialog while the import runs, so the user can
@@ -753,7 +753,7 @@ func _show_import_working() -> void:
 
 	_import_dialog.add_child(_compose_import_dialog_content())
 
-	await PopochiuEditorHelper.show_dialog(_import_dialog)
+	await PopochiuEditorUIHelper.show_dialog(_import_dialog)
 
 
 # TODO: We are composing this info panel by code because we have no scene for a
@@ -838,14 +838,14 @@ func _finish_import_message(message: String, title: String) -> void:
 
 
 func _show_confirmation(
-	message: String, title: String = PopochiuEditorHelper.EMPTY_STRING
+	message: String, title: String = ""
 ) -> ConfirmationDialog:
 	var confirmation_dialog = ConfirmationDialog.new()
 	get_parent().add_child(confirmation_dialog)
-	if title != PopochiuEditorHelper.EMPTY_STRING:
+	if not title.is_empty():
 		confirmation_dialog.title = title
 	confirmation_dialog.dialog_text = message
-	PopochiuEditorHelper.set_dialog_non_exclusive(confirmation_dialog)
+	PopochiuEditorUIHelper.set_dialog_non_exclusive(confirmation_dialog)
 	confirmation_dialog.popup_centered()
 	confirmation_dialog.close_requested.connect(confirmation_dialog.queue_free)
 	return confirmation_dialog
@@ -1012,7 +1012,7 @@ func _set_all_row_toggle_states(bulk_toggle_name: String, toggle_state: bool) ->
 		if config.row_property == "autoplays" and toggle_state:
 			var group_name: String = (
 				tag_row.get_group_name() if tag_row is AnimationTagRow
-				else PopochiuEditorHelper.EMPTY_STRING
+				else ""
 			)
 			if not group_name.is_empty():
 				if seen_groups.has(group_name):

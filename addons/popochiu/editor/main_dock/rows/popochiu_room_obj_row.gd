@@ -95,7 +95,7 @@ func on_item_clicked(item: TreeItem) -> void:
 	var data := item.get_metadata(dock.COL_TEXT)
 	if is_instance_valid(dock.opened_room):
 		var node: Node = dock.opened_room.get_node("%s/%s" % [get_parent_name(), data.node_path])
-		PopochiuEditorHelper.select_node(node)
+		PopochiuEditorUIHelper.select_node(node)
 
 
 func remove_from_core(item: TreeItem, should_save_and_delete := true) -> void:

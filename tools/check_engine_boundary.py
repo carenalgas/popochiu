@@ -18,23 +18,10 @@ FORBIDDEN_IDENTIFIERS = (
 FORBIDDEN_PATHS = ("res://addons/popochiu/editor/",)
 # Known violations; remove entries as the corresponding phases fix them.
 ALLOWLIST = {
-    "addons/popochiu/engine/objects/character/popochiu_character.gd": {
-        "PopochiuEditorHelper",
-    },
-    "addons/popochiu/engine/objects/clickable/popochiu_clickable.gd": {
-        "PopochiuEditorHelper",
-    },
-    "addons/popochiu/engine/objects/region/popochiu_region.gd": {
-        "PopochiuEditorHelper",
-    },
     "addons/popochiu/engine/objects/transition_layer/popochiu_transition_layer.gd": {
         "PopochiuEditorHelper",
     },
-    "addons/popochiu/engine/objects/walkable_area/popochiu_walkable_area.gd": {
-        "PopochiuEditorHelper",
-    },
 }
-
 
 def strip_comment(line: str) -> str:
     """Return the code part of a GDScript line, ignoring # inside strings."""

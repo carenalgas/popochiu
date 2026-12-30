@@ -11,7 +11,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 	_title = "Dialog trees"
 	_icon = preload("res://addons/popochiu/icons/dialog.svg")
 	_create_text = "Create dialog tree"
-	_popup = PopochiuEditorHelper.CREATE_DIALOG
+	_popup = PopochiuEditorUIHelper.CREATE_DIALOG
 	_folder_path = PopochiuResources.DIALOGS_PATH
 	_scene_template = PopochiuResources.DIALOGS_PATH.path_join("%s/dialog_%s.tres")
 

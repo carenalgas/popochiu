@@ -55,7 +55,7 @@ func _add_obstacle_polygons_to_props() -> Completion:
 	rooms_dir.list_dir_begin()
 	var room_name := rooms_dir.get_next()
 	
-	while room_name != "":
+	while not room_name.is_empty():
 		if rooms_dir.current_is_dir():
 			var props_path := rooms_path + room_name + "/props/"
 			
@@ -87,7 +87,7 @@ func _process_props_in_room(props_path: String) -> bool:
 	props_dir.list_dir_begin()
 	var prop_name := props_dir.get_next()
 	
-	while prop_name != "":
+	while not prop_name.is_empty():
 		if props_dir.current_is_dir():
 			# Build the expected prop scene path directly
 			var prop_scene_path := props_path + prop_name + "/" + "prop_" + prop_name + ".tscn"
@@ -146,7 +146,7 @@ func _update_prop_by_path(scene_path: String) -> bool:
 	obstacle_polygon.affect_navigation_mesh = true
 
 	# Save the scene
-	if PopochiuEditorHelper.pack_scene(prop_instance) != OK:
+	if PopochiuSceneHelper.pack_scene(prop_instance) != OK:
 		PopochiuUtils.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after adding ObstaclePolygon." %
 			[VERSION, prop_instance.script_name]
@@ -443,7 +443,7 @@ func _get_character_scripts(characters_path: String) -> Array[String]:
 	dir.list_dir_begin()
 	var character_name := dir.get_next()
 	
-	while character_name != "":
+	while not character_name.is_empty():
 		if dir.current_is_dir():
 			var character_script_path := (
 				characters_path + character_name + "/" + "character_" + character_name + ".gd"
@@ -485,7 +485,7 @@ func _get_room_scripts(base_path: String, subfolder: String, script_prefix: Stri
 	rooms_dir.list_dir_begin()
 	var room_name := rooms_dir.get_next()
 	
-	while room_name != "":
+	while not room_name.is_empty():
 		if rooms_dir.current_is_dir():
 			var folder_path := base_path + room_name + "/" + subfolder + "/"
 			if DirAccess.dir_exists_absolute(folder_path):
@@ -494,7 +494,7 @@ func _get_room_scripts(base_path: String, subfolder: String, script_prefix: Stri
 					folder_dir.list_dir_begin()
 					var item_name := folder_dir.get_next()
 					
-					while item_name != "":
+					while not item_name.is_empty():
 						if folder_dir.current_is_dir():
 							var script_path := (
 								folder_path + item_name + "/" + script_prefix + "_" + item_name + ".gd"
