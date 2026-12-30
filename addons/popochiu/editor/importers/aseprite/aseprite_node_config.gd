@@ -102,15 +102,15 @@ static func _remove_config_from_meta(node:Node):
 static func _load_config_from_popochiu_resources() -> Dictionary:
 	# No need for checks since get_data_value takes a default
 	# return value as argument
-	return PopochiuResources.get_data_value("importer", "inventory_cfg", {})
+	return PopochiuData.get_data_value("importer", "inventory_cfg", {})
 
 
 static func _save_config_to_popochiu_resources(cfg:Dictionary):
-	PopochiuResources.set_data_value("importer", "inventory_cfg", cfg)
+	PopochiuData.set_data_value("importer", "inventory_cfg", cfg)
 
 
 static func _remove_config_from_popochiu_resources():
-	PopochiuResources.erase_data_value("importer", "inventory_cfg")
+	PopochiuData.erase_data_value("importer", "inventory_cfg")
 
 
 static func _decode_base64(string: String):

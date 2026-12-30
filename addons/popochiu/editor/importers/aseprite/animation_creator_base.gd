@@ -121,7 +121,7 @@ func _setup_common(target_node: Node, options: Dictionary) -> int:
 	_target_node = target_node
 	_player = _find_animation_player()
 	if _player == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			PopochiuResultCodes.get_error_message(
 				PopochiuResultCodes.ERR_NO_ANIMATION_PLAYER_FOUND
 			)

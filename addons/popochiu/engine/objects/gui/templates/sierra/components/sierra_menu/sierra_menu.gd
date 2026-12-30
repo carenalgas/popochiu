@@ -27,7 +27,7 @@ func _ready():
 
 
 func _input(event: InputEvent) -> void:
-	if PopochiuUtils.g.is_blocked: return
+	if PopochiuEngineServices.g.is_blocked: return
 	
 	if event is InputEventMouseMotion:
 		var rect := panel_container.get_rect()
@@ -35,25 +35,25 @@ func _input(event: InputEvent) -> void:
 		if not visible:
 			rect.size.y = input_zone_height
 		
-		if PopochiuUtils.e.settings.scale_gui:
+		if PopochiuEngineServices.e.settings.scale_gui:
 			rect = Rect2(
-				panel_container.get_rect().position * PopochiuUtils.e.scale,
+				panel_container.get_rect().position * PopochiuEngineServices.e.scale,
 				(Vector2(
 					panel_container.get_rect().size.x,
 					panel_container.get_rect().size.y if visible
 					else panel_container.get_rect().size.y / 2.0
-				)) * PopochiuUtils.e.scale
+				)) * PopochiuEngineServices.e.scale
 			)
 		
 		if not visible and rect.has_point(get_global_mouse_position()):
 			# Show the top menu
-			if not PopochiuUtils.i.active:
-				PopochiuUtils.cursor.show_cursor("gui")
+			if not PopochiuEngineServices.i.active:
+				PopochiuEngineServices.cursor.show_cursor("gui")
 			show()
 		elif visible and not rect.has_point(get_global_mouse_position()):
 			# Hide the top menu
-			if not PopochiuUtils.i.active:
-				PopochiuUtils.cursor.show_cursor(PopochiuUtils.e.get_current_command_name().to_snake_case())
+			if not PopochiuEngineServices.i.active:
+				PopochiuEngineServices.cursor.show_cursor(PopochiuEngineServices.e.get_current_command_name().to_snake_case())
 			hide()
 
 
@@ -62,12 +62,12 @@ func _input(event: InputEvent) -> void:
 #region Private ####################################################################################
 func _on_inventory_pressed() -> void:
 	hide()
-	PopochiuUtils.g.popup_requested.emit("SierraInventoryPopup")
+	PopochiuEngineServices.g.popup_requested.emit("SierraInventoryPopup")
 
 
 func _on_settings_pressed() -> void:
 	hide()
-	PopochiuUtils.g.popup_requested.emit("SierraSettingsPopup")
+	PopochiuEngineServices.g.popup_requested.emit("SierraSettingsPopup")
 
 
 func _on_help_pressed() -> void:
@@ -76,7 +76,7 @@ func _on_help_pressed() -> void:
 
 
 func _on_quit_pressed() -> void:
-	PopochiuUtils.g.popup_requested.emit("QuitPopup")
+	PopochiuEngineServices.g.popup_requested.emit("QuitPopup")
 
 
 #endregion

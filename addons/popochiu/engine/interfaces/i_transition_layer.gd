@@ -183,7 +183,7 @@ func get_custom_transition(anim_name: String) -> Animation:
 ## Checks if the transition layer instance is ready to use.
 func _is_tl_ready() -> bool:
 	if not is_instance_valid(tl):
-		PopochiuUtils.print_warning("Transition Layer not ready yet.")
+		PopochiuLogHelper.print_warning("Transition Layer not ready yet.")
 		return false
 	return true
 

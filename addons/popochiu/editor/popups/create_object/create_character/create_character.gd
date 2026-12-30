@@ -54,7 +54,7 @@ func _on_about_to_popup() -> void:
 
 func _set_info_text() -> void:
 	_new_character_name = _name.to_snake_case()
-	_target_folder = PopochiuResources.CHARACTERS_PATH.path_join(_new_character_name)
+	_target_folder = PopochiuData.CHARACTERS_PATH.path_join(_new_character_name)
 	
 	info.text = (_info_text % _target_folder).replace("&n", _new_character_name)
 
@@ -74,7 +74,7 @@ func set_show_set_as_pc(value: bool) -> void:
 #region Private ####################################################################################
 func _check_if_has_pc() -> void:
 	# Display the checkbox if the game's PC has not been defined yet
-	_show_set_as_pc = PopochiuResources.get_data_value("setup", "pc", "").is_empty()
+	_show_set_as_pc = PopochiuData.get_data_value("setup", "pc", "").is_empty()
 
 
 #endregion

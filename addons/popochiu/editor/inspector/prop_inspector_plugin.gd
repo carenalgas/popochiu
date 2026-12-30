@@ -43,7 +43,7 @@ func _parse_property(
 #region Private ####################################################################################
 func _update_items_list(ob: OptionButton, prop: PopochiuProp) -> void:
 	ob.clear()
-	var inventory_items := PopochiuResources.get_section_keys("inventory_items")
+	var inventory_items := PopochiuData.get_section_keys("inventory_items")
 	var keys_ids_map := {}
 	
 	inventory_items.sort()

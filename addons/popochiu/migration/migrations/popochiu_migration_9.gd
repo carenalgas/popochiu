@@ -36,17 +36,17 @@ func _update_function_name_in_scripts() -> Completion:
 
 ## Update all character scenes that have the old follow_player flag set to true
 func _update_character_scenes() -> Completion:
-	var characters_path := PopochiuResources.CHARACTERS_PATH
-	PopochiuUtils.print_normal("Migration %d: Updating character scenes with follow_player flag." % [VERSION])
+	var characters_path := PopochiuData.CHARACTERS_PATH
+	PopochiuLogHelper.print_normal("Migration %d: Updating character scenes with follow_player flag." % [VERSION])
 
 	if not DirAccess.dir_exists_absolute(characters_path):
-		PopochiuUtils.print_error("Migration %d: Characters directory does not exist: %s" % [VERSION, characters_path])
+		PopochiuLogHelper.print_error("Migration %d: Characters directory does not exist: %s" % [VERSION, characters_path])
 		return Completion.IGNORED
 
 	var any_character_updated := false
 
 	# Get all character names from popochiu_data
-	var character_names := PopochiuResources.get_section_keys("characters")
+	var character_names := PopochiuData.get_section_keys("characters")
 
 	for character_name in character_names:
 		var char_scene_path: String = characters_path + character_name.to_snake_case() + "/character_" + character_name.to_snake_case() + ".tscn"
@@ -55,9 +55,9 @@ func _update_character_scenes() -> Completion:
 			if _update_character_by_path(char_scene_path):
 				any_character_updated = true
 		else:
-			PopochiuUtils.print_warning("Migration %d: Character scene file does not exist: %s" % [VERSION, char_scene_path])
+			PopochiuLogHelper.print_warning("Migration %d: Character scene file does not exist: %s" % [VERSION, char_scene_path])
 
-	PopochiuUtils.print_normal("Migration %d: Character scene update completed. %s characters were updated" % [VERSION, "Some" if any_character_updated else "No"])
+	PopochiuLogHelper.print_normal("Migration %d: Character scene update completed. %s characters were updated" % [VERSION, "Some" if any_character_updated else "No"])
 	_reload_needed = any_character_updated
 	return Completion.DONE if any_character_updated else Completion.IGNORED
 
@@ -66,12 +66,12 @@ func _update_character_scenes() -> Completion:
 func _update_character_by_path(scene_path: String) -> bool:
 	var packed_scene: PackedScene = load(scene_path)
 	if not packed_scene:
-		PopochiuUtils.print_error("Migration %d: Could not load packed scene: %s" % [VERSION, scene_path])
+		PopochiuLogHelper.print_error("Migration %d: Could not load packed scene: %s" % [VERSION, scene_path])
 		return false
 
 	var char_instance = packed_scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	if not char_instance is PopochiuCharacter:
-		PopochiuUtils.print_error("Migration %d: Scene is not a PopochiuCharacter: %s" % [VERSION, scene_path])
+		PopochiuLogHelper.print_error("Migration %d: Scene is not a PopochiuCharacter: %s" % [VERSION, scene_path])
 		char_instance.queue_free()
 		return false
 
@@ -80,10 +80,10 @@ func _update_character_by_path(scene_path: String) -> bool:
 
 	if "follow_player" in char_instance and char_instance.follow_player == true:
 		# Get the player character name from popochiu_data.cfg
-		var player_name: String = PopochiuResources.get_data_value("setup", "pc", "")
+		var player_name: String = PopochiuData.get_data_value("setup", "pc", "")
 
 		if player_name.is_empty():
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Migration %d: No player character found in popochiu_data.cfg for character '%s'" %
 				[VERSION, char_instance.script_name]
 			)
@@ -94,7 +94,7 @@ func _update_character_by_path(scene_path: String) -> bool:
 		char_instance.follow_character = player_name
 		needs_update = true
 
-		PopochiuUtils.print_normal(
+		PopochiuLogHelper.print_normal(
 			"Migration %d: Updated character '%s' to follow player '%s'" %
 			[VERSION, char_instance.script_name, player_name]
 		)
@@ -105,7 +105,7 @@ func _update_character_by_path(scene_path: String) -> bool:
 
 	# Save the scene
 	if PopochiuSceneHelper.pack_scene(char_instance) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after migrating follow_player." %
 			[VERSION, char_instance.script_name]
 		)

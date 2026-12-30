@@ -16,7 +16,7 @@ signal move_folders_pressed
 
 #region Godot ######################################################################################
 func _ready() -> void:
-	version.text = "v" + PopochiuResources.get_version()
+	version.text = "v" + PopochiuProject.get_version()
 	btn_setup.icon = get_theme_icon("Edit", "EditorIcons")
 	btn_docs.icon = get_theme_icon("HelpSearch", "EditorIcons")
 	
@@ -26,14 +26,14 @@ func _ready() -> void:
 	# Connect to children signals
 	tab_container.tab_changed.connect(_on_tab_changed)
 	btn_setup.pressed.connect(open_setup)
-	btn_docs.pressed.connect(OS.shell_open.bind(PopochiuResources.DOCUMENTATION))
+	btn_docs.pressed.connect(OS.shell_open.bind(PopochiuProject.DOCUMENTATION))
 	
 	# Connect to parent signals
 	get_tree().node_added.connect(_check_node)
 	
 	# Connect to global signals
-	PopochiuSignalBus.instance.scene_changed.connect(scene_changed)
-	PopochiuSignalBus.instance.scene_closed.connect(scene_closed)
+	PopochiuEditorServices.instance.signal_bus.scene_changed.connect(scene_changed)
+	PopochiuEditorServices.instance.signal_bus.scene_closed.connect(scene_closed)
 
 
 #endregion

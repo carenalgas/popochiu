@@ -34,19 +34,19 @@ func _ready():
 	settings_btn.mouse_exited.connect(_on_settings_mouse_exited)
 	
 	# Connect to singletons signals
-	PopochiuUtils.i.inventory_show_requested.connect(_show_and_hide)
-	PopochiuUtils.i.inventory_hide_requested.connect(_close)
-	PopochiuUtils.i.item_added.connect(_on_item_added)
-	PopochiuUtils.i.item_removed.connect(_on_item_removed)
-	PopochiuUtils.i.item_replaced.connect(_on_item_replaced)
-	PopochiuUtils.c.player_changed.connect(_on_player_changed)
-	PopochiuUtils.g.blocked.connect(_on_gui_blocked)
-	PopochiuUtils.g.unblocked.connect(_on_gui_unblocked)
+	PopochiuEngineServices.i.inventory_show_requested.connect(_show_and_hide)
+	PopochiuEngineServices.i.inventory_hide_requested.connect(_close)
+	PopochiuEngineServices.i.item_added.connect(_on_item_added)
+	PopochiuEngineServices.i.item_removed.connect(_on_item_removed)
+	PopochiuEngineServices.i.item_replaced.connect(_on_item_replaced)
+	PopochiuEngineServices.c.player_changed.connect(_on_player_changed)
+	PopochiuEngineServices.g.blocked.connect(_on_gui_blocked)
+	PopochiuEngineServices.g.unblocked.connect(_on_gui_unblocked)
 	
 	# Check if there are already items in the inventory (set manually in the scene)
 	for ii in box.get_children():
 		if ii is PopochiuInventoryItem:
-			PopochiuUtils.i.register_existing_item(ii)
+			PopochiuEngineServices.i.register_existing_item(ii)
 	
 	set_process_input(not always_visible)
 
@@ -57,33 +57,33 @@ func _input(event: InputEvent) -> void:
 	
 	var rect := panel_container.get_rect()
 	rect.size += Vector2(0.0, input_zone_height)
-	if PopochiuUtils.e.settings.scale_gui:
+	if PopochiuEngineServices.e.settings.scale_gui:
 		rect = Rect2(
-			panel_container.get_rect().position * PopochiuUtils.e.scale,
-			panel_container.get_rect().size * PopochiuUtils.e.scale
+			panel_container.get_rect().position * PopochiuEngineServices.e.scale,
+			panel_container.get_rect().size * PopochiuEngineServices.e.scale
 		)
 	
 	if rect.has_point(get_global_mouse_position()):
 		_is_mouse_hover = true
 		
-		if PopochiuUtils.i.active:
-			PopochiuUtils.cursor.hide_main_cursor()
-			PopochiuUtils.cursor.show_secondary_cursor()
+		if PopochiuEngineServices.i.active:
+			PopochiuEngineServices.cursor.hide_main_cursor()
+			PopochiuEngineServices.cursor.show_secondary_cursor()
 		else:
-			PopochiuUtils.cursor.show_cursor("gui")
+			PopochiuEngineServices.cursor.show_cursor("gui")
 	elif _is_mouse_hover:
 		_is_mouse_hover = false
 		
-		if PopochiuUtils.d.current_dialog:
-			PopochiuUtils.cursor.show_cursor("gui")
-		elif PopochiuUtils.g.gui.is_showing_dialog_line:
-			PopochiuUtils.cursor.show_cursor("wait")
+		if PopochiuEngineServices.d.current_dialog:
+			PopochiuEngineServices.cursor.show_cursor("gui")
+		elif PopochiuEngineServices.g.gui.is_showing_dialog_line:
+			PopochiuEngineServices.cursor.show_cursor("wait")
 		else:
-			PopochiuUtils.cursor.show_cursor("normal")
+			PopochiuEngineServices.cursor.show_cursor("normal")
 		
-		if PopochiuUtils.i.active:
-			PopochiuUtils.cursor.hide_main_cursor()
-			PopochiuUtils.cursor.show_secondary_cursor()
+		if PopochiuEngineServices.i.active:
+			PopochiuEngineServices.cursor.hide_main_cursor()
+			PopochiuEngineServices.cursor.show_secondary_cursor()
 	
 	if _is_hidden and rect.has_point(get_global_mouse_position()):
 		_open()
@@ -96,34 +96,34 @@ func _input(event: InputEvent) -> void:
 #region Private ####################################################################################
 # Called when [param item] is added to [param character]'s inventory.
 func _on_item_added(item: PopochiuInventoryItem, character: PopochiuCharacter) -> void:
-	if character != PopochiuUtils.c.player: return
+	if character != PopochiuEngineServices.c.player: return
 
-	PopochiuUtils.g.block()
+	PopochiuEngineServices.g.block()
 	await show_item(item)
-	PopochiuUtils.i.item_add_done.emit(item, character)
-	PopochiuUtils.g.unblock(true)
+	PopochiuEngineServices.i.item_add_done.emit(item, character)
+	PopochiuEngineServices.g.unblock(true)
 
 
 # Called when [param item] is removed from [param character]'s inventory.
 func _on_item_removed(item: PopochiuInventoryItem, character: PopochiuCharacter) -> void:
-	if character != PopochiuUtils.c.player: return
+	if character != PopochiuEngineServices.c.player: return
 
-	PopochiuUtils.g.block()
+	PopochiuEngineServices.g.block()
 	await hide_item(item)
-	PopochiuUtils.i.item_remove_done.emit(item, character)
-	PopochiuUtils.g.unblock()
+	PopochiuEngineServices.i.item_remove_done.emit(item, character)
+	PopochiuEngineServices.g.unblock()
 
 
 # Called when [param item] is replaced in [param character]'s inventory by [param new_item].
 func _on_item_replaced(
 	item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, character: PopochiuCharacter
 ) -> void:
-	if character != PopochiuUtils.c.player: return
+	if character != PopochiuEngineServices.c.player: return
 
-	PopochiuUtils.g.block()
+	PopochiuEngineServices.g.block()
 	await swap_item(item, new_item)
-	PopochiuUtils.i.item_replace_done.emit()
-	PopochiuUtils.g.unblock()
+	PopochiuEngineServices.i.item_replace_done.emit()
+	PopochiuEngineServices.g.unblock()
 
 
 # Repopulates the bar when the player character changes.
@@ -135,30 +135,30 @@ func _on_player_changed(
 
 
 func _on_settings_pressed() -> void:
-	PopochiuUtils.g.popup_requested.emit("SimpleClickSettings")
+	PopochiuEngineServices.g.popup_requested.emit("SimpleClickSettings")
 
 
 func _on_settings_mouse_entered() -> void:
-	if PopochiuUtils.i.active:
-		PopochiuUtils.cursor.show_main_cursor()
-		PopochiuUtils.cursor.hide_secondary_cursor()
+	if PopochiuEngineServices.i.active:
+		PopochiuEngineServices.cursor.show_main_cursor()
+		PopochiuEngineServices.cursor.hide_secondary_cursor()
 	
-	PopochiuUtils.cursor.show_cursor("gui")
+	PopochiuEngineServices.cursor.show_cursor("gui")
 
 
 func _on_settings_mouse_exited() -> void:
-	if PopochiuUtils.g.is_blocked: return
+	if PopochiuEngineServices.g.is_blocked: return
 	
-	if PopochiuUtils.d.current_dialog:
-		PopochiuUtils.cursor.show_cursor("gui")
-	elif PopochiuUtils.g.gui.is_showing_dialog_line:
-		PopochiuUtils.cursor.show_cursor("wait")
+	if PopochiuEngineServices.d.current_dialog:
+		PopochiuEngineServices.cursor.show_cursor("gui")
+	elif PopochiuEngineServices.g.gui.is_showing_dialog_line:
+		PopochiuEngineServices.cursor.show_cursor("wait")
 	else:
-		PopochiuUtils.cursor.show_cursor("normal")
+		PopochiuEngineServices.cursor.show_cursor("normal")
 	
-	if PopochiuUtils.i.active:
-		PopochiuUtils.cursor.hide_main_cursor()
-		PopochiuUtils.cursor.show_secondary_cursor()
+	if PopochiuEngineServices.i.active:
+		PopochiuEngineServices.cursor.hide_main_cursor()
+		PopochiuEngineServices.cursor.show_secondary_cursor()
 
 
 func _open() -> void:
@@ -207,7 +207,7 @@ func show_item(item: PopochiuInventoryItem) -> void:
 	if not item.selected.is_connected(_change_cursor):
 		item.selected.connect(_change_cursor)
 	
-	if not always_visible and not PopochiuUtils.i.is_restoring:
+	if not always_visible and not PopochiuEngineServices.i.is_restoring:
 		# Show the inventory for a while and hide after a couple of seconds so players can see the
 		# item being added to the inventory
 		set_process_input(false)
@@ -232,10 +232,10 @@ func hide_item(item: PopochiuInventoryItem) -> void:
 	box.remove_child(item)
 	
 	if not always_visible:
-		PopochiuUtils.cursor.show_cursor()
-		PopochiuUtils.g.show_hover_text()
+		PopochiuEngineServices.cursor.show_cursor()
+		PopochiuEngineServices.g.show_hover_text()
 		
-		if not PopochiuUtils.i.is_restoring:
+		if not PopochiuEngineServices.i.is_restoring:
 			_close()
 			await get_tree().create_timer(1.0).timeout
 	
@@ -243,7 +243,7 @@ func hide_item(item: PopochiuInventoryItem) -> void:
 
 
 func _change_cursor(item: PopochiuInventoryItem) -> void:
-	PopochiuUtils.i.set_active_item(item)
+	PopochiuEngineServices.i.set_active_item(item)
 
 
 func swap_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem) -> void:
@@ -259,13 +259,13 @@ func _show_and_hide(time := 1.0) -> void:
 	set_process_input(false)
 	_open()
 	await tween.finished
-	await PopochiuUtils.e.wait(time)
+	await PopochiuEngineServices.e.wait(time)
 	
 	_close()
 	await tween.finished
 	
 	set_process_input(true)
-	PopochiuUtils.i.inventory_shown.emit()
+	PopochiuEngineServices.i.inventory_shown.emit()
 
 
 func _on_gui_blocked() -> void:
@@ -301,14 +301,14 @@ func populate(character: PopochiuCharacter) -> void:
 	if not is_instance_valid(character):
 		return
 	
-	var was_restoring := PopochiuUtils.i.is_restoring
-	PopochiuUtils.i.is_restoring = true
+	var was_restoring := PopochiuEngineServices.i.is_restoring
+	PopochiuEngineServices.i.is_restoring = true
 	
 	for entry: PopochiuInventoryEntry in character.inventory.values():
 		if is_instance_valid(entry.item):
 			await show_item(entry.item)
 	
-	PopochiuUtils.i.is_restoring = was_restoring
+	PopochiuEngineServices.i.is_restoring = was_restoring
 
 
 #endregion

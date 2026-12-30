@@ -73,21 +73,21 @@ func _set_context_toolbar_transparent() -> void:
 
 
 func _sync_polygon_toolbar_state() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.INTERACTION_POLYGON,
 		btn_interaction_polygon.button_pressed
 	)
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.OBSTACLE_POLYGON,
 		btn_obstacle_polygon.button_pressed
 	)
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.WALKABLE_AREA_POLYGON,
 		btn_walkable_area_polygon.button_pressed
 	)
 	_update_passive_scope_button_visuals()
-	PopochiuSignalBus.instance.gizmo_passive_scope_changed.emit(_passive_scope)
-	PopochiuSignalBus.instance.gizmo_walkable_passive_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_passive_scope_changed.emit(_passive_scope)
+	PopochiuEditorServices.instance.signal_bus.gizmo_walkable_passive_visibility_changed.emit(
 		btn_walkable_area_polygon.button_pressed
 	)
 
@@ -96,35 +96,35 @@ func _sync_polygon_toolbar_state() -> void:
 
 #region Signals ####################################################################################
 func _toggle_markers_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.MARKER_POS,
 		btn_markers.button_pressed
 	)
 
 
 func _toggle_baseline_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.BASELINE,
 		btn_baseline.button_pressed
 	)
 
 
 func _toggle_walk_to_point_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.WALK_TO_POINT,
 		btn_walk_to_point.button_pressed
 	)
 
 
 func _toggle_look_at_point_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.LOOK_AT_POINT,
 		btn_look_at_point.button_pressed
 	)
 
 
 func _toggle_dialog_pos_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.DIALOG_POS,
 		btn_dialog_pos.button_pressed
 	)
@@ -135,7 +135,7 @@ func _toggle_dialog_pos_visibility() -> void:
 # We also toggle WALKABLE_AREA_POLYGON because for PopochiuWalkableArea objects
 # the perimeter polygon is categorised as WALKABLE_AREA internally.
 func _toggle_interaction_polygon_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.INTERACTION_POLYGON,
 		btn_interaction_polygon.button_pressed
 	)
@@ -143,7 +143,7 @@ func _toggle_interaction_polygon_visibility() -> void:
 
 # Toggle the obstacle polygon gizmo visibility via the signal bus.
 func _toggle_obstacle_polygon_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.OBSTACLE_POLYGON,
 		btn_obstacle_polygon.button_pressed
 	)
@@ -158,18 +158,18 @@ func _toggle_passive_scope() -> void:
 		_passive_scope = PopochiuGizmoPlugin.PASSIVE_SCOPE_SELECTED
 
 	_update_passive_scope_button_visuals()
-	PopochiuSignalBus.instance.gizmo_passive_scope_changed.emit(_passive_scope)
+	PopochiuEditorServices.instance.signal_bus.gizmo_passive_scope_changed.emit(_passive_scope)
 
 
 # Toggle the walkable area polygon visibility via the signal bus. This is
 # a separate setting from the main visibility settings, since it affects the
 # visibility of passive gizmos that are not directly tied to the selected object.
 func _toggle_walkable_area_polygon_visibility() -> void:
-	PopochiuSignalBus.instance.gizmo_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_visibility_changed.emit(
 		PopochiuGizmoPlugin.WALKABLE_AREA_POLYGON,
 		btn_walkable_area_polygon.button_pressed
 	)
-	PopochiuSignalBus.instance.gizmo_walkable_passive_visibility_changed.emit(
+	PopochiuEditorServices.instance.signal_bus.gizmo_walkable_passive_visibility_changed.emit(
 		btn_walkable_area_polygon.button_pressed
 	)
 

@@ -14,14 +14,14 @@ var _can_change_size := false
 func _ready() -> void:
 	super()
 	
-	_gui_width = PopochiuUtils.e.width
-	_gui_height = PopochiuUtils.e.height
+	_gui_width = PopochiuEngineServices.e.width
+	_gui_height = PopochiuEngineServices.e.height
 	
-	if PopochiuUtils.e.settings.scale_gui:
-		_gui_width /= PopochiuUtils.e.scale.x
-		_gui_height /= PopochiuUtils.e.scale.y
+	if PopochiuEngineServices.e.settings.scale_gui:
+		_gui_width /= PopochiuEngineServices.e.scale.x
+		_gui_height /= PopochiuEngineServices.e.scale.y
 	
-	PopochiuUtils.e.current_command = NineVerbCommands.Commands.WALK_TO
+	PopochiuEngineServices.e.current_command = NineVerbCommands.Commands.WALK_TO
 	
 	set_process(follows_cursor)
 	label.autowrap_mode = (
@@ -29,17 +29,17 @@ func _ready() -> void:
 	)
 	
 	_show_text()
-	PopochiuUtils.e.ready.connect(set.bind("_can_change_size", true))
+	PopochiuEngineServices.e.ready.connect(set.bind("_can_change_size", true))
 
 
 func _process(_delta: float) -> void:
 	label.position = get_viewport().get_mouse_position()
 	
-	if PopochiuUtils.e.settings.scale_gui:
-		label.position /= PopochiuUtils.e.scale
+	if PopochiuEngineServices.e.settings.scale_gui:
+		label.position /= PopochiuEngineServices.e.scale
 	
 	label.position -= label.size / 2.0
-	label.position.y -= PopochiuUtils.cursor.get_cursor_height() / 2
+	label.position.y -= PopochiuEngineServices.cursor.get_cursor_height() / 2
 	
 	# Check viewport limits
 	if label.position.x < 0.0:
@@ -64,22 +64,22 @@ func _show_text(txt := "") -> void:
 	
 	if txt.is_empty():
 		if (
-			PopochiuUtils.e.current_command == NineVerbCommands.Commands.WALK_TO
-			and is_instance_valid(PopochiuUtils.e.get_hovered())
+			PopochiuEngineServices.e.current_command == NineVerbCommands.Commands.WALK_TO
+			and is_instance_valid(PopochiuEngineServices.e.get_hovered())
 		):
 			super("%s %s" % [
-				PopochiuUtils.e.get_current_command_name(),
-				PopochiuUtils.e.get_hovered().description
+				PopochiuEngineServices.e.get_current_command_name(),
+				PopochiuEngineServices.e.get_hovered().description
 			])
-		elif PopochiuUtils.e.current_command != NineVerbCommands.Commands.WALK_TO:
-			super(PopochiuUtils.e.get_current_command_name())
-	elif not txt.is_empty() and not PopochiuUtils.i.active:
-		super("%s %s" % [PopochiuUtils.e.get_current_command_name(), txt])
-	elif PopochiuUtils.i.active:
+		elif PopochiuEngineServices.e.current_command != NineVerbCommands.Commands.WALK_TO:
+			super(PopochiuEngineServices.e.get_current_command_name())
+	elif not txt.is_empty() and not PopochiuEngineServices.i.active:
+		super("%s %s" % [PopochiuEngineServices.e.get_current_command_name(), txt])
+	elif PopochiuEngineServices.i.active:
 		super(txt)
 	
 	if follows_cursor and _can_change_size:
-		label.size += Vector2.ONE * (PopochiuUtils.cursor.get_cursor_height() / 2)
+		label.size += Vector2.ONE * (PopochiuEngineServices.cursor.get_cursor_height() / 2)
 		# Adding 2.0 fixes a visual bug that was showing the first character of the text cut
 		label.size.x += 2.0
 

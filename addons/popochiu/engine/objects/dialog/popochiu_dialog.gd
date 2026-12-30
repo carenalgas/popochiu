@@ -99,7 +99,7 @@ func create_option(id: String, config: Dictionary = {}) -> PopochiuDialogOption:
 		opt.configure(config)
 		if opt.text.is_empty():
 			# User made a typo or forgot essential element in their construction dictionary.
-			PopochiuUtils.print_error("%s's PopochiuDialogOption '%s' needs text for it to appear in a conversation: create_option('%s', { text = 'Hello.' })" % [self.script_name, id, id])
+			PopochiuLogHelper.print_error("%s's PopochiuDialogOption '%s' needs text for it to appear in a conversation: create_option('%s', { text = 'Hello.' })" % [self.script_name, id, id])
 	return opt
 
 
@@ -112,11 +112,11 @@ func queue_start() -> Callable:
 
 ## Starts this dialog, then calls [method _on_start].
 func start() -> void:
-	if PopochiuUtils.d.current_dialog == self:
+	if PopochiuEngineServices.d.current_dialog == self:
 		return
 	
 	# Start this dialog
-	PopochiuUtils.d.current_dialog = self
+	PopochiuEngineServices.d.current_dialog = self
 	await _start()
 
 
@@ -129,7 +129,7 @@ func queue_stop() -> Callable:
 
 ## Stops the dialog, hiding the options menu.
 func stop() -> void:
-	PopochiuUtils.d.finish_dialog()
+	PopochiuEngineServices.d.finish_dialog()
 
 
 ## Enables each [PopochiuDialogOption] which [member PopochiuDialogOption.id] appears in the
@@ -214,32 +214,32 @@ func build_options():
 
 
 func _start() -> void:
-	PopochiuUtils.g.block()
-	PopochiuUtils.d.dialog_started.emit(self)
+	PopochiuEngineServices.g.block()
+	PopochiuEngineServices.d.dialog_started.emit(self)
 	
 	await _on_start()
 	
 	_show_options()
 	
-	await PopochiuUtils.d.dialog_finished
+	await PopochiuEngineServices.d.dialog_finished
 	
-	PopochiuUtils.g.unblock()
-	PopochiuUtils.d.option_selected.disconnect(_on_option_selected)
+	PopochiuEngineServices.g.unblock()
+	PopochiuEngineServices.d.option_selected.disconnect(_on_option_selected)
 
 
 func _show_options() -> void:
-	if not PopochiuUtils.d.active: return
+	if not PopochiuEngineServices.d.active: return
 	
-	PopochiuUtils.d.dialog_options_requested.emit(options)
+	PopochiuEngineServices.d.dialog_options_requested.emit(options)
 	
-	if not PopochiuUtils.d.option_selected.is_connected(_on_option_selected):
-		PopochiuUtils.d.option_selected.connect(_on_option_selected)
+	if not PopochiuEngineServices.d.option_selected.is_connected(_on_option_selected):
+		PopochiuEngineServices.d.option_selected.connect(_on_option_selected)
 
 
 func _on_option_selected(opt: PopochiuDialogOption) -> void:
 	opt.used = true
 	opt.used_times += 1
-	PopochiuUtils.d.selected_option = opt
+	PopochiuEngineServices.d.selected_option = opt
 	
 	_option_selected(opt)
 

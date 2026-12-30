@@ -262,7 +262,7 @@ func on_about_to_popup() -> void:
 	if parent is ConfirmationDialog:
 		_dialog_ok_button = parent.get_ok_button()
 		# Update button label based on setup state.
-		_dialog_ok_button.text = "Update" if PopochiuResources.is_setup_done() else "Create"
+		_dialog_ok_button.text = "Update" if PopochiuProject.is_setup_done() else "Create"
 		# Initialize the OK button state.
 		_update_dialog_ok_button()
 
@@ -279,16 +279,16 @@ func on_close() -> void:
 	_cleanup_pending_dialogs()
 	
 	# Save the current mode for next time
-	PopochiuResources.set_data_value("setup", "last_mode", _current_mode)
+	PopochiuData.set_data_value("setup", "last_mode", _current_mode)
 
 
 func define_content() -> void:
 	# Get current template for change detection
-	_current_template_name = PopochiuResources.get_data_value("ui", "template", "")
+	_current_template_name = PopochiuData.get_data_value("ui", "template", "")
 	_selected_template_name = _current_template_name
 
 	# Restore last used mode if setup was done before, otherwise default to wizard
-	_current_mode = PopochiuResources.get_data_value("setup", "last_mode", SetupMode.WIZARD)
+	_current_mode = PopochiuData.get_data_value("setup", "last_mode", SetupMode.WIZARD)
 
 	# Populate fields with current project settings
 	_restore_from_settings()
@@ -302,7 +302,7 @@ func define_content() -> void:
 
 	# Games that have been already setup in wizard mode need this
 	# to properly set buttons status when the popup gets open by the user.
-	if PopochiuResources.is_setup_done() and _current_mode == SetupMode.WIZARD:
+	if PopochiuProject.is_setup_done() and _current_mode == SetupMode.WIZARD:
 		# Ensure wizard starts at step 0 and navigation is properly updated.
 		wizard_steps.current_tab = 0
 		_update_navigation()
@@ -314,14 +314,14 @@ func define_content() -> void:
 	_update_custom_gui_tooltip()
 
 	# Check for GUI scene open warning
-	if PopochiuResources.GUI_GAME_SCENE in EditorInterface.get_open_scenes():
+	if PopochiuData.GUI_GAME_SCENE in EditorInterface.get_open_scenes():
 		_show_gui_warning()
 
 	_update_size()
 
 	# Ensure both wizard and custom GUI elements are populated with templates
 	# For existing games, always populate wizard buttons; for new games, only if game type is selected
-	if game_type_button_group.get_pressed_button() != null or PopochiuResources.is_setup_done():
+	if game_type_button_group.get_pressed_button() != null or PopochiuProject.is_setup_done():
 		_populate_wizard_gui_buttons()
 	_populate_custom_gui_dropdown()
 
@@ -338,33 +338,33 @@ func on_confirm() -> void:
 	_cleanup_pending_dialogs()
 	
 	# Save the current mode for next time
-	PopochiuResources.set_data_value("setup", "last_mode", _current_mode)
+	PopochiuData.set_data_value("setup", "last_mode", _current_mode)
 
 	# Calculate resolution values based on current mode
 	var resolution_values: Dictionary = _get_values_for_current_mode()
 
 	# Set project settings for game and window resolution
-	ProjectSettings.set_setting(PopochiuResources.DISPLAY_WIDTH, resolution_values.game_width)
-	ProjectSettings.set_setting(PopochiuResources.DISPLAY_HEIGHT, resolution_values.game_height)
-	ProjectSettings.set_setting(PopochiuResources.TEST_WIDTH, resolution_values.test_width)
-	ProjectSettings.set_setting(PopochiuResources.TEST_HEIGHT, resolution_values.test_height)
+	ProjectSettings.set_setting(PopochiuProjectSettings.DISPLAY_WIDTH, resolution_values.game_width)
+	ProjectSettings.set_setting(PopochiuProjectSettings.DISPLAY_HEIGHT, resolution_values.game_height)
+	ProjectSettings.set_setting(PopochiuProjectSettings.TEST_WIDTH, resolution_values.test_width)
+	ProjectSettings.set_setting(PopochiuProjectSettings.TEST_HEIGHT, resolution_values.test_height)
 
 	# Configure stretch mode and pixel art settings based on game type
 	match resolution_values.game_type_config:
 		GameType.MODERN:
-			ProjectSettings.set_setting(PopochiuResources.STRETCH_MODE, "canvas_items")
-			ProjectSettings.set_setting(PopochiuResources.STRETCH_ASPECT, "expand")
+			ProjectSettings.set_setting(PopochiuProjectSettings.STRETCH_MODE, "canvas_items")
+			ProjectSettings.set_setting(PopochiuProjectSettings.STRETCH_ASPECT, "expand")
 			ProjectSettings.set_setting(
-				PopochiuResources.DEFAULT_TEXTURE_FILTER,
-				PopochiuResources.DEFAULT_TEXTURE_FILTER_LINEAR
+				PopochiuProjectSettings.DEFAULT_TEXTURE_FILTER,
+				PopochiuProjectSettings.DEFAULT_TEXTURE_FILTER_LINEAR
 			)
 			PopochiuProjectSettings.set_pixel_art_textures(false)
 		GameType.RETRO:
-			ProjectSettings.set_setting(PopochiuResources.STRETCH_MODE, "canvas_items")
-			ProjectSettings.set_setting(PopochiuResources.STRETCH_ASPECT, "keep")
+			ProjectSettings.set_setting(PopochiuProjectSettings.STRETCH_MODE, "canvas_items")
+			ProjectSettings.set_setting(PopochiuProjectSettings.STRETCH_ASPECT, "keep")
 			ProjectSettings.set_setting(
-				PopochiuResources.DEFAULT_TEXTURE_FILTER,
-				PopochiuResources.DEFAULT_TEXTURE_FILTER_NEAREST
+				PopochiuProjectSettings.DEFAULT_TEXTURE_FILTER,
+				PopochiuProjectSettings.DEFAULT_TEXTURE_FILTER_NEAREST
 			)
 			PopochiuProjectSettings.set_pixel_art_textures(true)
 
@@ -389,10 +389,10 @@ func on_dialog_confirmed(dialog: ConfirmationDialog) -> void:
 # Populate fields with current project settings
 func _restore_from_settings() -> void:
 	# Get current project settings
-	var game_width: int = ProjectSettings.get_setting(PopochiuResources.DISPLAY_WIDTH, 356)
-	var game_height: int = ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT, 200)
-	var test_width: int = ProjectSettings.get_setting(PopochiuResources.TEST_WIDTH, 1280)
-	var test_height: int = ProjectSettings.get_setting(PopochiuResources.TEST_HEIGHT, 720)
+	var game_width: int = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_WIDTH, 356)
+	var game_height: int = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT, 200)
+	var test_width: int = ProjectSettings.get_setting(PopochiuProjectSettings.TEST_WIDTH, 1280)
+	var test_height: int = ProjectSettings.get_setting(PopochiuProjectSettings.TEST_HEIGHT, 720)
 
 	# Populate custom fields
 	custom_width.value = game_width
@@ -402,10 +402,10 @@ func _restore_from_settings() -> void:
 
 	# Determine game type from stretch settings
 	var stretch_mode: String = ProjectSettings.get_setting(
-		PopochiuResources.STRETCH_MODE, "disabled"
+		PopochiuProjectSettings.STRETCH_MODE, "disabled"
 	)
 	var stretch_aspect: String = ProjectSettings.get_setting(
-		PopochiuResources.STRETCH_ASPECT, "ignore"
+		PopochiuProjectSettings.STRETCH_ASPECT, "ignore"
 	)
 	var is_pixel_art: bool = PopochiuProjectSettings.is_pixel_art_textures()
 
@@ -419,7 +419,7 @@ func _restore_from_settings() -> void:
 		opt_game_type.selected = 0 # Custom (index 0 in dropdown)
 
 	# Set wizard selections based on current settings (only for existing games)
-	if PopochiuResources.is_setup_done():
+	if PopochiuProject.is_setup_done():
 		_populate_wizard_from_settings(
 			Vector2i(game_width, game_height), Vector2i(test_width, test_height), is_pixel_art
 		)
@@ -839,7 +839,7 @@ func _load_templates() -> void:
 	_templates_by_res[PopochiuGUIInfo.GUITargetRes.HIGH_RESOLUTION].clear()
 
 	# Get template directory
-	var template_dir: String = PopochiuResources.GUI_TEMPLATES_FOLDER
+	var template_dir: String = PopochiuData.GUI_TEMPLATES_FOLDER
 
 	# Get all directories inside the template folder
 	var dir: DirAccess = DirAccess.open(template_dir)
@@ -1058,8 +1058,8 @@ func _get_template_name_from_path(gui_path: String) -> String:
 # Handle GUI template copying based on setup state and user preferences
 func _handle_gui_template_copying(template_name: String) -> void:
 	# First setup: always copy the template and mark setup as complete
-	if not PopochiuResources.is_setup_done() or not PopochiuResources.is_gui_set():
-		PopochiuResources.set_data_value("setup", "done", true)
+	if not PopochiuProject.is_setup_done() or not PopochiuProject.is_gui_set():
+		PopochiuData.set_data_value("setup", "done", true)
 		await _copy_template(template_name)
 		return
 	
@@ -1148,7 +1148,7 @@ func _template_copy_completed() -> void:
 	_copy_in_progress = false
 
 	# Update stored template name and current tracking
-	PopochiuResources.set_data_value("ui", "template", _selected_template_name)
+	PopochiuData.set_data_value("ui", "template", _selected_template_name)
 	_current_template_name = _selected_template_name
 
 	# Hide progress UI
@@ -1384,14 +1384,14 @@ func _on_custom_game_ui_changed(index: int) -> void:
 		return
 
 	# Check if GUI scene is open
-	if PopochiuResources.GUI_GAME_SCENE in EditorInterface.get_open_scenes():
+	if PopochiuData.GUI_GAME_SCENE in EditorInterface.get_open_scenes():
 		# Revert selection and show warning
 		_revert_template_selection()
 		_show_gui_warning()
 		return
 
 	# Show confirmation for template change only if there's an existing GUI to override
-	if PopochiuResources.is_setup_done():
+	if PopochiuProject.is_setup_done():
 		_show_template_change_confirmation(new_template_name)
 
 	_update_custom_gui_tooltip()
@@ -1467,7 +1467,7 @@ func _on_wizard_gui_selected(btn: Button) -> void:
 		return
 
 	# Check if GUI scene is open
-	if PopochiuResources.GUI_GAME_SCENE in EditorInterface.get_open_scenes():
+	if PopochiuData.GUI_GAME_SCENE in EditorInterface.get_open_scenes():
 		# Revert selection and show warning
 		btn.set_pressed_no_signal(false)
 		_revert_template_selection()
@@ -1475,7 +1475,7 @@ func _on_wizard_gui_selected(btn: Button) -> void:
 		return
 
 	# Show confirmation for template change only if there's an existing GUI to override
-	if PopochiuResources.is_setup_done():
+	if PopochiuProject.is_setup_done():
 		_show_template_change_confirmation(new_template_name)
 
 	# Update tooltip

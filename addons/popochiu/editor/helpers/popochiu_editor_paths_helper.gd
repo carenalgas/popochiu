@@ -108,24 +108,24 @@ static func is_valid_godot_path(path: String, expect_file: bool = false) -> bool
 
 	# Must start with a supported prefix
 	if not (path.begins_with("res://") or path.begins_with("user://")):
-		PopochiuUtils.print_warning("Path must start with 'res://' or 'user://'")
+		PopochiuLogHelper.print_warning("Path must start with 'res://' or 'user://'")
 		return false
 
 	# Optional: validate the filename part doesn't contain illegal chars
 	if expect_file:
 		var filename: String = path.get_file()
 		if not filename.is_valid_filename():
-			PopochiuUtils.print_warning("Filename contains invalid characters.")
+			PopochiuLogHelper.print_warning("Filename contains invalid characters.")
 			return false
 		# Check existence
 		if not FileAccess.file_exists(path):
-			PopochiuUtils.print_warning("File does not exist.")
+			PopochiuLogHelper.print_warning("File does not exist.")
 			return false
 		
 		return true
 
 	if not DirAccess.dir_exists_absolute(path):
-		PopochiuUtils.print_warning("Directory does not exist.")
+		PopochiuLogHelper.print_warning("Directory does not exist.")
 		return false
 	
 	return true
@@ -138,24 +138,24 @@ static func is_valid_function_name(name: String, check_snake_case: bool = false)
 
 	# 1. Cannot be empty
 	if name.is_empty():
-		PopochiuUtils.print_warning("Function name cannot be empty.")
+		PopochiuLogHelper.print_warning("Function name cannot be empty.")
 		return false
 
 	# 2. Must match valid identifier pattern
 	if not _valid_name_regex.search(name):
-		PopochiuUtils.print_warning("Function name contains invalid characters.")
+		PopochiuLogHelper.print_warning("Function name contains invalid characters.")
 		return false
 
 	# 3. Cannot be a reserved name
 	if name in GDSCRIPT_RESERVED_NAMES:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Function name cannot be a reserved keyword or a global scope symbol."
 		)
 		return false
 
 	# 4. Obey snake case convention
 	if check_snake_case and name != name.to_snake_case():
-		PopochiuUtils.print_warning("Function name is not snake case.")
+		PopochiuLogHelper.print_warning("Function name is not snake case.")
 		return false
 	
 	return true

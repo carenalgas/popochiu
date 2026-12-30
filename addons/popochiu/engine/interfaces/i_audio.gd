@@ -47,7 +47,7 @@ func semitone_to_pitch(pitch: float) -> float:
 ## Returns [code]true[/code] if the [PopochiuAudioCue] identified by [param cue_name]
 ## is currently playing.
 func is_playing_cue(cue_name: String) -> bool:
-	return PopochiuUtils.e.am.is_playing_cue(cue_name)
+	return PopochiuEngineServices.e.am.is_playing_cue(cue_name)
 
 
 #endregion

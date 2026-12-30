@@ -50,12 +50,12 @@ static func do_migrations() -> void:
 	migrations_popup.confirmed.connect(_run_migrations)
 	migrations_popup.canceled.connect(
 		func () -> void:
-			PopochiuSignalBus.instance.migrations_done.emit()
+			PopochiuEditorServices.instance.signal_bus.migrations_done.emit()
 			migrations_popup.queue_free()
 	)
 	migrations_popup.show()
 	
-	await PopochiuSignalBus.instance.migrations_done
+	await PopochiuEditorServices.instance.signal_bus.migrations_done
 
 
 #endregion
@@ -68,14 +68,14 @@ static func _run_migrations() -> void:
 	# Make the popup visible again so devs can see the progress on the migrations' steps
 	migrations_popup.popup()
 	
-	PopochiuUtils.print_normal("Processing Popochiu Migrations")
+	PopochiuLogHelper.print_normal("Processing Popochiu Migrations")
 	var should_reload := false
 	for migration: PopochiuMigration in migrations_to_execute:
 		var user_migration_version := PopochiuMigrationHelper.get_user_migration_version()
 		# adding 1 to user migration version to match with the migration that needs to be done
 		var migration_version := user_migration_version + 1
 		if not await PopochiuMigration.run_migration(migration, migration_version):
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Something went wrong while executing Migration %d" % migration_version
 			)
 			break
@@ -91,7 +91,7 @@ static func _run_migrations() -> void:
 			if should_reload:
 				EditorInterface.restart_editor(false)
 			else:
-				PopochiuSignalBus.instance.migrations_done.emit()
+				PopochiuEditorServices.instance.signal_bus.migrations_done.emit()
 				migrations_popup.queue_free()
 	)
 

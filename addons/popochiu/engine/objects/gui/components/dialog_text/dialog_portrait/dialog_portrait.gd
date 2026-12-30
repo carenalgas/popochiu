@@ -26,7 +26,7 @@ func _ready() -> void:
 	super()
 	
 	# Connect to singletons signals
-	PopochiuUtils.c.character_spoke.connect(_update_avatar)
+	PopochiuEngineServices.c.character_spoke.connect(_update_avatar)
 
 
 #endregion
@@ -41,8 +41,8 @@ func _update_avatar(chr: PopochiuCharacter, _msg := '') -> void:
 	right_avatar_container.modulate.a = 0.0
 	right_avatar.texture = null
 	
-	var char_pos: Vector2 = PopochiuUtils.get_screen_coords_for(chr).floor() / (
-		PopochiuUtils.e.scale if PopochiuUtils.e.settings.scale_gui else Vector2.ONE
+	var char_pos: Vector2 = PopochiuUtilsHelper.get_screen_coords_for(chr).floor() / (
+		PopochiuEngineServices.e.scale if PopochiuEngineServices.e.settings.scale_gui else Vector2.ONE
 	)
 
 	var flip_h: bool = (
@@ -59,7 +59,7 @@ func _update_avatar(chr: PopochiuCharacter, _msg := '') -> void:
 		])
 	)
 	
-	if char_pos.x <= PopochiuUtils.e.half_width:
+	if char_pos.x <= PopochiuEngineServices.e.half_width:
 		left_avatar_container.modulate.a = 1.0
 		left_avatar.texture = chr.get_avatar_for_emotion(chr.emotion)
 		left_avatar.flip_h = flip_h

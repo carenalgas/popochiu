@@ -161,13 +161,13 @@ func _migrate_gui_template_hooks() -> Completion:
 
 	var out := FileAccess.open(GUI_SCRIPT_PATH, FileAccess.WRITE)
 	if out == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Couldn't update GUI script %s" % [VERSION, GUI_SCRIPT_PATH]
 		)
 		return Completion.FAILED
 	out.store_string(updated)
 	out.close()
-	PopochiuUtils.print_normal(
+	PopochiuLogHelper.print_normal(
 		"Migration %d: Removed superseded inventory hooks from %s"
 		% [VERSION, GUI_SCRIPT_PATH]
 	)
@@ -261,7 +261,7 @@ func _migrate_gui_component_scripts() -> Completion:
 			continue
 		if not _refresh_gui_script_copy(addon_path, game_path):
 			return Completion.FAILED
-		PopochiuUtils.print_normal(
+		PopochiuLogHelper.print_normal(
 			"Migration %d: Updated copied GUI script %s" % [VERSION, game_path]
 		)
 		updated_any = true
@@ -279,7 +279,7 @@ func _report_legacy_inventory_code() -> Completion:
 	for file_path: String in matches:
 		files_list += "\n- %s" % file_path
 
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"Migration %d: Found inventory code that requires manual migration:%s\n" % [
 			VERSION, files_list
 		]
@@ -294,7 +294,7 @@ func _report_legacy_inventory_code() -> Completion:
 
 func _get_game_scripts_with_legacy_inventory_code() -> Array[String]:
 	var script_paths := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd"], ["autoloads"]
+		PopochiuData.GAME_PATH, ["gd"], ["autoloads"]
 	)
 	var matching_files: Array[String] = []
 
@@ -315,7 +315,7 @@ func _get_game_scripts_with_legacy_inventory_code() -> Array[String]:
 
 
 func _get_gui_template() -> String:
-	var template := PopochiuResources.get_data_value("ui", "template", "") as String
+	var template := PopochiuData.get_data_value("ui", "template", "") as String
 	return template.to_lower().replace("_", "").replace(" ", "").replace("-", "")
 
 
@@ -495,7 +495,7 @@ func _refresh_gui_script_copy(addon_path: String, game_path: String) -> bool:
 
 	var game_file := FileAccess.open(game_path, FileAccess.WRITE)
 	if game_file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Couldn't update copied GUI script %s" % [VERSION, game_path]
 		)
 		return false
@@ -520,7 +520,7 @@ func _set_scene_node_unique_name(scene_path: String, node_names: Array[String]) 
 		scene_path, "", ResourceLoader.CACHE_MODE_IGNORE
 	) as PackedScene
 	if not packed_scene:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Couldn't load GUI scene %s" % [VERSION, scene_path]
 		)
 		return false

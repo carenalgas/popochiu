@@ -131,7 +131,7 @@ func init() -> void:
 	if result == PopochiuResultCodes.SUCCESS:
 		_show_importer()
 	else:
-		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
+		PopochiuLogHelper.print_error(PopochiuResultCodes.get_error_message(result))
 		_show_warning()
 
 	# Load inspector dock configuration from node
@@ -266,7 +266,7 @@ func _on_import_pressed() -> void:
 	_root_node = get_tree().get_edited_scene_root()
 
 	_output_folder = (
-		PopochiuResources.INVENTORY_ITEMS_PATH if _root_node == null
+		PopochiuData.INVENTORY_ITEMS_PATH if _root_node == null
 		else _root_node.scene_file_path.get_base_dir()
 	)
 
@@ -523,9 +523,9 @@ func _populate_tags(tags: Array) -> void:
 	# Surface configuration problems as soon as the list is built (scan or
 	# reload), so the user can fix the Aseprite file before importing.
 	for importer_error in analysis.get("errors", []):
-		PopochiuUtils.print_error(importer_error)
+		PopochiuLogHelper.print_error(importer_error)
 	for importer_warning in analysis.get("warnings", []):
-		PopochiuUtils.print_warning(importer_warning)
+		PopochiuLogHelper.print_warning(importer_warning)
 
 	# Keep a lookup of each group child so tag select/delete actions don't have
 	# to re-run the whole analysis on every click.
@@ -699,7 +699,7 @@ func _get_tags_from_ui() -> Array:
 func _get_tags_from_source_with_ranges() -> Array:
 	var tags_found = _list_tags_with_ranges(ProjectSettings.globalize_path(_source))
 	if typeof(tags_found) == TYPE_INT:
-		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(tags_found))
+		PopochiuLogHelper.print_error(PopochiuResultCodes.get_error_message(tags_found))
 		return []
 	var tags_list = []
 	for t in tags_found:
@@ -895,11 +895,11 @@ func _handle_animation_in_player(
 	tag_name: String, animation_player: AnimationPlayer, action: int = HANDLE_ANIM_SELECT
 ) -> void:
 	if tag_name.is_empty():
-		PopochiuUtils.print_warning("No tag name provided for selection.")
+		PopochiuLogHelper.print_warning("No tag name provided for selection.")
 		return
 
 	if not is_instance_valid(animation_player):
-		PopochiuUtils.print_warning("No AnimationPlayer found in character node.")
+		PopochiuLogHelper.print_warning("No AnimationPlayer found in character node.")
 		return
 
 	# Select the AnimationPlayer node in the editor
@@ -923,9 +923,9 @@ func _handle_animation_in_player(
 				if library:
 					library.remove_animation(animation_name)
 			_:
-				PopochiuUtils.print_warning("Unknown action for animation handling: %s." % action)
+				PopochiuLogHelper.print_warning("Unknown action for animation handling: %s." % action)
 	else:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"No animation named '%s' found in character's AnimationPlayer." % animation_name
 		)
 

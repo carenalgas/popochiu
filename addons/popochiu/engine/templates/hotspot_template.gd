@@ -9,7 +9,7 @@ extends PopochiuHotspot
 # When the hotspot is clicked
 func _on_click() -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: make the player walk to this hotspot, face it, then say something:
 #	await C.player.walk_to_clicked()
 #	await C.player.face_clicked()
@@ -19,7 +19,7 @@ func _on_click() -> void:
 # Called when the hotspot is double-clicked
 func _on_double_click() -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: on an exit hotspot you could instantly change rooms instead of waiting for the player
 	# to walk there.
 #	await R.current = R.NewRoom
@@ -28,7 +28,7 @@ func _on_double_click() -> void:
 # When the hotspot is right clicked
 func _on_right_click() -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: make the player face this hotspot and say a line:
 #	await C.player.face_clicked()
 #	await C.player.say("A window")
@@ -37,13 +37,13 @@ func _on_right_click() -> void:
 # Called when the hotspot is middle clicked
 func _on_middle_click() -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 
 
 # Called when the hotspot is clicked and there is an inventory item selected
 func _on_item_used(_item: PopochiuInventoryItem) -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: if a Key is used here, make the player say something.
 #	if _item == I.Key:
 #		await C.player.say("No can do")

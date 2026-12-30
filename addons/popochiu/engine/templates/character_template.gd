@@ -19,7 +19,7 @@ func _on_room_set() -> void:
 # Called when the character is clicked
 func _on_click() -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: make the player walk to this character, face them, then say a line.
 #	await C.player.walk_to_clicked()
 #	await C.player.face_clicked()
@@ -29,7 +29,7 @@ func _on_click() -> void:
 # Called when the character is double-clicked
 func _on_double_click() -> void:
 	# Replace the call to E.command_fallback() with your code.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: teleport the player to the character.
 #	C.player.teleport_to_character(self)
 
@@ -37,7 +37,7 @@ func _on_double_click() -> void:
 # Called when the character is right-clicked
 func _on_right_click() -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: make the player face the character and describe them.
 #	await C.player.face_clicked()
 #	await C.player.say("Mmmh, dude looks rad...")
@@ -46,7 +46,7 @@ func _on_right_click() -> void:
 # Called when the character is middle clicked
 func _on_middle_click() -> void:
 	# Replace the call to E.command_fallback() to implement your code.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: make the player say something without facing the character.
 #	await C.player.say("I don't want to talk to this guy")
 
@@ -54,7 +54,7 @@ func _on_middle_click() -> void:
 # Called when the character is clicked while an inventory item is selected
 func _on_item_used(_item: PopochiuInventoryItem) -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuUtils.e.command_fallback()
+	PopochiuEngineServices.e.command_fallback()
 	# Example: if the player uses a Key on this character, make the player say something.
 #	if _item == I.Key:
 #		await C.player.say("I don't want to give my key away!")

@@ -3,10 +3,10 @@ class_name PopochiuRoomFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.ROOM
+	_type = PopochiuProject.Types.ROOM
 	_type_label = "room"
 	_type_target = "rooms"
-	_path_template = PopochiuResources.ROOMS_PATH.path_join("%s/room_%s")
+	_path_template = PopochiuData.ROOMS_PATH.path_join("%s/room_%s")
 
 
 #endregion
@@ -34,8 +34,8 @@ func create(obj_name: String, set_as_main := false) -> int:
 	var new_obj: PopochiuRoom = _load_obj_base_scene()
 	new_obj.name = "Room" + _pascal_name
 	new_obj.script_name = _pascal_name
-	new_obj.width = ProjectSettings.get_setting(PopochiuResources.DISPLAY_WIDTH)
-	new_obj.height = ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT)
+	new_obj.width = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_WIDTH)
+	new_obj.height = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT)
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 	
 	# Save the scene (.tscn)
@@ -50,7 +50,7 @@ func create(obj_name: String, set_as_main := false) -> int:
 	# Set as main room
 	# Changed _set_as_main_check.pressed to _set_as_main_check.button_pressed in order to fix #56
 	if set_as_main:
-		PopochiuSignalBus.instance.main_scene_changed.emit(_scene.scene_file_path)
+		PopochiuEditorServices.instance.signal_bus.main_scene_changed.emit(_scene.scene_file_path)
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 
 	return result_code

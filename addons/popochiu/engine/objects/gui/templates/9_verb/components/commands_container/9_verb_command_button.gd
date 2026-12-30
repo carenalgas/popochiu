@@ -13,8 +13,8 @@ func _ready() -> void:
 
 #region Private ####################################################################################
 func _on_pressed() -> void:
-	PopochiuUtils.e.current_command = command
-	PopochiuUtils.g.show_hover_text()
+	PopochiuEngineServices.e.current_command = command
+	PopochiuEngineServices.g.show_hover_text()
 
 
 #endregion

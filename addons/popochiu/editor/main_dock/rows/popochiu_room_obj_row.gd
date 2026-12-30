@@ -31,8 +31,8 @@ func on_child_added(node: Node) -> void:
 		return
 	
 	node.position = Vector2(
-		ProjectSettings.get_setting(PopochiuResources.DISPLAY_WIDTH),
-		ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT)
+		ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_WIDTH),
+		ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT)
 	) / 2.0
 
 

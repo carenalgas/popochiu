@@ -32,12 +32,12 @@ func _do_migration() -> bool:
 
 ## Add NavigationObstacle2D nodes to all props that don't already have one.
 func _add_obstacle_polygons_to_props() -> Completion:
-	var rooms_path := PopochiuResources.ROOMS_PATH
+	var rooms_path := PopochiuData.ROOMS_PATH
 	# Thanks to @idbrii for reporting the lack of version here.
-	PopochiuUtils.print_normal("Migration %d: Adding obstacle polygon to all props." % VERSION)
+	PopochiuLogHelper.print_normal("Migration %d: Adding obstacle polygon to all props." % VERSION)
 	
 	if not DirAccess.dir_exists_absolute(rooms_path):
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Rooms directory does not exist: %s" % [VERSION, rooms_path]
 		)
 		return Completion.IGNORED
@@ -47,7 +47,7 @@ func _add_obstacle_polygons_to_props() -> Completion:
 	# Iterate through all rooms
 	var rooms_dir := DirAccess.open(rooms_path)
 	if rooms_dir == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not open rooms directory: %s" % [VERSION, rooms_path]
 		)
 		return Completion.IGNORED
@@ -65,7 +65,7 @@ func _add_obstacle_polygons_to_props() -> Completion:
 					any_prop_updated = true
 		room_name = rooms_dir.get_next()
 
-	PopochiuUtils.print_normal(
+	PopochiuLogHelper.print_normal(
 		"Migration %d: Obstacle polygon addition completed. %s props were updated" % [
 			VERSION, "Some" if any_prop_updated else "No"
 		]
@@ -79,7 +79,7 @@ func _process_props_in_room(props_path: String) -> bool:
 	var any_prop_updated := false
 	var props_dir := DirAccess.open(props_path)
 	if props_dir == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not open props directory: %s" % [VERSION, props_path]
 		)
 		return false
@@ -97,11 +97,11 @@ func _process_props_in_room(props_path: String) -> bool:
 				if _update_prop_by_path(prop_scene_path):
 					any_prop_updated = true
 			else:
-				PopochiuUtils.print_warning(
+				PopochiuLogHelper.print_warning(
 					"Migration %d: Prop scene file does not exist: %s" % [VERSION, prop_scene_path]
 				)
 		else:
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Migration %d: Skipping file (not directory): %s" % [VERSION, prop_name]
 			)
 		prop_name = props_dir.get_next()
@@ -113,14 +113,14 @@ func _process_props_in_room(props_path: String) -> bool:
 func _update_prop_by_path(scene_path: String) -> bool:
 	var packed_scene: PackedScene = load(scene_path)
 	if not packed_scene:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not load packed scene: %s" % [VERSION, scene_path]
 		)
 		return false
 	
 	var prop_instance = packed_scene.instantiate()
 	if not prop_instance is PopochiuProp:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Scene is not a PopochiuProp: %s" % [VERSION, scene_path]
 		)
 		prop_instance.queue_free()
@@ -128,7 +128,7 @@ func _update_prop_by_path(scene_path: String) -> bool:
 	
 	# Check if the prop already has an ObstaclePolygon node
 	if prop_instance.has_node("ObstaclePolygon"):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Prop '%s' already has ObstaclePolygon, skipping" % [
 				VERSION, prop_instance.script_name
 			]
@@ -147,14 +147,14 @@ func _update_prop_by_path(scene_path: String) -> bool:
 
 	# Save the scene
 	if PopochiuSceneHelper.pack_scene(prop_instance) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after adding ObstaclePolygon." %
 			[VERSION, prop_instance.script_name]
 		)
 		prop_instance.queue_free()
 		return false
 
-	PopochiuUtils.print_normal(
+	PopochiuLogHelper.print_normal(
 		"Migration %d: Successfully updated prop '%s'" % [VERSION, prop_instance.script_name]
 	)
 
@@ -165,11 +165,11 @@ func _update_prop_by_path(scene_path: String) -> bool:
 
 ## Update all game scripts to replace move_ended signal references with movement_ended.
 func _update_signal_references_in_game_scripts() -> Completion:
-	var game_path := PopochiuResources.GAME_PATH
-	PopochiuUtils.print_normal("Migration %d: Updating reference to old signals." % [VERSION])
+	var game_path := PopochiuData.GAME_PATH
+	PopochiuLogHelper.print_normal("Migration %d: Updating reference to old signals." % [VERSION])
 	
 	if not DirAccess.dir_exists_absolute(game_path):
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Game directory does not exist: %s" % [VERSION, game_path]
 		)
 		return Completion.IGNORED
@@ -178,7 +178,7 @@ func _update_signal_references_in_game_scripts() -> Completion:
 	
 	# Get all .gd files in the game folder recursively
 	var script_files := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd"]
+		PopochiuData.GAME_PATH, ["gd"]
 	)
 	
 	for script_path in script_files:
@@ -186,7 +186,7 @@ func _update_signal_references_in_game_scripts() -> Completion:
 			any_script_updated = true
 	
 	# Thanks to @idbrii for reporting the missmatch of parameters.
-	PopochiuUtils.print_normal(
+	PopochiuLogHelper.print_normal(
 		"Migration %d: Signal references update completed. %s scripts updated." % [
 			VERSION, "Some" if any_script_updated else "No"
 		]
@@ -199,7 +199,7 @@ func _update_signal_references_in_file(script_path: String) -> bool:
 	# Read the file content
 	var file := FileAccess.open(script_path, FileAccess.READ)
 	if file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not read file '%s'" % [VERSION, script_path]
 		)
 		return false
@@ -209,7 +209,7 @@ func _update_signal_references_in_file(script_path: String) -> bool:
 	
 	# Skip files that don't contain move_ended
 	if not original_content.contains("move_ended"):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Script '%s' does not contain 'move_ended', skipping" % [
 				VERSION, script_path
 			]
@@ -283,7 +283,7 @@ func _update_signal_references_in_file(script_path: String) -> bool:
 	
 	# If no changes were made, return false
 	if not any_changes:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: No changes needed for script '%s'" % [VERSION, script_path]
 		)
 		return false
@@ -291,7 +291,7 @@ func _update_signal_references_in_file(script_path: String) -> bool:
 	# Write the updated content back to the file
 	file = FileAccess.open(script_path, FileAccess.WRITE)
 	if file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not write to file '%s'" % [VERSION, script_path]
 		)
 		return false
@@ -304,23 +304,23 @@ func _update_signal_references_in_file(script_path: String) -> bool:
 
 ## Add missing movement hook methods to all clickable scripts (characters, props, hotspots).
 func _add_missing_movement_hooks() -> Completion:
-	PopochiuUtils.print_normal("Migration %d: Adding movement hooks to scripts" % [VERSION])
+	PopochiuLogHelper.print_normal("Migration %d: Adding movement hooks to scripts" % [VERSION])
 	var any_script_updated := false
 	
 	# Process all types of clickable scripts
 	var script_collections := [
 		{
-			"path": PopochiuResources.CHARACTERS_PATH,
+			"path": PopochiuData.CHARACTERS_PATH,
 			"type": "character",
 			"get_scripts": _get_character_scripts
 		},
 		{
-			"path": PopochiuResources.ROOMS_PATH,
+			"path": PopochiuData.ROOMS_PATH,
 			"type": "prop", 
 			"get_scripts": _get_prop_scripts
 		},
 		{
-			"path": PopochiuResources.ROOMS_PATH,
+			"path": PopochiuData.ROOMS_PATH,
 			"type": "hotspot",
 			"get_scripts": _get_hotspot_scripts
 		}
@@ -332,7 +332,7 @@ func _add_missing_movement_hooks() -> Completion:
 		var get_scripts_func: Callable = collection.get_scripts
 		
 		if not DirAccess.dir_exists_absolute(path):
-			PopochiuUtils.print_warning("Migration %d: Path does not exist: %s" % [VERSION, path])
+			PopochiuLogHelper.print_warning("Migration %d: Path does not exist: %s" % [VERSION, path])
 			continue
 			
 		var scripts := get_scripts_func.call(path)
@@ -341,7 +341,7 @@ func _add_missing_movement_hooks() -> Completion:
 			if _add_missing_hooks_to_file(script_path, type):
 				any_script_updated = true
 	
-	PopochiuUtils.print_normal(
+	PopochiuLogHelper.print_normal(
 		"Migration %d: Movement hooks addition completed. %s scripts updated." % [
 			VERSION, "Some" if any_script_updated else "No"
 		]
@@ -354,7 +354,7 @@ func _add_missing_hooks_to_file(script_path: String, clickable_type: String) -> 
 	# Read the file content
 	var file := FileAccess.open(script_path, FileAccess.READ)
 	if file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not read %s script '%s'" % [VERSION, clickable_type, script_path]
 		)
 		return false
@@ -368,7 +368,7 @@ func _add_missing_hooks_to_file(script_path: String, clickable_type: String) -> 
 	
 	# If both methods exist, nothing to do
 	if has_movement_started and has_movement_ended:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Script already has both movement hooks, skipping" % [VERSION]
 		)
 		return false
@@ -417,7 +417,7 @@ func _add_missing_hooks_to_file(script_path: String, clickable_type: String) -> 
 	# Write the updated content back
 	file = FileAccess.open(script_path, FileAccess.WRITE)
 	if file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not write to %s script '%s'" % [
 				VERSION, clickable_type, script_path
 			]
@@ -435,7 +435,7 @@ func _get_character_scripts(characters_path: String) -> Array[String]:
 	var character_scripts: Array[String] = []
 	var dir := DirAccess.open(characters_path)
 	if dir == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not open characters directory: %s" % [VERSION, characters_path]
 		)
 		return character_scripts
@@ -451,7 +451,7 @@ func _get_character_scripts(characters_path: String) -> Array[String]:
 			if FileAccess.file_exists(character_script_path):
 				character_scripts.append(character_script_path)
 			else:
-				PopochiuUtils.print_warning(
+				PopochiuLogHelper.print_warning(
 					"Migration %d: Character script not found: %s" % [
 						VERSION, character_script_path
 					]
@@ -477,7 +477,7 @@ func _get_room_scripts(base_path: String, subfolder: String, script_prefix: Stri
 	var scripts: Array[String] = []
 	var rooms_dir := DirAccess.open(base_path)
 	if rooms_dir == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not open rooms directory: %s" % [VERSION, base_path]
 		)
 		return scripts
@@ -502,7 +502,7 @@ func _get_room_scripts(base_path: String, subfolder: String, script_prefix: Stri
 							if FileAccess.file_exists(script_path):
 								scripts.append(script_path)
 							else:
-								PopochiuUtils.print_warning(
+								PopochiuLogHelper.print_warning(
 									"Migration %d: %s script not found: %s" % [
 										VERSION, script_prefix.capitalize(), script_path
 									]

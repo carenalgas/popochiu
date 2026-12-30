@@ -17,11 +17,11 @@ var characters_in_room := []
 var _add_character_menu: PopupMenu
 
 var _rows := {
-	PopochiuResources.Types.PROP: PopochiuPropRow,
-	PopochiuResources.Types.HOTSPOT: PopochiuHotspotRow,
-	PopochiuResources.Types.REGION: PopochiuRegionRow,
-	PopochiuResources.Types.MARKER: PopochiuMarkerRow,
-	PopochiuResources.Types.WALKABLE_AREA: PopochiuWalkableAreaRow,
+	PopochiuProject.Types.PROP: PopochiuPropRow,
+	PopochiuProject.Types.HOTSPOT: PopochiuHotspotRow,
+	PopochiuProject.Types.REGION: PopochiuRegionRow,
+	PopochiuProject.Types.MARKER: PopochiuMarkerRow,
+	PopochiuProject.Types.WALKABLE_AREA: PopochiuWalkableAreaRow,
 }
 var _row_instances := {}
 
@@ -92,7 +92,7 @@ func scene_changed(scene_root: Node) -> void:
 		return
 	
 	if scene_root.script_name.is_empty():
-		PopochiuUtils.print_error("This room doesn't have a [code]script_name[/code] value!")
+		PopochiuLogHelper.print_error("This room doesn't have a [code]script_name[/code] value!")
 		return
 	
 	if opened_room == scene_root:
@@ -244,8 +244,8 @@ func _on_character_child_added(node: Node) -> void:
 	_create_character_row(node)
 	
 	node.position = Vector2(
-		ProjectSettings.get_setting(PopochiuResources.DISPLAY_WIDTH),
-		ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT)
+		ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_WIDTH),
+		ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT)
 	) / 2.0
 
 
@@ -283,7 +283,7 @@ func _check_undoredo_history() -> void:
 		return
 	
 	var walkable_areas: Array = opened_room.call(
-		_row_instances[PopochiuResources.Types.WALKABLE_AREA].get_method()
+		_row_instances[PopochiuProject.Types.WALKABLE_AREA].get_method()
 	)
 	
 	if walkable_areas.is_empty():
@@ -386,7 +386,7 @@ func _open_add_character_menu() -> void:
 	_add_character_menu.clear()
 	
 	var idx := 0
-	for key in PopochiuResources.get_section_keys("characters"):
+	for key in PopochiuData.get_section_keys("characters"):
 		_add_character_menu.add_item(key, idx)
 		_add_character_menu.set_item_disabled(idx, characters_in_room.has(key))
 		
@@ -462,7 +462,7 @@ func _create_character_row(child: Node) -> void:
 
 func _create_character_item(char_name: String, path: String, node_path: String) -> TreeItem:
 	var data := {
-		"type": PopochiuResources.Types.CHARACTER,
+		"type": PopochiuProject.Types.CHARACTER,
 		"path": path,
 		"node_path": node_path,
 		"script_name": char_name,
@@ -474,7 +474,7 @@ func _create_character_item(char_name: String, path: String, node_path: String) 
 	item.set_tooltip_text(COL_TEXT, path)
 	update_group_count(_characters_group)
 	rows_paths.append(
-		"%s/%d/%s" % [opened_room.script_name, PopochiuResources.Types.CHARACTER, char_name]
+		"%s/%d/%s" % [opened_room.script_name, PopochiuProject.Types.CHARACTER, char_name]
 	)
 	return item
 

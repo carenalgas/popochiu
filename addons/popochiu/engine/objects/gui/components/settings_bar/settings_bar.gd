@@ -37,8 +37,8 @@ func _ready() -> void:
 	
 	# Connect to singletons signals
 	if hide_when_gui_is_blocked:
-		PopochiuUtils.g.blocked.connect(_on_gui_blocked)
-		PopochiuUtils.g.unblocked.connect(_on_gui_unblocked)
+		PopochiuEngineServices.g.blocked.connect(_on_gui_blocked)
+		PopochiuEngineServices.g.unblocked.connect(_on_gui_unblocked)
 	
 	if not used_in_game:
 		hide()
@@ -53,24 +53,24 @@ func _input(event: InputEvent) -> void:
 	
 	var rect := panel_container.get_rect()
 	rect.size += Vector2(0.0, input_zone_height)
-	if PopochiuUtils.e.settings.scale_gui:
+	if PopochiuEngineServices.e.settings.scale_gui:
 		rect = Rect2(
-			panel_container.get_rect().position * PopochiuUtils.e.scale,
-			panel_container.get_rect().size * PopochiuUtils.e.scale
+			panel_container.get_rect().position * PopochiuEngineServices.e.scale,
+			panel_container.get_rect().size * PopochiuEngineServices.e.scale
 		)
 	
 	if rect.has_point(get_global_mouse_position()):
 		_is_mouse_hover = true
-		PopochiuUtils.cursor.show_cursor("gui")
+		PopochiuEngineServices.cursor.show_cursor("gui")
 	elif _is_mouse_hover:
 		_is_mouse_hover = false
 		
-		if PopochiuUtils.d.current_dialog:
-			PopochiuUtils.cursor.show_cursor("gui")
-		elif PopochiuUtils.g.gui.is_showing_dialog_line:
-			PopochiuUtils.cursor.show_cursor("wait")
+		if PopochiuEngineServices.d.current_dialog:
+			PopochiuEngineServices.cursor.show_cursor("gui")
+		elif PopochiuEngineServices.g.gui.is_showing_dialog_line:
+			PopochiuEngineServices.cursor.show_cursor("wait")
 		else:
-			PopochiuUtils.cursor.show_cursor("normal")
+			PopochiuEngineServices.cursor.show_cursor("normal")
 	
 	if _is_hidden and rect.has_point(get_global_mouse_position()):
 		_open()

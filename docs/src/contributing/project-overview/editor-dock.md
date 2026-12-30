@@ -123,7 +123,7 @@ character from room" button instead of the usual open/script buttons.
 
 1. Create a row class in `rows/` that extends `PopochiuDockRow` (or `PopochiuRoomObjRow` if it is a
    room object). Set the config in `_init()` and override the behavior methods you need.
-2. Register it in the tab's `_rows` dictionary, keyed by its `PopochiuResources.Types` value.
+2. Register it in the tab's `_rows` dictionary, keyed by its `PopochiuProject.Types` value.
 3. The tab's `_ready()` instantiates the row and calls `create_group()`; the signal handlers
    dispatch to the row automatically.
 

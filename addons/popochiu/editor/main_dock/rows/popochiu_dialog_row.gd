@@ -7,13 +7,13 @@ extends PopochiuDockRow
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.DIALOG)
+	super(dock, PopochiuProject.Types.DIALOG)
 	_title = "Dialog trees"
 	_icon = preload("res://addons/popochiu/icons/dialog.svg")
 	_create_text = "Create dialog tree"
 	_popup = PopochiuEditorUIHelper.CREATE_DIALOG
-	_folder_path = PopochiuResources.DIALOGS_PATH
-	_scene_template = PopochiuResources.DIALOGS_PATH.path_join("%s/dialog_%s.tres")
+	_folder_path = PopochiuData.DIALOGS_PATH
+	_scene_template = PopochiuData.DIALOGS_PATH.path_join("%s/dialog_%s.tres")
 
 
 #endregion
@@ -27,7 +27,7 @@ func create_row(resource: Variant) -> TreeItem:
 	var data := item.get_metadata(dock.COL_TEXT)
 	
 	# Check if the dialog is in the dialogs array in Popochiu (Popochiu.tscn)
-	var is_in_core := PopochiuResources.has_data_value("dialogs", resource.script_name)
+	var is_in_core := PopochiuData.has_data_value("dialogs", resource.script_name)
 	
 	if not is_in_core:
 		dock.set_dimmed(item, true)
@@ -37,8 +37,8 @@ func create_row(resource: Variant) -> TreeItem:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuResources.remove_autoload_obj(PopochiuResources.D_SNGL, name)
-	PopochiuResources.erase_data_value("dialogs", name)
+	PopochiuProject.remove_autoload_obj(PopochiuProject.D_SNGL, name)
+	PopochiuData.erase_data_value("dialogs", name)
 
 
 func _get_target_array() -> String:

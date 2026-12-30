@@ -7,7 +7,7 @@ extends PopochiuRoomObjRow
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.WALKABLE_AREA)
+	super(dock, PopochiuProject.Types.WALKABLE_AREA)
 	_title = "Walkable areas"
 	_icon = preload("res://addons/popochiu/icons/walkable_area.svg")
 	_create_text = "Create walkable area"

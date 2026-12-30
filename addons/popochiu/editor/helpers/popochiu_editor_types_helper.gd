@@ -90,7 +90,7 @@ static func is_state_script(script: Script) -> bool:
 		return false
 	if not script.resource_path.begins_with("res://game/"):
 		return false
-	if script.resource_path == PopochiuResources.GLOBALS_SNGL:
+	if script.resource_path == PopochiuProject.GLOBALS_SNGL:
 		return true
 
 	var base := script.get_base_script()
@@ -124,9 +124,9 @@ static func get_all_children(node, children := []) -> Array:
 # Returns an array of [PopochiuRoom] (instances) for all the rooms in the project.
 static func get_rooms() -> Array[PopochiuRoom]:
 	var rooms: Array[PopochiuRoom] = []
-	rooms.assign(PopochiuResources.get_section_keys("rooms").map(
+	rooms.assign(PopochiuData.get_section_keys("rooms").map(
 		func(room_name: String) -> PopochiuRoom:
-			var scene_path := PopochiuResources.get_object_scene_path("rooms", room_name)
+			var scene_path := PopochiuData.get_object_scene_path("rooms", room_name)
 			var scene := (load(scene_path) as PackedScene).instantiate(
 				PackedScene.GEN_EDIT_STATE_INSTANCE
 			)

@@ -44,7 +44,7 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 	)
 	# Notify the gizmo plugin after the do so the overlay redraws immediately.
 	PopochiuEditorUIHelper.undo_redo.add_do_method(
-		PopochiuSignalBus.instance,
+		PopochiuEditorServices.instance.signal_bus,
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
@@ -54,7 +54,7 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 	)
 	# Also notify after undo so the gizmo redraws when the action is undone.
 	PopochiuEditorUIHelper.undo_redo.add_undo_method(
-		PopochiuSignalBus.instance,
+		PopochiuEditorServices.instance.signal_bus,
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
@@ -85,7 +85,7 @@ static func trace_interaction_polygon_direct(clickable: Node) -> bool:
 
 	# Notify the gizmo plugin with the exact node that changed, so only its gizmo
 	# gets marked dirty and the viewport overlay is redrawn.
-	PopochiuSignalBus.instance.interaction_polygon_autotraced.emit(interaction_polygon_node)
+	PopochiuEditorServices.instance.signal_bus.interaction_polygon_autotraced.emit(interaction_polygon_node)
 
 	return true
 
@@ -99,7 +99,7 @@ static func trace_interaction_polygon_direct(clickable: Node) -> bool:
 static func _get_validated_interaction_polygon(clickable: Node) -> CollisionPolygon2D:
 	var node := clickable.get_node_or_null("InteractionPolygon") as CollisionPolygon2D
 	if node == null:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"PopochiuPolygonsHelper: no InteractionPolygon node found on '%s'." % clickable.name
 		)
 	return node
@@ -110,7 +110,7 @@ static func _get_validated_interaction_polygon(clickable: Node) -> CollisionPoly
 static func _compute_interaction_polygon(clickable: Node) -> PackedVector2Array:
 	var sprite := clickable.get_node_or_null("Sprite2D") as Sprite2D
 	if sprite == null or sprite.texture == null:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"PopochiuPolygonsHelper: no Sprite2D with a texture found on '%s'." % clickable.name
 		)
 		return PackedVector2Array()
@@ -130,7 +130,7 @@ static func _compute_interaction_polygon(clickable: Node) -> PackedVector2Array:
 	)
 
 	if polygon_levels.is_empty() or polygon_levels[0].is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"PopochiuPolygonsHelper: tracing produced no polygons for '%s'." % clickable.name
 		)
 		return PackedVector2Array()
@@ -184,7 +184,7 @@ static func _get_sprite_frame_rect(sprite: Sprite2D) -> Rect2:
 static func _get_sprite_image(sprite: Sprite2D) -> Image:
 	var full_image := sprite.texture.get_image()
 	if full_image == null:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"PopochiuPolygonsHelper: could not retrieve image from sprite texture."
 		)
 		return null

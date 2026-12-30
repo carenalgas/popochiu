@@ -52,8 +52,8 @@ func _find_legacy_objects() -> Array[Dictionary]:
 	var objects: Array[Dictionary] = []
 
 	for section: String in OBJECT_SECTIONS:
-		for key: String in PopochiuResources.get_section_keys(section):
-			var configured_path: String = PopochiuResources.get_data_value(section, key, "")
+		for key: String in PopochiuData.get_section_keys(section):
+			var configured_path: String = PopochiuData.get_data_value(section, key, "")
 			var object := _describe_object(section, key, configured_path)
 			if object.descriptor_path.is_empty() and object.state_script_path.is_empty():
 				continue
@@ -115,18 +115,18 @@ func _rewrite_config_entries() -> Completion:
 
 	var changed := false
 	for object: Dictionary in _objects:
-		var current_path: String = PopochiuResources.get_data_value(
+		var current_path: String = PopochiuData.get_data_value(
 			object.section, object.key, ""
 		)
 		if current_path == object.scene_path:
 			continue
 
-		if PopochiuResources.set_data_value(
+		if PopochiuData.set_data_value(
 			object.section, object.key, object.scene_path
 		) == OK:
 			changed = true
 		else:
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Migration %d: Couldn't point %s to %s"
 				% [VERSION, object.key, object.scene_path]
 			)
@@ -146,7 +146,7 @@ func _migrate_state_script_content() -> Completion:
 
 		if not FileAccess.file_exists(object.object_script_path):
 			_unmerged_state_scripts.append(state_script_path)
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Migration %d: Couldn't find %s to receive the state from %s"
 				% [VERSION, object.object_script_path, state_script_path]
 			)
@@ -246,7 +246,7 @@ func _report_manual_steps() -> Completion:
 		for file_path: String in files_with_state_references:
 			files_list += "\n- %s" % file_path
 
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Found state references that need manual review:%s\n"
 			% [VERSION, files_list]
 			+ "Custom state now lives on the object script. Replace <object>.state.<property> "
@@ -258,7 +258,7 @@ func _report_manual_steps() -> Completion:
 		for file_path: String in _unmerged_state_scripts:
 			scripts_list += "\n- %s" % file_path
 
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: These state scripts couldn't be migrated automatically:%s\n"
 			% [VERSION, scripts_list]
 			+ "Move their custom variables and methods to the matching object script, then "
@@ -436,7 +436,7 @@ func _report_member_collision(line: String) -> void:
 		return
 
 	_collision_in_current_state = true
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		(
 			"Migration %d: Skipped '%s' from a state script because the object script already "
 			+ "declares it."
@@ -446,7 +446,7 @@ func _report_member_collision(line: String) -> void:
 
 func _get_files_with_state_references() -> Array[String]:
 	var files := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd"], ["autoloads"]
+		PopochiuData.GAME_PATH, ["gd"], ["autoloads"]
 	)
 	var matching_files: Array[String] = []
 	var state_reference := RegEx.create_from_string(r"\.state\b")
@@ -472,7 +472,7 @@ func _read_file(path: String) -> String:
 func _write_file(path: String, content: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		PopochiuUtils.print_error("Migration %d: Couldn't write %s" % [VERSION, path])
+		PopochiuLogHelper.print_error("Migration %d: Couldn't write %s" % [VERSION, path])
 		return false
 
 	file.store_string(content)

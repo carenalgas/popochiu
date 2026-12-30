@@ -55,7 +55,7 @@ func is_migration_needed() -> bool:
 ## Checks if the folder where the game is stored is the one used since Beta 1. This means the
 ## [code]res://popochiu/[/code] folder doesn't exists in the project
 func _ignore_popochiu_folder_step() -> bool:
-	return PopochiuMigrationHelper.get_game_path() == PopochiuResources.GAME_PATH
+	return PopochiuMigrationHelper.get_game_path() == PopochiuData.GAME_PATH
 
 
 ## Delete the [constant PopochiuMigrationHelper.POPOCHIU_PATH] autoloads directory if it exists.
@@ -78,7 +78,7 @@ func _delete_popochiu_folder_autoloads() -> Completion:
 
 
 ## Moves game data from [constant PopochiuMigrationHelper.POPOCHIU_PATH] to
-## [constant PopochiuResources.GAME_PATH].
+## [constant PopochiuData.GAME_PATH].
 func _move_game_data() -> Completion:
 	if _ignore_popochiu_folder_step():
 		return Completion.IGNORED
@@ -86,29 +86,29 @@ func _move_game_data() -> Completion:
 	var folders := DirAccess.get_directories_at(PopochiuMigrationHelper.POPOCHIU_PATH)
 	var files := DirAccess.get_files_at(PopochiuMigrationHelper.POPOCHIU_PATH)
 	
-	# Move files from PopochiuMigrationHelper.POPOCHIU_PATH to PopochiuResources.GAME_PATH
+	# Move files from PopochiuMigrationHelper.POPOCHIU_PATH to PopochiuData.GAME_PATH
 	for file in files:
 		var src := PopochiuMigrationHelper.POPOCHIU_PATH.path_join(file)
-		var dest := PopochiuResources.GAME_PATH.path_join(file.to_snake_case())
+		var dest := PopochiuData.GAME_PATH.path_join(file.to_snake_case())
 		
 		var err := DirAccess.rename_absolute(src, dest)
 		if err != OK:
-			PopochiuUtils.print_error("Couldn't move %s to %s: %d" % [src, dest, err])
+			PopochiuLogHelper.print_error("Couldn't move %s to %s: %d" % [src, dest, err])
 			return Completion.FAILED
 	
-	# Move folders from PopochiuMigrationHelper.POPOCHIU_PATH to PopochiuResources.GAME_PATH
+	# Move folders from PopochiuMigrationHelper.POPOCHIU_PATH to PopochiuData.GAME_PATH
 	for folder in folders:
 		var src := PopochiuMigrationHelper.POPOCHIU_PATH.path_join(folder)
-		var dest := PopochiuResources.GAME_PATH.path_join(folder.to_snake_case())
+		var dest := PopochiuData.GAME_PATH.path_join(folder.to_snake_case())
 		
 		DirAccess.remove_absolute(dest)
 		
 		var err := DirAccess.rename_absolute(src, dest)
 		if err != OK:
-			PopochiuUtils.print_error("Couldn't move %s to %s: %d" % [src, dest, err])
+			PopochiuLogHelper.print_error("Couldn't move %s to %s: %d" % [src, dest, err])
 			return Completion.FAILED
 	
-	# All files/folders moved to PopochiuResources.GAME_PATH so delete the
+	# All files/folders moved to PopochiuData.GAME_PATH so delete the
 	# PopochiuMigrationHelper.POPOCHIU_PATH directory
 	_reload_needed = true
 	return (
@@ -117,10 +117,10 @@ func _move_game_data() -> Completion:
 	)
 
 
-## Rename [constant PopochiuResources.GAME_PATH] files and folders to snake case.
+## Rename [constant PopochiuData.GAME_PATH] files and folders to snake case.
 func _rename_files_and_folders_to_snake_case() -> Completion:
-	var any_renamed := PopochiuUtils.any_exhaustive(
-		PopochiuEditorPathsHelper.get_absolute_directory_paths_at(PopochiuResources.GAME_PATH),
+	var any_renamed := PopochiuUtilsHelper.any_exhaustive(
+		PopochiuEditorPathsHelper.get_absolute_directory_paths_at(PopochiuData.GAME_PATH),
 		func (folder: String) -> bool:
 			var any_file_renamed := _rename_files_to_snake_case(folder)
 			var any_folder_renamed := _rename_folders_to_snake_case(folder)
@@ -132,7 +132,7 @@ func _rename_files_and_folders_to_snake_case() -> Completion:
 		# Go over .gd, .tscn, .tres, and .cfg files to update their references to snake renamed
 		# files and folders
 		var files := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-			PopochiuResources.GAME_PATH, ["gd", "tscn", "tres", "cfg"], ["autoloads"]
+			PopochiuData.GAME_PATH, ["gd", "tscn", "tres", "cfg"], ["autoloads"]
 		)
 		for names_pair: Dictionary in _snake_renamed:
 			PopochiuMigrationHelper.replace_text_in_files(names_pair.old, names_pair.new, files)
@@ -143,7 +143,7 @@ func _rename_files_and_folders_to_snake_case() -> Completion:
 
 ## Renames all the folders and files in [param folder_path] to snake_case.
 func _rename_files_to_snake_case(folder_path: String) -> bool:
-	return PopochiuUtils.any_exhaustive(
+	return PopochiuUtilsHelper.any_exhaustive(
 		Array(DirAccess.get_files_at(folder_path)),
 		func (file: String) -> bool:
 			var src := folder_path.path_join(file)
@@ -163,7 +163,7 @@ func _rename_files_to_snake_case(folder_path: String) -> bool:
 
 ## Rename [param path] folders and the content in the folders recursively to snake_case
 func _rename_folders_to_snake_case(path: String) -> bool:
-	return PopochiuUtils.any_exhaustive(
+	return PopochiuUtilsHelper.any_exhaustive(
 		PopochiuEditorPathsHelper.get_absolute_directory_paths_at(path),
 		func (sub_folder: String) -> bool:
 			# recursively rename files/folders to snake_case
@@ -174,8 +174,8 @@ func _rename_folders_to_snake_case(path: String) -> bool:
 			
 			if folder_renamed:
 				_snake_renamed.append({
-					old = sub_folder.replace(PopochiuResources.GAME_PATH, ""),
-					new = snake_case_name.replace(PopochiuResources.GAME_PATH, ""),
+					old = sub_folder.replace(PopochiuData.GAME_PATH, ""),
+					new = snake_case_name.replace(PopochiuData.GAME_PATH, ""),
 				})
 				
 				DirAccess.rename_absolute(sub_folder, snake_case_name)
@@ -188,7 +188,7 @@ func _rename_folders_to_snake_case(path: String) -> bool:
 ## Copies the 2-click Context-sensitive GUI to [code]res://game/gui/[/code] if there
 ## is no GUI template selected.
 func _select_gui_template() -> Completion:
-	if PopochiuResources.get_data_value("ui", "template", "").is_empty():
+	if PopochiuData.get_data_value("ui", "template", "").is_empty():
 		# Assume the project is from Popochiu 1.x or Popochiu 2 - Alpha X and assign the SimpleClick
 		# GUI template
 		await PopochiuGuiTemplatesHelper.copy_gui_template(
@@ -206,15 +206,15 @@ func _select_gui_template() -> Completion:
 ## [code]res://game/[/code] (for cases where the project still used [code]res://popochiu/[/code]).
 func _rebuild_popochiu_data_file() -> bool:
 	if PopochiuMigrationHelper.is_text_in_file(
-		PopochiuMigrationHelper.POPOCHIU_PATH, PopochiuResources.DATA
+		PopochiuMigrationHelper.POPOCHIU_PATH, PopochiuData.DATA
 	):
-		_rebuild_popochiu_data_section(PopochiuResources.GAME_PATH, "rooms")
-		_rebuild_popochiu_data_section(PopochiuResources.GAME_PATH, "characters")
-		_rebuild_popochiu_data_section(PopochiuResources.GAME_PATH, "inventory_items")
-		_rebuild_popochiu_data_section(PopochiuResources.GAME_PATH, "dialogs")
+		_rebuild_popochiu_data_section(PopochiuData.GAME_PATH, "rooms")
+		_rebuild_popochiu_data_section(PopochiuData.GAME_PATH, "characters")
+		_rebuild_popochiu_data_section(PopochiuData.GAME_PATH, "inventory_items")
+		_rebuild_popochiu_data_section(PopochiuData.GAME_PATH, "dialogs")
 		
 		return (
-			Completion.DONE if PopochiuResources.set_data_value("setup", "done", true) == OK
+			Completion.DONE if PopochiuData.set_data_value("setup", "done", true) == OK
 			else Completion.FAILED
 		)
 	
@@ -237,7 +237,7 @@ func _rebuild_popochiu_data_section(game_path: String, data_section: String) -> 
 		var tres_file := "%s_%s.tres" % [section_name, folder]
 		var key_value := game_path.path_join("%s/%s/%s" % [data_section, folder, tres_file])
 		
-		PopochiuResources.set_data_value(data_section, key_name, key_value)
+		PopochiuData.set_data_value(data_section, key_name, key_value)
 
 
 ## Renames uses of [b]res://popochiu/[/b] to [b]res://game/[/b] in [code].tscn[/code],
@@ -246,22 +246,22 @@ func _rename_game_folder_references() -> Completion:
 	var changes_done := false
 	
 	# Update the path to the main scene in Project Settings
-	var main_scene_path := ProjectSettings.get_setting(PopochiuResources.MAIN_SCENE, "")
+	var main_scene_path := ProjectSettings.get_setting(PopochiuProjectSettings.MAIN_SCENE, "")
 	
 	if PopochiuMigrationHelper.POPOCHIU_PATH in main_scene_path:
 		changes_done = true
-		ProjectSettings.set_setting(PopochiuResources.MAIN_SCENE, main_scene_path.replace(
-			PopochiuMigrationHelper.POPOCHIU_PATH, PopochiuResources.GAME_PATH
+		ProjectSettings.set_setting(PopochiuProjectSettings.MAIN_SCENE, main_scene_path.replace(
+			PopochiuMigrationHelper.POPOCHIU_PATH, PopochiuData.GAME_PATH
 		))
 		ProjectSettings.save()
 	
 	# Go over gd, tscn, and tres files to update their references to res://popochiu/ by res://game/
 	var files := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd", "tscn", "tres", "cfg"], ["autoloads"]
+		PopochiuData.GAME_PATH, ["gd", "tscn", "tres", "cfg"], ["autoloads"]
 	)
 	
 	if PopochiuMigrationHelper.replace_text_in_files(
-		PopochiuMigrationHelper.POPOCHIU_PATH, PopochiuResources.GAME_PATH, files
+		PopochiuMigrationHelper.POPOCHIU_PATH, PopochiuData.GAME_PATH, files
 	):
 		changes_done = true
 	
@@ -277,7 +277,7 @@ func _rename_game_folder_references() -> Completion:
 ## Pixel-art game.
 func _update_inventory_items() -> Completion:
 	var inventory_item_files := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.INVENTORY_ITEMS_PATH,
+		PopochiuData.INVENTORY_ITEMS_PATH,
 		["tscn", "gd", "tres"]
 	)
 	
@@ -297,9 +297,9 @@ func _update_inventory_items() -> Completion:
 	if update_done:
 		update_done = files_to_update.all(_rename_inventory_item_files_name)
 	
-	if update_done and PopochiuMigrationHelper.is_text_in_file("/item_", PopochiuResources.I_SNGL):
+	if update_done and PopochiuMigrationHelper.is_text_in_file("/item_", PopochiuProject.I_SNGL):
 		update_done = PopochiuMigrationHelper.replace_text_in_files(
-			"/item_", "/inventory_item_", [PopochiuResources.I_SNGL]
+			"/item_", "/inventory_item_", [PopochiuProject.I_SNGL]
 		)
 	
 	_reload_needed = update_done
@@ -319,7 +319,7 @@ func _update_root_name_and_texture_filter(scene_file_path: String) -> bool:
 		scene.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	if PopochiuSceneHelper.pack_scene(scene, scene_file_path) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Couldn't update root node name for inventory item: [b]%s[/b]" % scene.script_name
 		)
 		return false
@@ -342,10 +342,10 @@ func _rename_inventory_item_files_name(file_path: String) -> bool:
 func _update_characters() -> Completion:
 	# Get the characters' .tscn files
 	var file_paths := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.CHARACTERS_PATH,
+		PopochiuData.CHARACTERS_PATH,
 		["tscn"]
 	)
-	var any_character_updated := PopochiuUtils.any_exhaustive(file_paths, _update_character)
+	var any_character_updated := PopochiuUtilsHelper.any_exhaustive(file_paths, _update_character)
 	return Completion.DONE if any_character_updated else Completion.IGNORED
 
 
@@ -361,7 +361,7 @@ func _update_character(scene_path: String) -> bool:
 	# ---- Check if updating the voices [Dictionary] is needed -------------------------------------
 	if not popochiu_character.voices.is_empty() and popochiu_character.voices[0].has("cue"):
 		was_scene_updated = true
-		var voices: Array = PopochiuResources.get_data_value("audio", "vo_cues", [])
+		var voices: Array = PopochiuData.get_data_value("audio", "vo_cues", [])
 		popochiu_character.voices = popochiu_character.voices.map(_map_voices.bind(voices))
 	
 	# ---- Update the texture_filter if needed -----------------------------------------------------
@@ -391,7 +391,7 @@ func _update_character(scene_path: String) -> bool:
 				was_scene_updated = true
 	
 	if was_scene_updated and PopochiuSceneHelper.pack_scene(popochiu_character, scene_path) != OK:
-		PopochiuUtils.print_error("Couldn't update [b]%s[/b]." % popochiu_character.script_name)
+		PopochiuLogHelper.print_error("Couldn't update [b]%s[/b]." % popochiu_character.script_name)
 	
 	return was_scene_updated
 

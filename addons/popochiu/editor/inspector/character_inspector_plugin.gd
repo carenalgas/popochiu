@@ -97,7 +97,7 @@ func _open_scene(path: String) -> void:
 
 func _update_characters_list(ob: OptionButton, character: PopochiuCharacter, path: String) -> void:
 	ob.clear()
-	var characters := PopochiuResources.get_section_keys("characters")
+	var characters := PopochiuData.get_section_keys("characters")
 	var keys_ids_map := {}
 	
 	characters.sort()

@@ -34,10 +34,10 @@ func _process(delta: float) -> void:
 		if _shake_timer <= 0.0:
 			stop_shake()
 	elif (
-		is_instance_valid(PopochiuUtils.c.camera_owner)
-		and PopochiuUtils.c.camera_owner.is_inside_tree()
+		is_instance_valid(PopochiuEngineServices.c.camera_owner)
+		and PopochiuEngineServices.c.camera_owner.is_inside_tree()
 	):
-		position = PopochiuUtils.c.camera_owner.get_buffered_position()
+		position = PopochiuEngineServices.c.camera_owner.get_buffered_position()
 
 #endregion
 

@@ -7,7 +7,7 @@ extends PopochiuRoomObjRow
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.REGION)
+	super(dock, PopochiuProject.Types.REGION)
 	_title = "Regions"
 	_icon = preload("res://addons/popochiu/icons/region.svg")
 	_create_text = "Create regions"

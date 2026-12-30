@@ -14,10 +14,10 @@ static func copy_gui_template(
 	template_name: String, on_progress: Callable, on_complete: Callable
 ) -> void:
 	if (
-		DirAccess.dir_exists_absolute(PopochiuResources.GUI_GAME_FOLDER)
-		and template_name == PopochiuResources.get_data_value("ui", "template", "")
+		DirAccess.dir_exists_absolute(PopochiuData.GUI_GAME_FOLDER)
+		and template_name == PopochiuData.get_data_value("ui", "template", "")
 	):
-		PopochiuUtils.print_normal("No changes in GUI template.")
+		PopochiuLogHelper.print_normal("No changes in GUI template.")
 		
 		on_complete.call()
 		return
@@ -26,29 +26,29 @@ static func copy_gui_template(
 	
 	_template_theme_path = ""
 	
-	var scene_path := PopochiuResources.GUI_CUSTOM_SCENE
-	var commands_template_path := PopochiuResources.GUI_CUSTOM_TEMPLATE
+	var scene_path := PopochiuData.GUI_CUSTOM_SCENE
+	var commands_template_path := PopochiuData.GUI_CUSTOM_TEMPLATE
 	
 	_template_id = template_name.to_snake_case()
 	
-	if _template_id != PopochiuResources.GUI_CUSTOM:
-		scene_path = PopochiuResources.GUI_TEMPLATES_FOLDER.path_join(
+	if _template_id != PopochiuData.GUI_CUSTOM:
+		scene_path = PopochiuData.GUI_TEMPLATES_FOLDER.path_join(
 			"%s/%s_gui.tscn" % [_template_id, _template_id]
 		)
-		commands_template_path = PopochiuResources.GUI_SCRIPT_TEMPLATES_FOLDER.path_join(
+		commands_template_path = PopochiuData.GUI_SCRIPT_TEMPLATES_FOLDER.path_join(
 			"%s_commands_template.gd" % _template_id
 		)
 		if not FileAccess.file_exists(commands_template_path):
 			commands_template_path = commands_template_path.replace("_high_res", "")
 	
-	var script_path := PopochiuResources.GUI_GAME_SCENE.replace(".tscn", ".gd")
+	var script_path := PopochiuData.GUI_GAME_SCENE.replace(".tscn", ".gd")
 	
 	await _wait()
 	on_progress.call(5, "Creating Graphic Interface scene")
 	
 	# ---- Make a copy of the selected GUI template ------------------------------------------------
 	if _create_scene(scene_path) != OK:
-		PopochiuUtils.print_error("Couldn't create %s file" % PopochiuResources.GUI_GAME_SCENE)
+		PopochiuLogHelper.print_error("Couldn't create %s file" % PopochiuData.GUI_GAME_SCENE)
 		return
 	
 	await _wait(2.0)
@@ -62,7 +62,7 @@ static func copy_gui_template(
 	
 	# Create a copy of the corresponding commands template -----------------------------------------
 	_copy_commands_and_gui_scripts(
-		commands_template_path, PopochiuResources.GUI_COMMANDS, script_path, scene_path
+		commands_template_path, PopochiuData.GUI_COMMANDS, script_path, scene_path
 	)
 	
 	await _wait(1.5)
@@ -70,7 +70,7 @@ static func copy_gui_template(
 	
 	# Update the script of the created gui.tscn so it uses the copy created above ------------------
 	if _update_scene_script(script_path) != OK:
-		PopochiuUtils.print_error("Couldn't update gui.tscn script")
+		PopochiuLogHelper.print_error("Couldn't update gui.tscn script")
 		return
 	
 	await _wait()
@@ -78,11 +78,11 @@ static func copy_gui_template(
 	
 	# Update the info related to the GUI template and the GUI commands script
 	# in the popochiu_data.cfg file ----------------------------------------------------------------
-	PopochiuResources.set_data_value("ui", "template", template_name)
+	PopochiuData.set_data_value("ui", "template", template_name)
 	await _wait(0.8)
 	
 	on_progress.call(100, "All in place. Thanks for your patience.")
-	PopochiuUtils.print_normal("[wave]Selected GUI template successfully applied[/wave]")
+	PopochiuLogHelper.print_normal("[wave]Selected GUI template successfully applied[/wave]")
 	await _wait()
 	await PopochiuEditorPathsHelper.filesystem_scanned()
 	
@@ -93,8 +93,8 @@ static func copy_component(source_scene_path: String) -> String:
 	var file_name := source_scene_path.get_file()
 	var source_folder := source_scene_path.get_base_dir()
 	
-	var target_folder := source_folder.replace(PopochiuResources.GUI_ADDON_FOLDER, "")
-	target_folder = PopochiuResources.GUI_GAME_FOLDER + target_folder
+	var target_folder := source_folder.replace(PopochiuData.GUI_ADDON_FOLDER, "")
+	target_folder = PopochiuData.GUI_GAME_FOLDER + target_folder
 	
 	if not DirAccess.dir_exists_absolute(target_folder):
 		DirAccess.make_dir_recursive_absolute(target_folder)
@@ -110,7 +110,7 @@ static func copy_component(source_scene_path: String) -> String:
 	var err := ResourceSaver.save(packed_scene, target_scene_file)
 	
 	if err != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Couldn't create instance of %s component. Error code: %d." % [
 				file_name.get_slice(".", 0).capitalize(),
 				err
@@ -155,9 +155,9 @@ static func copy_components(source_scene_path: String, is_gui_game_scene := fals
 		var file_name := source_file_path.get_file()
 		var source_folder := source_file_path.get_base_dir()
 		
-		var target_folder := source_folder.replace(PopochiuResources.GUI_ADDON_FOLDER, "")
+		var target_folder := source_folder.replace(PopochiuData.GUI_ADDON_FOLDER, "")
 		target_folder = target_folder.replace("templates/%s/" % _template_id, "")
-		target_folder = PopochiuResources.GUI_GAME_FOLDER + target_folder
+		target_folder = PopochiuData.GUI_GAME_FOLDER + target_folder
 		
 		dependency_data.target_path = "%s/%s" % [target_folder, file_name]
 		
@@ -195,11 +195,11 @@ static func copy_components(source_scene_path: String, is_gui_game_scene := fals
 			await copy_components(source_file_path)
 	
 	if is_gui_game_scene:
-		_update_dependencies(PopochiuResources.GUI_GAME_SCENE, dependencies_to_update)
+		_update_dependencies(PopochiuData.GUI_GAME_SCENE, dependencies_to_update)
 	else:
-		var game_scene_path := source_scene_path.replace(PopochiuResources.GUI_ADDON_FOLDER, "")
+		var game_scene_path := source_scene_path.replace(PopochiuData.GUI_ADDON_FOLDER, "")
 		game_scene_path = game_scene_path.replace("templates/%s/" % _template_id, "")
-		game_scene_path = PopochiuResources.GUI_GAME_FOLDER + game_scene_path
+		game_scene_path = PopochiuData.GUI_GAME_FOLDER + game_scene_path
 		
 		_update_dependencies(game_scene_path, dependencies_to_update)
 	
@@ -215,22 +215,22 @@ static func copy_components(source_scene_path: String, is_gui_game_scene := fals
 # with the **.tscn** file before copying the new one.
 static func _create_scene(scene_path: String) -> int:
 	# Create the res://game/gui/ folder
-	if not FileAccess.file_exists(PopochiuResources.GUI_GAME_SCENE):
-		DirAccess.make_dir_recursive_absolute(PopochiuResources.GUI_GAME_FOLDER)
+	if not FileAccess.file_exists(PopochiuData.GUI_GAME_SCENE):
+		DirAccess.make_dir_recursive_absolute(PopochiuData.GUI_GAME_FOLDER)
 	else:
 		# Remove the gui.tscn file
-		DirAccess.remove_absolute(PopochiuResources.GUI_GAME_SCENE)
-		EditorInterface.get_resource_filesystem().update_file(PopochiuResources.GUI_GAME_SCENE)
+		DirAccess.remove_absolute(PopochiuData.GUI_GAME_SCENE)
+		EditorInterface.get_resource_filesystem().update_file(PopochiuData.GUI_GAME_SCENE)
 		
-		for dir_name: String in DirAccess.get_directories_at(PopochiuResources.GUI_GAME_FOLDER):
-			_remove_components(PopochiuResources.GUI_GAME_FOLDER + dir_name)
+		for dir_name: String in DirAccess.get_directories_at(PopochiuData.GUI_GAME_FOLDER):
+			_remove_components(PopochiuData.GUI_GAME_FOLDER + dir_name)
 	
 	# Make a copy of the selected GUI template (.tscn) and save it in
 	# res://game/gui/gui.tscn ------------------------------------------
 	var gi_scene := load(scene_path).duplicate(true)
-	gi_scene.resource_path = PopochiuResources.GUI_GAME_SCENE
+	gi_scene.resource_path = PopochiuData.GUI_GAME_SCENE
 	
-	return ResourceSaver.save(gi_scene, PopochiuResources.GUI_GAME_SCENE)
+	return ResourceSaver.save(gi_scene, PopochiuData.GUI_GAME_SCENE)
 
 
 static func _remove_components(dir_path: String) -> void:
@@ -325,7 +325,7 @@ static func _copy_commands_and_gui_scripts(
 	
 	# Create a copy of the graphic interface script template ---------------------------------------
 	var template_path := (
-		PopochiuResources.GUI_SCRIPT_TEMPLATES_FOLDER + "gui_template.gd"
+		PopochiuData.GUI_SCRIPT_TEMPLATES_FOLDER + "gui_template.gd"
 	)
 	var script_file := FileAccess.open(template_path, FileAccess.READ)
 	var source_code := script_file.get_as_text()
@@ -344,7 +344,7 @@ static func _copy_commands_and_gui_scripts(
 static func _update_scene_script(script_path: String) -> int:
 	# Update the script of the GUI -----------------------------------------------------------------
 	var scene := (load(
-		PopochiuResources.GUI_GAME_SCENE
+		PopochiuData.GUI_GAME_SCENE
 	) as PackedScene).instantiate()
 	scene.set_script(load(script_path))
 	
@@ -353,9 +353,9 @@ static func _update_scene_script(script_path: String) -> int:
 	
 	var packed_scene: PackedScene = PackedScene.new()
 	packed_scene.pack(scene)
-	packed_scene.resource_path = PopochiuResources.GUI_GAME_SCENE
+	packed_scene.resource_path = PopochiuData.GUI_GAME_SCENE
 	
-	return ResourceSaver.save(packed_scene, PopochiuResources.GUI_GAME_SCENE)
+	return ResourceSaver.save(packed_scene, PopochiuData.GUI_GAME_SCENE)
 
 
 static func _wait(max := 1.0) -> void:

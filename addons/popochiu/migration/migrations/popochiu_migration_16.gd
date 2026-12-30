@@ -23,9 +23,9 @@ func _do_migration() -> bool:
 
 #region Private ####################################################################################
 func _add_restore_hooks_to_rooms() -> Completion:
-	PopochiuUtils.print_normal("Migration %d: Adding restore hook to room scripts" % VERSION)
+	PopochiuLogHelper.print_normal("Migration %d: Adding restore hook to room scripts" % VERSION)
 	var any_script_updated := false
-	var room_tres_paths := PopochiuResources.get_section("rooms")
+	var room_tres_paths := PopochiuData.get_section("rooms")
 
 	for tres_path in room_tres_paths:
 		var gd_path: String= tres_path.replace(".tres", ".gd")
@@ -33,15 +33,15 @@ func _add_restore_hooks_to_rooms() -> Completion:
 			any_script_updated = true
 
 	if any_script_updated:
-		PopochiuUtils.print_normal(
+		PopochiuLogHelper.print_normal(
 			"Migration %d: _on_restore_from_savegame() added to room scripts." % VERSION
 		)
 	else:
-		PopochiuUtils.print_normal(
+		PopochiuLogHelper.print_normal(
 			"Migration %d: No room scripts needed updating." % VERSION
 		)
 
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		(
 			"Migration %d: WARNING — Room variables 'state.visited' and 'state.visited_first_time' " +
 			"are now read-only getters. Search your project for 'state.visited\\s*=' and " +
@@ -56,7 +56,7 @@ func _add_restore_hooks_to_rooms() -> Completion:
 func _add_hook_to_file(script_path: String) -> bool:
 	var file := FileAccess.open(script_path, FileAccess.READ)
 	if file == null:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Could not read room script '%s'" % [VERSION, script_path]
 		)
 		return false
@@ -69,14 +69,14 @@ func _add_hook_to_file(script_path: String) -> bool:
 
 	var exited_pos := content.find("func _on_room_exited")
 	if exited_pos == -1:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Skipping '%s' — _on_room_exited not found" % [VERSION, script_path]
 		)
 		return false
 
 	var endregion_pos := content.find("#endregion", exited_pos)
 	if endregion_pos == -1:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Migration %d: Skipping '%s' — no #endregion found after _on_room_exited" % [
 				VERSION, script_path
 			]
@@ -96,7 +96,7 @@ func _add_hook_to_file(script_path: String) -> bool:
 
 	file = FileAccess.open(script_path, FileAccess.WRITE)
 	if file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Could not write to room script '%s'" % [VERSION, script_path]
 		)
 		return false

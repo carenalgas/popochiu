@@ -12,6 +12,12 @@ enum DialogStyle {
 	#PORTRAIT_ABOVE_CHARACTER, # TODO: Create a GUI node to make this option available
 	#BUBBLE_ABOVE_CHARACTER, # TODO: Create a GUI node to make this option available
 }
+# Mirrors the transition layer PLAY_MODE order for project setting defaults and hints.
+enum TransitionMode {
+	IN,
+	OUT,
+	IN_OUT,
+}
 
 # Thanks to @drbloop for providing the bases of the new approach for moving the popochiu settings to
 # Godot's ProjectSettings instead of using a Resource file.
@@ -27,6 +33,20 @@ const TL_DEFAULT_CUTSCENE_TRANSITION = "popochiu/gui/transition_layer/default_cu
 const TL_CUTSCENE_TRANSITION_MODE = "popochiu/gui/transition_layer/cutscene_transition_mode"
 const TL_SKIP_CUTSCENE_TIME = "popochiu/gui/transition_layer/skip_cutscene_time"
 const TL_IN_FIRST_ROOM = "popochiu/gui/transition_layer/show_transition_layer_in_first_room"
+
+# ---- Godot project settings ----------------------------------------------------------------------
+const DISPLAY_WIDTH = "display/window/size/viewport_width"
+const DISPLAY_HEIGHT = "display/window/size/viewport_height"
+const MAIN_SCENE = "application/run/main_scene"
+const TEST_WIDTH = "display/window/size/window_width_override"
+const TEST_HEIGHT = "display/window/size/window_height_override"
+const STRETCH_MODE = "display/window/stretch/mode"
+const STRETCH_ASPECT = "display/window/stretch/aspect"
+# Godot's project texture filter enum differs from CanvasItem.texture_filter:
+# 0 = Nearest, 1 = Linear.
+const DEFAULT_TEXTURE_FILTER = "rendering/textures/canvas_textures/default_texture_filter"
+const DEFAULT_TEXTURE_FILTER_NEAREST = 0
+const DEFAULT_TEXTURE_FILTER_LINEAR = 1
 
 # ---- Dialogs -------------------------------------------------------------------------------------
 const TEXT_SPEED = "popochiu/dialogs/text_speed"
@@ -103,11 +123,11 @@ static var defaults := {
 	TL_SKIP_CUTSCENE_TIME: 0.2,
 	TL_IN_FIRST_ROOM: false,
 	TL_DEFAULT_ROOM_TRANSITION: "Fade",
-	TL_ROOM_TRANSITION_MODE_ENTER: PopochiuTransitionLayer.PLAY_MODE.IN,
-	TL_ROOM_TRANSITION_MODE_LEAVE: PopochiuTransitionLayer.PLAY_MODE.OUT,
+	TL_ROOM_TRANSITION_MODE_ENTER: TransitionMode.IN,
+	TL_ROOM_TRANSITION_MODE_LEAVE: TransitionMode.OUT,
 	TL_ROOM_TRANSITION_DURATION: 1.0,
 	TL_DEFAULT_CUTSCENE_TRANSITION: "Fade",
-	TL_CUTSCENE_TRANSITION_MODE: PopochiuTransitionLayer.PLAY_MODE.IN_OUT,
+	TL_CUTSCENE_TRANSITION_MODE: TransitionMode.IN_OUT,
 	TEXT_SPEED: 0.1,
 	AUTO_CONTINUE_TEXT: false,
 	GIBBERISH_SPOKEN_TEXT: false,
@@ -171,13 +191,13 @@ static func initialize_project_settings() -> void:
 		TL_ROOM_TRANSITION_MODE_ENTER,
 		TYPE_INT,
 		PROPERTY_HINT_ENUM,
-		_get_enum_hint(PopochiuTransitionLayer.PLAY_MODE)
+		_get_enum_hint(TransitionMode)
 	)
 	_initialize_project_setting(
 		TL_ROOM_TRANSITION_MODE_LEAVE,
 		TYPE_INT,
 		PROPERTY_HINT_ENUM,
-		_get_enum_hint(PopochiuTransitionLayer.PLAY_MODE)
+		_get_enum_hint(TransitionMode)
 	)
 	_initialize_project_setting(TL_ROOM_TRANSITION_DURATION, TYPE_FLOAT)
 	_initialize_project_setting(
@@ -187,7 +207,7 @@ static func initialize_project_settings() -> void:
 		TL_CUTSCENE_TRANSITION_MODE,
 		TYPE_INT,
 		PROPERTY_HINT_ENUM,
-		_get_enum_hint(PopochiuTransitionLayer.PLAY_MODE)
+		_get_enum_hint(TransitionMode)
 	)
 
 
@@ -549,9 +569,9 @@ static func _get_enum_hint(e, f: Callable = Callable()) -> String:
 static func _get_transitions_hint() -> String:
 	# Try game-folder scene first, fallback to addon scene
 	var scene_path = (
-		PopochiuResources.TRANSITION_LAYER_SCENE
-		if ResourceLoader.exists(PopochiuResources.TRANSITION_LAYER_SCENE)
-		else PopochiuResources.TL_BASE_SCENE
+		PopochiuData.TRANSITION_LAYER_SCENE
+		if ResourceLoader.exists(PopochiuData.TRANSITION_LAYER_SCENE)
+		else PopochiuData.TL_BASE_SCENE
 	)
 
 	if not ResourceLoader.exists(scene_path):

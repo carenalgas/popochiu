@@ -4,7 +4,7 @@ extends PopochiuRoomObjFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.WALKABLE_AREA
+	_type = PopochiuProject.Types.WALKABLE_AREA
 	_type_label = "walkable_area"
 	_type_method = PopochiuEditorTypesHelper.is_walkable_area
 	_obj_room_group = "WalkableAreas"

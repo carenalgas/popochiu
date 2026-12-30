@@ -17,8 +17,8 @@ func _ready() -> void:
 	set_meta(DFLT_SIZE, rich_text_label.size)
 	
 	# Connect to singletons signals
-	PopochiuUtils.g.system_text_shown.connect(_show_text)
-	PopochiuUtils.e.ready.connect(set.bind("_can_change_size", true))
+	PopochiuEngineServices.g.system_text_shown.connect(_show_text)
+	PopochiuEngineServices.e.ready.connect(set.bind("_can_change_size", true))
 	
 	close()
 
@@ -31,11 +31,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_released(PopochiuInputActions.SKIP):
 		close.call_deferred()
 	
-	if not PopochiuUtils.is_click_pressed(event) or not visible:
+	if not PopochiuInputHelper.is_click_pressed(event) or not visible:
 		return
 	
 	accept_event()
-	if PopochiuUtils.get_click_button_index(event) == MOUSE_BUTTON_LEFT:
+	if PopochiuInputHelper.get_click_button_index(event) == MOUSE_BUTTON_LEFT:
 		close()
 
 
@@ -57,14 +57,14 @@ func close() -> void:
 		rich_text_label.size = get_meta(DFLT_SIZE)
 	
 	hide()
-	PopochiuUtils.g.system_text_hidden.emit()
+	PopochiuEngineServices.g.system_text_hidden.emit()
 
 
 #endregion
 
 #region Private ####################################################################################
 func _show_text(msg := "") -> void:
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuEngineServices.e.cutscene_skipped:
 		close.call_deferred()
 		return
 	

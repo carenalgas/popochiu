@@ -22,7 +22,7 @@ Popochiu is a Godot addon for building classic point-and-click adventure games. 
 
 Engine and editor classes must use the `Popochiu` prefix and tabs for indentation.
 
-**Singleton access**: Only scripts in `game/` may access engine singletons directly (`E`, `C`, `D`, etc.). Scripts in `editor/` and `engine/` must use `PopochiuUtils`, mapping each singleton to a lowercase variable (e.g. `PopochiuUtils.r.get_prop("PropName")`).
+**Singleton access**: Only scripts in `game/` may access engine singletons directly (`E`, `C`, `D`, etc.). Scripts in `editor/` and `engine/` must use `PopochiuEngineServices`, mapping each singleton to a lowercase variable (e.g. `PopochiuEngineServices.r.get_prop("PropName")`).
 
 ## Helpers and services
 

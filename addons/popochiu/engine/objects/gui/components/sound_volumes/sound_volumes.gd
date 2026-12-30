@@ -15,7 +15,7 @@ var dflt_volumes := {}
 #region Godot ######################################################################################
 func _ready() -> void:
 	# Connect to AudioManager ready signal
-	PopochiuUtils.e.am.ready.connect(_on_audio_manager_ready)
+	PopochiuEngineServices.e.am.ready.connect(_on_audio_manager_ready)
 
 
 #endregion
@@ -27,7 +27,7 @@ func update_sliders() -> void:
 		
 		var bus_name: String = slider.get_meta("bus_name")
 		
-		slider.value = PopochiuUtils.e.am.volume_settings[bus_name]
+		slider.value = PopochiuEngineServices.e.am.volume_settings[bus_name]
 		dflt_volumes[bus_name] = slider.value
 
 
@@ -36,14 +36,14 @@ func restore_last_volumes() -> void:
 		if not slider.has_meta("bus_name"): continue
 		
 		var bus_name: String = slider.get_meta("bus_name")
-		PopochiuUtils.e.am.set_bus_volume_db(bus_name, dflt_volumes[bus_name])
+		PopochiuEngineServices.e.am.set_bus_volume_db(bus_name, dflt_volumes[bus_name])
 
 
 #endregion
 
 #region Private ####################################################################################
 func _on_audio_manager_ready() -> void:
-	PopochiuUtils.e.am.load_sound_settings()
+	PopochiuEngineServices.e.am.load_sound_settings()
 	
 	# Build sound settings UI
 	for bus_idx in range(AudioServer.get_bus_count()):
@@ -62,9 +62,9 @@ func _on_audio_manager_ready() -> void:
 		var slider = HSlider.new()
 		slider.min_value = MIN_VOLUME
 		slider.max_value = 0
-		slider.value = PopochiuUtils.e.am.volume_settings[bus_name]
+		slider.value = PopochiuEngineServices.e.am.volume_settings[bus_name]
 		slider.texture_filter = (
-			CanvasItem.TEXTURE_FILTER_NEAREST if PopochiuUtils.e.settings.is_pixel_art_game
+			CanvasItem.TEXTURE_FILTER_NEAREST if PopochiuEngineServices.e.settings.is_pixel_art_game
 			else CanvasItem.TEXTURE_FILTER_LINEAR
 		)
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -79,9 +79,9 @@ func _on_audio_manager_ready() -> void:
 # to [param value]. If the volume is set below or equal to the minimum volume, it will mute the bus.
 func _on_volume_slider_changed(value: float, bus_name_param: String) -> void:
 	if value > MIN_VOLUME:
-		PopochiuUtils.e.am.set_bus_volume_db(bus_name_param, value)
+		PopochiuEngineServices.e.am.set_bus_volume_db(bus_name_param, value)
 	else:
-		PopochiuUtils.e.am.set_bus_volume_db(bus_name_param, MUTE_VOLUME)
+		PopochiuEngineServices.e.am.set_bus_volume_db(bus_name_param, MUTE_VOLUME)
 
 
 #endregion

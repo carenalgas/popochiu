@@ -46,7 +46,7 @@ func _report_removed_state_containers() -> Completion:
 		return Completion.IGNORED
 
 	var files_list := _format_file_list(matches)
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"Migration %d: Found removed state containers or state resource references:%s\n"
 		% [VERSION, files_list]
 		+ "R.rooms_states, C.characters_states, I.items_states, PopochiuRoomData, "
@@ -65,7 +65,7 @@ func _report_removed_state_initialization() -> Completion:
 		return Completion.IGNORED
 
 	var files_list := _format_file_list(matches)
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"Migration %d: R.store_states() was removed:%s\n" % [VERSION, files_list]
 		+ "PopochiuGameState captures rooms when they are unloaded and applies their snapshots "
 		+ "when they are loaded again. Remove calls to R.store_states()."
@@ -74,11 +74,11 @@ func _report_removed_state_initialization() -> Completion:
 
 
 func _get_files_with_patterns(patterns: Array[String]) -> Array[String]:
-	if not DirAccess.dir_exists_absolute(PopochiuResources.GAME_PATH):
+	if not DirAccess.dir_exists_absolute(PopochiuData.GAME_PATH):
 		return []
 
 	var files := PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd"], ["autoloads"]
+		PopochiuData.GAME_PATH, ["gd"], ["autoloads"]
 	)
 	var matching_files: Array[String] = []
 

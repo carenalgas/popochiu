@@ -4,7 +4,7 @@ extends BoxContainer
 
 #region Public #####################################################################################
 func press_command(command: int) -> void:
-	var btn: BaseButton = find_child(PopochiuUtils.e.get_command_name(command).to_pascal_case())
+	var btn: BaseButton = find_child(PopochiuEngineServices.e.get_command_name(command).to_pascal_case())
 	
 	if btn:
 		btn.button_pressed = true
@@ -19,7 +19,7 @@ func unpress_commands() -> void:
 
 
 func highlight_command(command: int, highlighted := true) -> void:
-	var btn: BaseButton = find_child(PopochiuUtils.e.get_command_name(command).to_pascal_case())
+	var btn: BaseButton = find_child(PopochiuEngineServices.e.get_command_name(command).to_pascal_case())
 	
 	if btn:
 		if highlighted:

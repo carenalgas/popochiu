@@ -51,7 +51,7 @@ func _on_about_to_popup() -> void:
 
 func _set_info_text() -> void:
 	_new_room_name = _name.to_snake_case()
-	_target_folder = PopochiuResources.ROOMS_PATH.path_join(_new_room_name)
+	_target_folder = PopochiuData.ROOMS_PATH.path_join(_new_room_name)
 	
 	info.text = (_info_text % _target_folder).replace("&n", _new_room_name)
 
@@ -71,7 +71,7 @@ func set_show_set_as_main(value: bool) -> void:
 #region Private ####################################################################################
 func _check_if_first_room() -> void:
 	# Display a checkbox if no main scene has been defined for the project yet
-	_show_set_as_main = ProjectSettings.get_setting(PopochiuResources.MAIN_SCENE, "").is_empty()
+	_show_set_as_main = ProjectSettings.get_setting(PopochiuProjectSettings.MAIN_SCENE, "").is_empty()
 
 
 #endregion

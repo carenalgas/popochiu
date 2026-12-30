@@ -12,9 +12,9 @@ func _ready() -> void:
 	label.text = ""
 	
 	# Connect to autoloads' signals
-	PopochiuUtils.g.hover_text_shown.connect(_show_text)
-	PopochiuUtils.g.dialog_line_started.connect(_on_dialog_line_started)
-	PopochiuUtils.g.dialog_line_finished.connect(_on_dialog_line_finished)
+	PopochiuEngineServices.g.hover_text_shown.connect(_show_text)
+	PopochiuEngineServices.g.dialog_line_started.connect(_on_dialog_line_started)
+	PopochiuEngineServices.g.dialog_line_finished.connect(_on_dialog_line_finished)
 
 
 #endregion

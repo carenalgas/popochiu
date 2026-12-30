@@ -42,7 +42,7 @@ func _ready() -> void:
 		volume_settings[bus_name] = AudioServer.get_bus_volume_db(bus_idx)
 	
 	for arr in ["mx_cues", "sfx_cues", "vo_cues", "ui_cues"]:
-		for rp in PopochiuResources.get_data_value("audio", arr, []):
+		for rp in PopochiuData.get_data_value("audio", arr, []):
 			var ac: PopochiuAudioCue = load(rp)
 			
 			self["_%s" % arr][ac.resource_name] = ac
@@ -64,7 +64,7 @@ func play_sound_cue(cue_name := "", position_2d := Vector2.ZERO, wait_to_end = n
 		var cue: PopochiuAudioCue = _all_in_one[cue_name.to_lower()]
 		stream_player = _play(cue, position_2d)
 	else:
-		PopochiuUtils.print_error("Sound not found: " + cue_name)
+		PopochiuLogHelper.print_error("Sound not found: " + cue_name)
 		
 		if wait_to_end != null:
 			await get_tree().process_frame
@@ -105,7 +105,7 @@ func play_music_cue(cue_name: String, fade_duration := 0.0, music_position := 0.
 		else:
 			stream_player = _play(cue, Vector2.ZERO, music_position)
 	else:
-		PopochiuUtils.print_error("Music not found: " + cue_name)
+		PopochiuLogHelper.print_error("Music not found: " + cue_name)
 	
 	return stream_player
 
@@ -128,7 +128,7 @@ func play_fade_cue(
 		var cue: PopochiuAudioCue = _all_in_one[cue_name.to_lower()]
 		stream_player = _fade_in(cue, position_2d, duration, from, to if to != INF else cue.volume)
 	else:
-		PopochiuUtils.print_error("Sound to fade not found " + cue_name)
+		PopochiuLogHelper.print_error("Sound to fade not found " + cue_name)
 		
 		if wait_to_end != null:
 			await get_tree().process_frame
@@ -209,7 +209,7 @@ func save_sound_settings():
 	var file = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 
 	if file == null:
-		PopochiuUtils.print_error("Error opening file: " + SETTINGS_PATH)
+		PopochiuLogHelper.print_error("Error opening file: " + SETTINGS_PATH)
 	else:
 		file.store_var(volume_settings)
 		file.close()

@@ -9,13 +9,13 @@ const MAIN_ICON = preload("res://addons/popochiu/icons/starting_room.svg")
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.ROOM)
+	super(dock, PopochiuProject.Types.ROOM)
 	_title = "Rooms"
 	_icon = preload("res://addons/popochiu/icons/room.svg")
 	_create_text = "Create room"
 	_popup = PopochiuEditorUIHelper.CREATE_ROOM
-	_folder_path = PopochiuResources.ROOMS_PATH
-	_scene_template = PopochiuResources.ROOMS_PATH.path_join("%s/room_%s.tscn")
+	_folder_path = PopochiuData.ROOMS_PATH
+	_scene_template = PopochiuData.ROOMS_PATH.path_join("%s/room_%s.tscn")
 
 
 #endregion
@@ -24,7 +24,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 func set_main(item: TreeItem, value: bool) -> void:
 	if value:
 		# Call this first since the favs will be cleared
-		PopochiuSignalBus.instance.main_scene_changed.emit(
+		PopochiuEditorServices.instance.signal_bus.main_scene_changed.emit(
 			item.get_metadata(dock.COL_TEXT).path
 		)
 	
@@ -49,10 +49,10 @@ func create_row(resource: Variant) -> TreeItem:
 	var data := item.get_metadata(dock.COL_TEXT)
 	
 	# Check if the room is in the rooms array in Popochiu (Popochiu.tscn)
-	var is_in_core := PopochiuResources.has_data_value("rooms", resource.script_name)
+	var is_in_core := PopochiuData.has_data_value("rooms", resource.script_name)
 	
 	# Check if the room is the main scene
-	var main_scene: String = ProjectSettings.get_setting(PopochiuResources.MAIN_SCENE)
+	var main_scene: String = ProjectSettings.get_setting(PopochiuProjectSettings.MAIN_SCENE)
 	if main_scene == _get_source_scene_path(resource):
 		dock.set_tag(item, MAIN_ICON, true)
 		data.is_main = true
@@ -99,8 +99,8 @@ func on_button_clicked(item: TreeItem, id: int) -> void:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuResources.remove_autoload_obj(PopochiuResources.R_SNGL, name)
-	PopochiuResources.erase_data_value("rooms", name)
+	PopochiuProject.remove_autoload_obj(PopochiuProject.R_SNGL, name)
+	PopochiuData.erase_data_value("rooms", name)
 
 
 func _get_target_array() -> String:

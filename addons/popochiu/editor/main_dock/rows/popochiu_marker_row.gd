@@ -7,7 +7,7 @@ extends PopochiuRoomObjRow
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.MARKER)
+	super(dock, PopochiuProject.Types.MARKER)
 	_title = "Markers"
 	_icon = preload("res://addons/popochiu/icons/marker.svg")
 	_create_text = "Create marker"

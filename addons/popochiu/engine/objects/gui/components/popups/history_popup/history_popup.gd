@@ -24,14 +24,14 @@ func _ready() -> void:
 
 #region Virtual ####################################################################################
 func _open() -> void:
-	if PopochiuUtils.e.history.is_empty():
+	if PopochiuEngineServices.e.history.is_empty():
 		empty.show()
 		lines_scroll.hide()
 	else:
 		empty.hide()
 		lines_scroll.show()
 	
-	for data in PopochiuUtils.e.history:
+	for data in PopochiuEngineServices.e.history:
 		var lbl: RichTextLabel
 		
 		if data.has("character"):

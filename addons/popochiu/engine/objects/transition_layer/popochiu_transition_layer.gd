@@ -31,14 +31,14 @@ func _ready() -> void:
 	# This is done for both predefined and custom libraries
 	_connect_animation_libraries_signals()
 
-	$Curtain.modulate = PopochiuUtils.e.settings.tl_fade_color
+	$Curtain.modulate = PopochiuEngineServices.e.settings.tl_fade_color
 
 	# Pass the curtain size to the shader
 	$Curtain.material.set_shader_parameter("curtain_size", $Curtain.size)
 
 	# Make sure the transition layer is ready
 	# if it has to be visible in the first room
-	if PopochiuUtils.e.settings.show_tl_in_first_room and Engine.get_process_frames() == 0:
+	if PopochiuEngineServices.e.settings.show_tl_in_first_room and Engine.get_process_frames() == 0:
 		show_curtain()
 	else:
 		$AnimationPlayer.play("RESET")
@@ -65,7 +65,7 @@ func play_transition(
 	anim_name: String = "fade",
 	duration: float = 1.0,
 	mode: int = PLAY_MODE.IN_OUT,
-	color: Color = PopochiuUtils.e.settings.tl_fade_color
+	color: Color = PopochiuEngineServices.e.settings.tl_fade_color
 ) -> void:
 	# Normalize transition name to snake_case for animation lookup
 	# If name contains "/", it's a custom animation with library prefix - use get_custom_name to
@@ -96,7 +96,7 @@ func play_transition(
 	# Override Curtain color
 	# Watch out: the RESET animation will set the Curtain:modulate property if a such a track is
 	# present
-	if color != PopochiuUtils.e.settings.tl_fade_color:
+	if color != PopochiuEngineServices.e.settings.tl_fade_color:
 		if has_color_override_track(anim_name):
 			reenable_color_track = true
 			toggle_track(anim_name, "Curtain:modulate", false)
@@ -121,7 +121,7 @@ func play_transition(
 			# Covering the scene: keep TL visible to avoid gritches at room change.
 		_:
 			var result_code = PopochiuResultCodes.ERR_ANIMATION_PLAY_MODE_UNKNOWN
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				PopochiuResultCodes.get_error_message(result_code) + " (%s)" % mode
 			)
 
@@ -129,13 +129,13 @@ func play_transition(
 	$AnimationPlayer.speed_scale = 1.0
 	if reenable_color_track:
 		toggle_track(anim_name, "Curtain:modulate", true)
-	$Curtain.modulate = PopochiuUtils.e.settings.tl_fade_color
+	$Curtain.modulate = PopochiuEngineServices.e.settings.tl_fade_color
 
 
 ## Shows the curtain with the specified [param color] without playing any transition.
 ## if [param name] is not specified, the curtain will be shown with the default color from project
 ## settings. Beware that this color can be subsequently overridden by animation tracks or by code.
-func show_curtain(color: Color = PopochiuUtils.e.settings.tl_fade_color) -> void:
+func show_curtain(color: Color = PopochiuEngineServices.e.settings.tl_fade_color) -> void:
 	$Curtain.modulate = color
 	$Curtain.show()
 	_show()
@@ -152,7 +152,7 @@ func get_transition(anim_name: String) -> Animation:
 
 	if anim == null:
 		var result_code := PopochiuResultCodes.ERR_ANIMATION_NOT_FOUND
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			PopochiuResultCodes.get_error_message(result_code) + " (%s)" % anim_name
 		)
 
@@ -162,14 +162,14 @@ func get_transition(anim_name: String) -> Animation:
 ## Returns the custom animation library or null.
 func get_custom_library() -> AnimationLibrary:
 	var tl_anim_lib: AnimationLibrary = $AnimationPlayer.get_animation_library(
-		PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB
+		PopochiuData.TRANSITION_LAYER_CUSTOM_ANIMLIB
 	)
 
 	if not tl_anim_lib:
 		var result := PopochiuResultCodes.ERR_ANIMATION_LIBRARY_NOT_FOUND
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			PopochiuResultCodes.get_error_message(result)
-			+ " (%s)" % PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB
+			+ " (%s)" % PopochiuData.TRANSITION_LAYER_CUSTOM_ANIMLIB
 		)
 
 	return tl_anim_lib
@@ -192,7 +192,7 @@ func get_custom_transition(anim_name: String) -> Animation:
 
 	if not tl_anim:
 		var result_code := PopochiuResultCodes.ERR_ANIMATION_NOT_FOUND
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			PopochiuResultCodes.get_error_message(result_code) + " (%s)" % anim_name
 		)
 
@@ -256,14 +256,14 @@ func copy_image(texture_path: String) -> int:
 	var file_name := texture_path.get_file()
 
 	# Ensure the destination directory exists
-	var game_tl_image_dir := DirAccess.open(PopochiuResources.TRANSITION_LAYER_PATH)
+	var game_tl_image_dir := DirAccess.open(PopochiuData.TRANSITION_LAYER_PATH)
 
 	#if not game_tl_image_dir:
-	await game_tl_image_dir.make_dir(PopochiuResources.TRANSITION_LAYER_MASKS)
+	await game_tl_image_dir.make_dir(PopochiuData.TRANSITION_LAYER_MASKS)
 
 	# Copy the image file: overwrite by default
 	result_code = game_tl_image_dir.copy(
-		texture_path, PopochiuResources.TRANSITION_LAYER_MASKS + file_name
+		texture_path, PopochiuData.TRANSITION_LAYER_MASKS + file_name
 	)
 
 	return PopochiuResultCodes.SUCCESS if result_code == OK else PopochiuResultCodes.FAILURE
@@ -284,7 +284,7 @@ func create_basic_custom_transition(
 	duration: float,
 	visibility_track = false,
 	modulate_track = false,
-	color: Color = PopochiuUtils.e.settings.tl_fade_color
+	color: Color = PopochiuEngineServices.e.settings.tl_fade_color
 ) -> Animation:
 	# Create basic transition
 	var new_anim: Animation = Animation.new()
@@ -306,7 +306,7 @@ func create_basic_custom_transition(
 	if await copy_image(texture_path) != PopochiuResultCodes.SUCCESS:
 		return null
 	# Load resource
-	var game_tl_texture := PopochiuResources.TRANSITION_LAYER_MASKS.path_join(texture_path.get_file())
+	var game_tl_texture := PopochiuData.TRANSITION_LAYER_MASKS.path_join(texture_path.get_file())
 	var mask: Resource = ResourceLoader.load(game_tl_texture)
 	track_index = new_anim.add_track(Animation.TYPE_VALUE)
 	new_anim.track_set_path(track_index, "Curtain:material:shader_parameter/mask")
@@ -348,14 +348,14 @@ func add_custom_transition(anim: Animation, anim_name: String, overwrite: bool =
 	if not tl_anim_lib:
 		tl_anim_lib = AnimationLibrary.new()
 		$AnimationPlayer.add_animation_library(
-			PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB,
+			PopochiuData.TRANSITION_LAYER_CUSTOM_ANIMLIB,
 			tl_anim_lib
 		)
 
 	# Check for animation name collisions
 	if tl_anim_lib.has_animation(anim_name) and not overwrite:
 		result_code = PopochiuResultCodes.ERR_ANIMATION_ALREADY_EXISTS
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			PopochiuResultCodes.get_error_message(result_code) + " (%s)" % anim_name
 		)
 	else:
@@ -383,7 +383,7 @@ static func is_valid_name(anim_name: String) -> bool:
 
 
 static func get_simple_name(anim_name: String) -> String:
-	var prefix = PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB.path_join("/")
+	var prefix = PopochiuData.TRANSITION_LAYER_CUSTOM_ANIMLIB.path_join("/")
 
 	if anim_name.begins_with(prefix):
 		return anim_name.split("/")[1].to_snake_case()
@@ -392,7 +392,7 @@ static func get_simple_name(anim_name: String) -> String:
 
 
 static func get_custom_name(anim_name: String) -> String:
-	var prefix = PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB.path_join("/")
+	var prefix = PopochiuData.TRANSITION_LAYER_CUSTOM_ANIMLIB.path_join("/")
 
 	if anim_name.begins_with(prefix):
 		return prefix + anim_name.split("/")[1].to_snake_case()
@@ -413,13 +413,13 @@ func _transition_finished(anim_name := "") -> void:
 # Show interface elements when showing/hiding the transition layer
 func _show() -> void:
 	show()
-	PopochiuUtils.g.hide_interface()
+	PopochiuEngineServices.g.hide_interface()
 
 
 # Hide interface elements when hiding the transition layer
 func _hide() -> void:
 	hide()
-	PopochiuUtils.g.show_interface()
+	PopochiuEngineServices.g.show_interface()
 
 
 # Hide RESET and other unwanted animations
@@ -456,7 +456,7 @@ func _connect_animation_libraries_signals() -> void:
 # Checks if the removed animation is a configured default transition and resets to defaults
 func _on_animation_removed(anim_name: String, lib_name: String) -> void:
 	# Only care about predefined and custom libraries
-	if lib_name != PopochiuResources.TRANSITION_LAYER_CUSTOM_ANIMLIB and not lib_name.is_empty():
+	if lib_name != PopochiuData.TRANSITION_LAYER_CUSTOM_ANIMLIB and not lib_name.is_empty():
 		return
 
 	# Build the full animation name (with library prefix if not the default library)
@@ -469,7 +469,7 @@ func _on_animation_removed(anim_name: String, lib_name: String) -> void:
 		var fallback = PopochiuProjectSettings.defaults[
 			PopochiuProjectSettings.TL_DEFAULT_ROOM_TRANSITION
 		]
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Removed animation '%s' was set as the default room transition. Falling back to '%s'." % [full_anim_name, fallback]
 		)
 		ProjectSettings.set_setting(
@@ -483,7 +483,7 @@ func _on_animation_removed(anim_name: String, lib_name: String) -> void:
 		var fallback = PopochiuProjectSettings.defaults[
 			PopochiuProjectSettings.TL_DEFAULT_CUTSCENE_TRANSITION
 		]
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Removed animation '%s' was set as the default cutscene transition. Falling back to '%s'." % [full_anim_name, fallback]
 		)
 		ProjectSettings.set_setting(

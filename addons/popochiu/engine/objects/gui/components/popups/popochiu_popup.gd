@@ -30,7 +30,7 @@ func _ready() -> void:
 	btn_close.pressed.connect(on_cancel_pressed)
 	
 	# Connect to singleton signals
-	PopochiuUtils.g.popup_requested.connect(_on_popup_requested)
+	PopochiuEngineServices.g.popup_requested.connect(_on_popup_requested)
 	
 	close()
 
@@ -65,27 +65,27 @@ func _on_cancel() -> void:
 func open() -> void:
 	_open()
 	
-	PopochiuUtils.g.block()
-	PopochiuUtils.cursor.show_cursor("gui", true)
+	PopochiuEngineServices.g.block()
+	PopochiuEngineServices.cursor.show_cursor("gui", true)
 	# Never open a popup on top of another
-	if not PopochiuUtils.e.gui.popups_stack.is_empty():
-		PopochiuUtils.e.gui.popups_stack.back().hide()
-	PopochiuUtils.e.gui.popups_stack.append(self)
+	if not PopochiuEngineServices.e.gui.popups_stack.is_empty():
+		PopochiuEngineServices.e.gui.popups_stack.back().hide()
+	PopochiuEngineServices.e.gui.popups_stack.append(self)
 	
 	show()
 
 
 ## Closes the popup unlocking interactions with the graphic interface.
 func close() -> void:
-	PopochiuUtils.e.gui.popups_stack.erase(self)
+	PopochiuEngineServices.e.gui.popups_stack.erase(self)
 	hide()
 	
-	if PopochiuUtils.e.gui.popups_stack.is_empty():
-		PopochiuUtils.g.unblock()
-		PopochiuUtils.cursor.unblock()
+	if PopochiuEngineServices.e.gui.popups_stack.is_empty():
+		PopochiuEngineServices.g.unblock()
+		PopochiuEngineServices.cursor.unblock()
 	else:
 		# Idempotent call, no need to check the mode
-		PopochiuUtils.e.gui.popups_stack.back().show()
+		PopochiuEngineServices.e.gui.popups_stack.back().show()
 	
 	_close()
 
@@ -125,7 +125,7 @@ func set_title(value: String) -> void:
 # Checks if the overlay area of the popup was clicked in order to close it.
 func _check_click(event: InputEvent) -> void:
 	if (
-		PopochiuUtils.get_click_button_index(event) == MOUSE_BUTTON_LEFT
+		PopochiuInputHelper.get_click_button_index(event) == MOUSE_BUTTON_LEFT
 		and closes_by_clicking_out
 	):
 		_on_cancel()

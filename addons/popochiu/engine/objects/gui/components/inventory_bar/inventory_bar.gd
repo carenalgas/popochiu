@@ -24,15 +24,15 @@ func _ready():
 		panel_container.position.y = hidden_y
 	
 	# Connect to singletons signals
-	PopochiuUtils.g.blocked.connect(_on_gui_blocked)
-	PopochiuUtils.g.unblocked.connect(_on_gui_unblocked)
-	PopochiuUtils.i.inventory_show_requested.connect(_show_and_hide)
-	PopochiuUtils.i.inventory_hide_requested.connect(_close)
+	PopochiuEngineServices.g.blocked.connect(_on_gui_blocked)
+	PopochiuEngineServices.g.unblocked.connect(_on_gui_unblocked)
+	PopochiuEngineServices.i.inventory_show_requested.connect(_show_and_hide)
+	PopochiuEngineServices.i.inventory_hide_requested.connect(_close)
 	
 	# Check if there are already items in the inventory (set manually in the scene)
 	for ii in box.get_children():
 		if ii is PopochiuInventoryItem:
-			PopochiuUtils.i.register_existing_item(ii)
+			PopochiuEngineServices.i.register_existing_item(ii)
 			if not ii.selected.is_connected(_change_cursor):
 				ii.selected.connect(_change_cursor)
 	
@@ -44,10 +44,10 @@ func _input(event: InputEvent) -> void:
 	
 	var rect := panel_container.get_rect()
 	rect.size += Vector2(0.0, input_zone_height)
-	if PopochiuUtils.e.settings.scale_gui:
+	if PopochiuEngineServices.e.settings.scale_gui:
 		rect = Rect2(
-			panel_container.get_rect().position * PopochiuUtils.e.scale,
-			panel_container.get_rect().size * PopochiuUtils.e.scale
+			panel_container.get_rect().position * PopochiuEngineServices.e.scale,
+			panel_container.get_rect().size * PopochiuEngineServices.e.scale
 		)
 	
 	if _is_hidden and rect.has_point(get_global_mouse_position()):
@@ -96,7 +96,7 @@ func _on_tween_finished() -> void:
 
 
 func _change_cursor(item: PopochiuInventoryItem) -> void:
-	PopochiuUtils.i.set_active_item(item)
+	PopochiuEngineServices.i.set_active_item(item)
 
 
 func _on_gui_blocked() -> void:
@@ -122,7 +122,7 @@ func show_item(item: PopochiuInventoryItem) -> void:
 	if not item.selected.is_connected(_change_cursor):
 		item.selected.connect(_change_cursor)
 	
-	if not always_visible and not PopochiuUtils.i.is_restoring:
+	if not always_visible and not PopochiuEngineServices.i.is_restoring:
 		# Show the inventory for a while and hide after a couple of seconds so players can see the
 		# item being added to the inventory
 		set_process_input(false)
@@ -147,10 +147,10 @@ func hide_item(item: PopochiuInventoryItem) -> void:
 	box.remove_child(item)
 	
 	if not always_visible:
-		PopochiuUtils.cursor.show_cursor()
-		PopochiuUtils.g.show_hover_text()
+		PopochiuEngineServices.cursor.show_cursor()
+		PopochiuEngineServices.g.show_hover_text()
 		
-		if not PopochiuUtils.i.is_restoring:
+		if not PopochiuEngineServices.i.is_restoring:
 			_close()
 			await get_tree().create_timer(1.0).timeout
 	
@@ -170,13 +170,13 @@ func _show_and_hide(time := 1.0) -> void:
 	set_process_input(false)
 	_open()
 	await tween.finished
-	await PopochiuUtils.e.wait(time)
+	await PopochiuEngineServices.e.wait(time)
 	
 	_close()
 	await tween.finished
 	
 	set_process_input(true)
-	PopochiuUtils.i.inventory_shown.emit()
+	PopochiuEngineServices.i.inventory_shown.emit()
 
 
 #endregion
