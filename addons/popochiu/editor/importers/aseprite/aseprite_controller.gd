@@ -42,7 +42,7 @@ func export_layers(file_name: String, output_folder: String, options: Dictionary
 
 	for layer in layers:
 		if (
-			layer != ""
+			not layer.is_empty()
 			and (not exception_regex or exception_regex.search(layer) == null)
 		):
 			output.push_back(export_layer(file_name, layer, output_folder, options))
@@ -301,7 +301,7 @@ func _get_file_basename(file_path: String) -> String:
 
 
 func _compile_regex(pattern: String) -> RegEx:
-	if pattern == "":
+	if pattern.is_empty():
 		return null
 
 	var rgx = RegEx.new()

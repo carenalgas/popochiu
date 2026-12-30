@@ -331,4 +331,4 @@ func _check_group_gaps(result: Dictionary, group: Dictionary) -> void:
 
 
 func _is_uppercase(char: String) -> bool:
-	return char != "" and char == char.to_upper() and char != char.to_lower()
+	return not char.is_empty() and char == char.to_upper() and char != char.to_lower()

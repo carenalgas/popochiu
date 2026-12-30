@@ -67,7 +67,7 @@ func _collect_translatable_files(folder: String, paths: PackedStringArray) -> vo
 
 	dir.list_dir_begin()
 	var file_name := dir.get_next()
-	while file_name != "":
+	while not file_name.is_empty():
 		var full_path := folder.path_join(file_name)
 		if dir.current_is_dir():
 			_collect_translatable_files(full_path, paths)

@@ -270,7 +270,7 @@ func _on_import_pressed() -> void:
 		else _root_node.scene_file_path.get_base_dir()
 	)
 
-	if _source == "":
+	if _source.is_empty():
 		_show_message("Aseprite file not selected")
 		_importing = false
 		return
@@ -476,7 +476,7 @@ func _reset_prefs_metadata() -> void:
 func _open_source_dialog() -> void:
 	_file_dialog_aseprite = _create_aseprite_file_selection()
 	get_parent().add_child(_file_dialog_aseprite)
-	if _source != "":
+	if not _source.is_empty():
 		_file_dialog_aseprite.set_current_dir(
 			ProjectSettings.globalize_path(
 				_source.get_base_dir()
@@ -706,7 +706,7 @@ func _get_tags_from_source_with_ranges() -> Array:
 		# Ranges arrive as dicts (from list_tags_with_ranges), but stay safe
 		# against name-only strings just in case.
 		if typeof(t) == TYPE_STRING:
-			if t == "":
+			if t.is_empty():
 				continue
 			tags_list.push_back({ "tag_name": t })
 		elif typeof(t) == TYPE_DICTIONARY:
@@ -724,7 +724,7 @@ func _show_message(
 ) -> void:
 	var warning_dialog = AcceptDialog.new()
 
-	if title != "":
+	if not title.is_empty():
 		warning_dialog.title = title
 
 	warning_dialog.dialog_text = message
@@ -842,7 +842,7 @@ func _show_confirmation(
 ) -> ConfirmationDialog:
 	var confirmation_dialog = ConfirmationDialog.new()
 	get_parent().add_child(confirmation_dialog)
-	if title != "":
+	if not title.is_empty():
 		confirmation_dialog.title = title
 	confirmation_dialog.dialog_text = message
 	PopochiuEditorUIHelper.set_dialog_non_exclusive(confirmation_dialog)

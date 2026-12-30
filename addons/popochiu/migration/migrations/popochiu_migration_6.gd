@@ -40,7 +40,7 @@ func _add_animation_players_to_inventory_items() -> Completion:
 	dir.list_dir_begin()
 	var file_name := dir.get_next()
 	
-	while file_name != "":
+	while not file_name.is_empty():
 		if dir.current_is_dir():
 			# Fix #474: It was trying to use a Resource file instead of a PackedScene. Thanks to
 			# @idbrii for reporting the issue.

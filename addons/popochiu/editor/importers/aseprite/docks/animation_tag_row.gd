@@ -67,7 +67,7 @@ func init(tag_cfg: Dictionary) -> void:
 		delete_anim_button.pressed.connect(_on_delete_anim_pressed)
 
 	# Continue with initialization
-	if tag_cfg.tag_name == null or tag_cfg.tag_name == "":
+	if tag_cfg.tag_name == null or tag_cfg.tag_name.is_empty():
 		printerr(
 			PopochiuResultCodes.get_error_message(
 				PopochiuResultCodes.ERR_UNNAMED_TAG_DETECTED

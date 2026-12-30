@@ -373,7 +373,7 @@ func remove_custom_transition(anim_name: String) -> void:
 ## godot/scene/resources/animation_library.cpp
 static func is_valid_name(anim_name: String) -> bool:
 	var r = RegEx.create_from_string(r'[/:,[]')
-	return not (anim_name == "" or r.search(anim_name))
+	return not (anim_name.is_empty() or r.search(anim_name))
 
 
 static func get_simple_name(anim_name: String) -> String:

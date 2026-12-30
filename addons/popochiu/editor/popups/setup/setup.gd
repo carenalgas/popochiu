@@ -851,7 +851,7 @@ func _load_templates() -> void:
 	var dir_name: String = dir.get_next()
 
 	# For each directory, look for template info resource
-	while dir_name != "":
+	while not dir_name.is_empty():
 		if dir.current_is_dir() and not dir_name.begins_with("."):
 			var info_path: String = "%s/%s/%s_gui_info.tres" % [template_dir, dir_name, dir_name]
 
