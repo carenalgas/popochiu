@@ -14,4 +14,4 @@ Run the boundary check from the project root:
 python3 tools/check_engine_boundary.py
 ```
 
-It scans `addons/popochiu/engine/` (and `addons/popochiu/shared/` when present) for editor paths, editor class identifiers and `PopochiuEditorHelper`. The allowlist tracks known violations and must only shrink.
+It scans `addons/popochiu/engine/` (and `addons/popochiu/shared/` when present) for editor paths, editor class identifiers and `PopochiuEditorHelper`. The allowlist is empty: any new violation must fail the check.

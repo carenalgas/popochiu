@@ -16,12 +16,8 @@ FORBIDDEN_IDENTIFIERS = (
     "EditorUndoRedoManager",
 )
 FORBIDDEN_PATHS = ("res://addons/popochiu/editor/",)
-# Known violations; remove entries as the corresponding phases fix them.
-ALLOWLIST = {
-    "addons/popochiu/engine/objects/transition_layer/popochiu_transition_layer.gd": {
-        "PopochiuEditorHelper",
-    },
-}
+# Must stay empty: runtime code cannot reference editor code.
+ALLOWLIST = {}
 
 def strip_comment(line: str) -> str:
     """Return the code part of a GDScript line, ignoring # inside strings."""
