@@ -108,13 +108,13 @@ func _ready() -> void:
 
 	# Connect signals of the linked item, if any
 	if link_to_item:
-		PopochiuEngineServices.i.item_added.connect(_on_item_added)
-		PopochiuEngineServices.i.item_removed.connect(_on_item_removed)
-		PopochiuEngineServices.i.item_discarded.connect(_on_item_discarded)
+		PopochiuSingletons.i.item_added.connect(_on_item_added)
+		PopochiuSingletons.i.item_removed.connect(_on_item_removed)
+		PopochiuSingletons.i.item_discarded.connect(_on_item_discarded)
 
 		if (
-			PopochiuEngineServices.i.is_item_in_any_inventory(link_to_item) or
-			PopochiuEngineServices.i.has_item_been_collected(link_to_item)
+			PopochiuSingletons.i.is_item_in_any_inventory(link_to_item) or
+			PopochiuSingletons.i.has_item_been_collected(link_to_item)
 		):
 			disable()
 

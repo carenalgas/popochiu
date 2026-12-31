@@ -80,17 +80,17 @@ func show_inline_dialog(options: Array) -> PopochiuDialogOption:
 	active = true
 	
 	if current_dialog:
-		PopochiuEngineServices.d.option_selected.disconnect(current_dialog._on_option_selected)
+		PopochiuSingletons.d.option_selected.disconnect(current_dialog._on_option_selected)
 	
 	inline_dialog_requested.emit(options)
 	
 	var pdo: PopochiuDialogOption = await option_selected
 	
 	if current_dialog:
-		PopochiuEngineServices.d.option_selected.connect(current_dialog._on_option_selected)
+		PopochiuSingletons.d.option_selected.connect(current_dialog._on_option_selected)
 	else:
 		active = false
-		PopochiuEngineServices.g.unblock()
+		PopochiuSingletons.g.unblock()
 	
 	return pdo
 
@@ -102,7 +102,7 @@ func finish_dialog() -> void:
 
 ## Makes the Player-controlled Character (PC) speak the text of [member selected_option].
 func say_selected() -> void:
-	await PopochiuEngineServices.c.player.say(selected_option.text)
+	await PopochiuSingletons.c.player.say(selected_option.text)
 
 
 ## Converts [param input_string] to gibberish while preserving bbcode tags. Returns the transformed [String].

@@ -6,7 +6,7 @@ extends RefCounted
 
 #region Godot ######################################################################################
 func _init() -> void:
-	PopochiuEngineServices.e.register_command(-1, "", fallback)
+	PopochiuSingletons.e.register_command(-1, "", fallback)
 
 
 #endregion

@@ -68,16 +68,16 @@ func save_game(slot := 1, description := "") -> bool:
 		)
 		return false
 	
-	var game_state_snapshot := PopochiuEngineServices.e.game_state.get_snapshot()
+	var game_state_snapshot := PopochiuSingletons.e.game_state.get_snapshot()
 	var character_inventories := _extract_character_inventories(game_state_snapshot)
 	var player_name := ""
-	if PopochiuEngineServices.c.player:
-		player_name = PopochiuEngineServices.c.player.script_name
+	if PopochiuSingletons.c.player:
+		player_name = PopochiuSingletons.c.player.script_name
 
 	var data := {
 		description = description,
 		player = {
-			room = PopochiuEngineServices.r.current.script_name,
+			room = PopochiuSingletons.r.current.script_name,
 			# Legacy inventory format — kept for backward compatibility with older Popochiu versions.
 			# New saves store inventory inside each character snapshot.
 			inventory = character_inventories.get(player_name, []),
@@ -85,11 +85,11 @@ func save_game(slot := 1, description := "") -> bool:
 	}
 	data.merge(game_state_snapshot)
 	
-	if PopochiuEngineServices.c.player:
+	if PopochiuSingletons.c.player:
 		data.player.id = player_name
 		data.player.position = {
-			x = PopochiuEngineServices.c.player.global_position.x,
-			y = PopochiuEngineServices.c.player.global_position.y
+			x = PopochiuSingletons.c.player.global_position.x,
+			y = PopochiuSingletons.c.player.global_position.y
 		}
 	
 	# The flat key is kept only for save-file compatibility. Character snapshots carry the
@@ -113,7 +113,7 @@ func load_game(slot := 1) -> Dictionary:
 		return {}
 
 	_merge_character_inventories(loaded_data)
-	await PopochiuEngineServices.e.game_state.load_snapshot(loaded_data)
+	await PopochiuSingletons.e.game_state.load_snapshot(loaded_data)
 
 	return loaded_data
 
@@ -244,8 +244,8 @@ func _build_legacy_player_inventories(data: Dictionary) -> Dictionary:
 	var saved_id: Variant = player_data.get("id", "")
 	if saved_id is String:
 		player_name = saved_id
-	if player_name.is_empty() and is_instance_valid(PopochiuEngineServices.c.player):
-		player_name = PopochiuEngineServices.c.player.script_name
+	if player_name.is_empty() and is_instance_valid(PopochiuSingletons.c.player):
+		player_name = PopochiuSingletons.c.player.script_name
 	if player_name.is_empty():
 		return {}
 

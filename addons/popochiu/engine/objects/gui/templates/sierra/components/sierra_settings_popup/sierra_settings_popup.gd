@@ -26,8 +26,8 @@ func _ready() -> void:
 	
 	# Connect to autoloads signals
 	# Fix #219: Close the popup whenever a slot is selected for saving or loading
-	PopochiuEngineServices.e.game_saved.connect(close)
-	PopochiuEngineServices.e.game_load_started.connect(close)
+	PopochiuSingletons.e.game_saved.connect(close)
+	PopochiuSingletons.e.game_load_started.connect(close)
 	
 	if OS.has_feature("web"):
 		quit.hide()

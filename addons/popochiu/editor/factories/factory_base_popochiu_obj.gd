@@ -110,7 +110,7 @@ func _create_script_from_template() -> int:
 	var new_code: String = script_template_file.get_as_text()
 	script_template_file.close()
 
-	new_code = new_code.replace("PopochiuEngineServices.e", "E")
+	new_code = new_code.replace("PopochiuSingletons.e", "E")
 
 	_script = load(EMPTY_SCRIPT).duplicate()
 	_script.source_code = new_code

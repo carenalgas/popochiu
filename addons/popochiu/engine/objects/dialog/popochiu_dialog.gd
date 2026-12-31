@@ -112,11 +112,11 @@ func queue_start() -> Callable:
 
 ## Starts this dialog, then calls [method _on_start].
 func start() -> void:
-	if PopochiuEngineServices.d.current_dialog == self:
+	if PopochiuSingletons.d.current_dialog == self:
 		return
 	
 	# Start this dialog
-	PopochiuEngineServices.d.current_dialog = self
+	PopochiuSingletons.d.current_dialog = self
 	await _start()
 
 
@@ -129,7 +129,7 @@ func queue_stop() -> Callable:
 
 ## Stops the dialog, hiding the options menu.
 func stop() -> void:
-	PopochiuEngineServices.d.finish_dialog()
+	PopochiuSingletons.d.finish_dialog()
 
 
 ## Enables each [PopochiuDialogOption] which [member PopochiuDialogOption.id] appears in the
@@ -214,32 +214,32 @@ func build_options():
 
 
 func _start() -> void:
-	PopochiuEngineServices.g.block()
-	PopochiuEngineServices.d.dialog_started.emit(self)
+	PopochiuSingletons.g.block()
+	PopochiuSingletons.d.dialog_started.emit(self)
 	
 	await _on_start()
 	
 	_show_options()
 	
-	await PopochiuEngineServices.d.dialog_finished
+	await PopochiuSingletons.d.dialog_finished
 	
-	PopochiuEngineServices.g.unblock()
-	PopochiuEngineServices.d.option_selected.disconnect(_on_option_selected)
+	PopochiuSingletons.g.unblock()
+	PopochiuSingletons.d.option_selected.disconnect(_on_option_selected)
 
 
 func _show_options() -> void:
-	if not PopochiuEngineServices.d.active: return
+	if not PopochiuSingletons.d.active: return
 	
-	PopochiuEngineServices.d.dialog_options_requested.emit(options)
+	PopochiuSingletons.d.dialog_options_requested.emit(options)
 	
-	if not PopochiuEngineServices.d.option_selected.is_connected(_on_option_selected):
-		PopochiuEngineServices.d.option_selected.connect(_on_option_selected)
+	if not PopochiuSingletons.d.option_selected.is_connected(_on_option_selected):
+		PopochiuSingletons.d.option_selected.connect(_on_option_selected)
 
 
 func _on_option_selected(opt: PopochiuDialogOption) -> void:
 	opt.used = true
 	opt.used_times += 1
-	PopochiuEngineServices.d.selected_option = opt
+	PopochiuSingletons.d.selected_option = opt
 	
 	_option_selected(opt)
 

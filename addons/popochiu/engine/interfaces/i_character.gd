@@ -94,19 +94,19 @@ func queue_face_clicked() -> Callable:
 	return func (): await face_clicked()
 
 
-## Changes the camera owner to [param c]. If [PopochiuEngineServices.e.cutscene_skipped] is true, the camera
+## Changes the camera owner to [param c]. If [PopochiuSingletons.e.cutscene_skipped] is true, the camera
 ## owner is updated immediately and a frame is yielded to ensure the change takes effect.
 func change_camera_owner(c: PopochiuCharacter) -> void:
-	if PopochiuEngineServices.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		camera_owner = c
-		await PopochiuEngineServices.e.get_tree().process_frame
+		await PopochiuSingletons.e.get_tree().process_frame
 		return
 	
 	camera_owner = c
-	await PopochiuEngineServices.e.get_tree().process_frame
+	await PopochiuSingletons.e.get_tree().process_frame
 
 
-## Changes the camera owner to [param c]. If [PopochiuEngineServices.e.cutscene_skipped] is true, the camera
+## Changes the camera owner to [param c]. If [PopochiuSingletons.e.cutscene_skipped] is true, the camera
 ## owner is updated immediately and a frame is yielded to ensure the change takes effect.
 ##
 ## [i]This method is intended to be used inside a [method Popochiu.queue] of instructions.[/i]
@@ -211,7 +211,7 @@ func set_player(value: PopochiuCharacter) -> void:
 
 #region Private ####################################################################################
 func _game_state() -> PopochiuGameState:
-	return PopochiuEngineServices.e.game_state
+	return PopochiuSingletons.e.game_state
 
 
 #endregion

@@ -13,7 +13,7 @@ Here is a visual representation of the plugin architecture. Read on to learn abo
 The engine is also divided into several subsystems, many of which provide an API (a set of classes and functions) to be used within the game’s scripts. Most of these subsystems are made available to the developer through [singleton](https://docs.godotengine.org/en/stable/tutorials/scripting/singletons_autoload.html) autoloads.
 
 !!! warning "Important!"
-    Accessing engine functions via singletons is only allowed in game scripts (those located in the `game` folder). When developing the engine or plugin, you **MUST** use the access instances provided by the `PopochiuEngineServices` class, as listed in the paragraph below.
+    Accessing engine functions via singletons is only allowed in game scripts (those located in the `game` folder). When developing the engine or plugin, you **MUST** use the access instances provided by the `PopochiuSingletons` class, as listed in the paragraph below.
     If you use a singleton in the engine or editor code, the users will face errors when they enable Popochiu in their project for the first time, and will have to restart the engine to make it work.
 
 ---
@@ -22,7 +22,7 @@ The engine is also divided into several subsystems, many of which provide an API
 
 > **Position**: `engine/popochiu.gd`  
 > **Singleton**: `E`  
-> **Engine instance**: `PopochiuEngineServices.e`
+> **Engine instance**: `PopochiuSingletons.e`
 
 This is the main hub that provides control over the game’s flow and manages its initialization and runtime.  
 It initializes game elements, routes input, and offers functions for cross-cutting concerns such as:
@@ -32,14 +32,14 @@ It initializes game elements, routes input, and offers functions for cross-cutti
 - Handling cutscenes or event queues
 - Registering and managing GUI commands
 
-It can be accessed via the `E` singleton in game scripts or through `PopochiuEngineServices.e` in addon scripts.
+It can be accessed via the `E` singleton in game scripts or through `PopochiuSingletons.e` in addon scripts.
 
 ---
 
 ## Game State
 
 > **Position**: `engine/services/popochiu_game_state.gd`
-> **Engine instance**: `E.game_state` (`PopochiuEngineServices.e.game_state`)
+> **Engine instance**: `E.game_state` (`PopochiuSingletons.e.game_state`)
 
 `PopochiuGameState` owns the persistence snapshots for rooms, characters, and inventory items.
 
@@ -51,7 +51,7 @@ The live scene is the runtime source of truth. While a room is live, its snapsho
 
 > **Position**: `engine/audio_manager` provides the bulk of the logic, while `engine/interfaces/i_audio.gd` exposes an API to control it.  
 > **Singleton**: `A` (instance of `PopochiuIAudio`)  
-> **Engine instance**: `PopochiuEngineServices.a`
+> **Engine instance**: `PopochiuSingletons.a`
 
 It handles playing audio using `PopochiuAudioCue` objects.
 
@@ -65,7 +65,7 @@ The PopochiuAudioManager is initialized as a child of [`Popochiu`](#popochiu-eng
 
 > **Position**: `engine/cursor`  
 > **Singleton**: `Cursor`  
-> **Engine instance**: `PopochiuEngineServices.cursor`
+> **Engine instance**: `PopochiuSingletons.cursor`
 
 This tiny subsystem manages the on-screen representation of the mouse pointer. It allows switching between a primary and secondary representation, which is particularly useful for interfaces where the cursor shape changes - for example, to reflect a selected inventory item or a temporary action that deactivates after its next use.
 
@@ -127,14 +127,14 @@ For easy reference, find here a summary of all Popochiu Objects:
 
 |  | Clickable | Room Object | Singleton / Engine Instance | Description |
 |---|:---:|:---:|---|---|
-| **Character** | X |  | C / PopochiuEngineServices.c | A character in the game, either player or non-player. |
-| **Dialog** |  |  | D / PopochiuEngineServices.d | Manages dialog trees and individual options. |
-| **GUI** |  |  | G / PopochiuEngineServices.g | Game user interfaces with all their components. Popochiu provides various templates with common logic, instanced in the game folder during setup. |
+| **Character** | X |  | C / PopochiuSingletons.c | A character in the game, either player or non-player. |
+| **Dialog** |  |  | D / PopochiuSingletons.d | Manages dialog trees and individual options. |
+| **GUI** |  |  | G / PopochiuSingletons.g | Game user interfaces with all their components. Popochiu provides various templates with common logic, instanced in the game folder during setup. |
 | **Hotspot** | X | X |  | A clickable area in a room. Has no sprite, only geometry defining interactive background elements. |
 | **Inventory Item** |  |  |  | A single item in the inventory. |
 | **Prop** | X | X |  | A clickable object in a room with its own sprite and animations, allowing it to be removed from the scene. |
 | **Region** |  | X |  | An area in the scene that triggers logic when the character enters or exits it. |
-| **Room** |  |  | R / PopochiuEngineServices.r | A location in the game. |
+| **Room** |  |  | R / PopochiuSingletons.r | A location in the game. |
 | **Transition Layer** |  |  |  | The "curtain" that appears and disappears during location changes. |
 | **Walkable Area** |  | X |  | Defines the area limiting character movement within a room. |
 | **Marker** |  | X |  | Defines a named position (coordinates) in a room. |

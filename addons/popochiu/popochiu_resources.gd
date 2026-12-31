@@ -21,7 +21,7 @@ const GUI_SCRIPT_TEMPLATES_FOLDER = PopochiuData.GUI_SCRIPT_TEMPLATES_FOLDER
 const TL_BASE_SCENE = PopochiuData.TL_BASE_SCENE
 # SINGLETONS ---------------------------------------------------------------------------------------
 const GLOBALS_SNGL = PopochiuProject.GLOBALS_SNGL
-const UTILS_SNGL = "res://addons/popochiu/engine/services/popochiu_engine_services.gd"
+const UTILS_SNGL = "res://addons/popochiu/engine/services/popochiu_singletons.gd"
 const CURSOR_SNGL = PopochiuProject.CURSOR_SNGL
 const POPOCHIU_SNGL = PopochiuProject.POPOCHIU_SNGL
 const IROOM = PopochiuProject.IROOM

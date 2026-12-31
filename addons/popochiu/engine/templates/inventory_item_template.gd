@@ -11,25 +11,25 @@ extends PopochiuInventoryItem
 # Called when the item is clicked in the inventory
 func _on_click() -> void:
 	# Replace the call to E.command_fallback() to implement your code.
-	PopochiuEngineServices.e.command_fallback()
+	PopochiuSingletons.e.command_fallback()
 
 
 # Called when the item is right-clicked in the inventory
 func _on_right_click() -> void:
 	# Replace the call to E.command_fallback() to implement your code.
-	PopochiuEngineServices.e.command_fallback()
+	PopochiuSingletons.e.command_fallback()
 
 
 # Called when the item is middle-clicked in the inventory
 func _on_middle_click() -> void:
 	# Replace the call to E.command_fallback() to implement your code.
-	PopochiuEngineServices.e.command_fallback()
+	PopochiuSingletons.e.command_fallback()
 
 
 # Called when the item is clicked while another inventory item is selected
 func _on_item_used(_item: PopochiuInventoryItem) -> void:
 	# Replace the call to E.command_fallback() with your own logic.
-	PopochiuEngineServices.e.command_fallback()
+	PopochiuSingletons.e.command_fallback()
 	# Example: if a Key is used on this item, make the player say something.
 #	if _item == I.Key:
 #		await C.player.say("This item has no lock!")

@@ -52,7 +52,7 @@ class BBCodeConverter:
         "PopochiuCharacter", "PopochiuClickable", "PopochiuProp", "PopochiuHotspot",
         "PopochiuRegion", "PopochiuRoom", "PopochiuWalkableArea", "PopochiuInventoryItem",
         "PopochiuDialog", "PopochiuDialogOption", "PopochiuAudioCue", "PopochiuMarker",
-        "Popochiu", "PopochiuSettings", "PopochiuEngineServices", "PopochiuGraphicInterface",
+        "Popochiu", "PopochiuSettings", "PopochiuSingletons", "PopochiuGraphicInterface",
         "PopochiuICharacter", "PopochiuIDialog", "PopochiuIInventory", "PopochiuIRoom",
         "PopochiuIGraphicInterface", "PopochiuIAudio",
     }

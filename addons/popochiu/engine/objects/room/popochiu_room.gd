@@ -98,8 +98,8 @@ func _ready() -> void:
 	set_process_unhandled_input(false)
 
 	# Connect to singletons signals
-	PopochiuEngineServices.g.blocked.connect(_on_gui_blocked)
-	PopochiuEngineServices.g.unblocked.connect(_on_gui_unblocked)
+	PopochiuSingletons.g.blocked.connect(_on_gui_blocked)
+	PopochiuSingletons.g.unblocked.connect(_on_gui_unblocked)
 
 	# Connect to runtime enable/disable walkable areas signals.
 	for wa: PopochiuWalkableArea in get_walkable_areas():
@@ -115,10 +115,10 @@ func _ready() -> void:
 	_connect_object_changes_signals.call_deferred()
 
 	# Connect to player changed signal to rebake navigation when player character changes
-	if not PopochiuEngineServices.c.player_changed.is_connected(_on_player_changed):
-		PopochiuEngineServices.c.player_changed.connect(_on_player_changed)
+	if not PopochiuSingletons.c.player_changed.is_connected(_on_player_changed):
+		PopochiuSingletons.c.player_changed.connect(_on_player_changed)
 
-	PopochiuEngineServices.r.room_readied(self)
+	PopochiuSingletons.r.room_readied(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,7 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		not PopochiuInputHelper.get_click_button_index(event) in [
 			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT
 		]
-		or PopochiuEngineServices.e.hovered
+		or PopochiuSingletons.e.hovered
 	):
 		return
 
@@ -137,27 +137,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	# verb to "Walk to". `physics_frame` is emitted before picking, so one frame is not enough.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if PopochiuEngineServices.e.hovered:
+	if PopochiuSingletons.e.hovered:
 		return
 
 	# Fix #224 Item should be removed only if the click was done anywhere in the room when the
 	# cursor is not hovering another object.
-	if PopochiuEngineServices.i.active:
+	if PopochiuSingletons.i.active:
 		# Wait so PopochiuClickable can handle the interaction.
 		await get_tree().create_timer(0.1).timeout
 
-		PopochiuEngineServices.i.set_active_item()
+		PopochiuSingletons.i.set_active_item()
 		return
 
-	if has_player and is_instance_valid(PopochiuEngineServices.c.player) and PopochiuEngineServices.c.player.can_move:
+	if has_player and is_instance_valid(PopochiuSingletons.c.player) and PopochiuSingletons.c.player.can_move:
 		# Set this property to null in order to cancel any running interaction with a
 		# PopochiuClickable (check PopochiuCharacter.walk_to_clicked(...)).
-		PopochiuEngineServices.e.clicked = null
+		PopochiuSingletons.e.clicked = null
 
-		if PopochiuEngineServices.c.player.is_moving:
-			PopochiuEngineServices.c.player.movement_ended.emit()
+		if PopochiuSingletons.c.player.is_moving:
+			PopochiuSingletons.c.player.movement_ended.emit()
 
-		PopochiuEngineServices.c.player.walk(get_local_mouse_position())
+		PopochiuSingletons.c.player.walk(get_local_mouse_position())
 
 
 #endregion
@@ -294,12 +294,12 @@ func setup_camera() -> void:
 	var vp_h: int = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT)
 	if width > vp_w:
 		var h_diff: int = (vp_w - width) / 2
-		PopochiuEngineServices.e.camera.limit_left = h_diff
-		PopochiuEngineServices.e.camera.limit_right = vp_w - h_diff
+		PopochiuSingletons.e.camera.limit_left = h_diff
+		PopochiuSingletons.e.camera.limit_right = vp_w - h_diff
 	if height > vp_h:
 		var v_diff: int = (vp_h - height) / 2
-		PopochiuEngineServices.e.camera.limit_top = -v_diff
-		PopochiuEngineServices.e.camera.limit_bottom = vp_h - v_diff
+		PopochiuSingletons.e.camera.limit_top = -v_diff
+		PopochiuSingletons.e.camera.limit_bottom = vp_h - v_diff
 
 
 ## Removes all character from the room.[br]

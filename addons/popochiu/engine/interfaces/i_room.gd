@@ -179,28 +179,28 @@ func goto_room(
 	store_state := true,
 	ignore_change := false
 ) -> void:
-	if not PopochiuEngineServices.e.in_room: return
+	if not PopochiuSingletons.e.in_room: return
 
-	PopochiuEngineServices.e.in_room = false
-	PopochiuEngineServices.g.block()
+	PopochiuSingletons.e.in_room = false
+	PopochiuSingletons.g.block()
 
 	_use_transition_on_room_change = use_transition
 	# Never fade the TL in, if we are entering the first room at game start
 	if use_transition and Engine.get_process_frames() > 0:
-		await PopochiuEngineServices.t.play_transition(
+		await PopochiuSingletons.t.play_transition(
 			PopochiuProjectSettings.get_tl_default_room_transition(),
 			PopochiuProjectSettings.get_tl_room_transition_duration(),
 			PopochiuProjectSettings.get_tl_room_transition_mode_leave()
 		)
 	elif Engine.get_process_frames() > 0:
-		PopochiuEngineServices.t.show_curtain()
+		PopochiuSingletons.t.show_curtain()
 
 	# Prevent the GUI from showing info coming from the previous room
-	PopochiuEngineServices.g.show_hover_text()
-	PopochiuEngineServices.cursor.show_cursor()
+	PopochiuSingletons.g.show_hover_text()
+	PopochiuSingletons.cursor.show_cursor()
 
-	if is_instance_valid(PopochiuEngineServices.c.player) and Engine.get_process_frames() > 0:
-		PopochiuEngineServices.c.player.last_room = current.script_name
+	if is_instance_valid(PopochiuSingletons.c.player) and Engine.get_process_frames() > 0:
+		PopochiuSingletons.c.player.last_room = current.script_name
 
 	# Collect characters that should follow across rooms before saving state.
 	# This must happen before save_children_states() so followers are excluded from source room.
@@ -218,7 +218,7 @@ func goto_room(
 		current.exit_room()
 
 	# Reset camera config
-	PopochiuEngineServices.e.camera.restore_default_limits()
+	PopochiuSingletons.e.camera.restore_default_limits()
 
 	if ignore_change:
 		return
@@ -235,8 +235,8 @@ func goto_room(
 
 	clear_instances()
 
-	PopochiuEngineServices.e.clear_hovered()
-	PopochiuEngineServices.e.get_tree().change_scene_to_file(rp)
+	PopochiuSingletons.e.clear_hovered()
+	PopochiuSingletons.e.get_tree().change_scene_to_file(rp)
 
 
 ## Called when the loaded [param room] is ready ([method Node._ready]).
@@ -247,13 +247,13 @@ func room_readied(room: PopochiuRoom) -> void:
 	# When running from the Editor the first time, use goto_room
 	if Engine.get_process_frames() == 0:
 		await get_tree().process_frame
-		PopochiuEngineServices.e.in_room = true
+		PopochiuSingletons.e.in_room = true
 
 		# Calling this will make the camera be set to its default values and will store the state of
 		# the main room (the last parameter will prevent Popochiu from changing the scene to the
 		# same that is already loaded).
 		# Also, use the transition layer to fade in the room, if the setting is enabled.
-		await goto_room(room.script_name, PopochiuEngineServices.e.settings.show_tl_in_first_room, true, true)
+		await goto_room(room.script_name, PopochiuSingletons.e.settings.show_tl_in_first_room, true, true)
 
 	# Make the camera be ready for the room
 	current.setup_camera()
@@ -264,26 +264,26 @@ func room_readied(room: PopochiuRoom) -> void:
 		game_state.capture_room(current)
 
 	# Update the core state
-	if PopochiuEngineServices.e.loaded_game:
-		PopochiuEngineServices.c.player = PopochiuEngineServices.c.get_character(PopochiuEngineServices.e.loaded_game.player.id)
+	if PopochiuSingletons.e.loaded_game:
+		PopochiuSingletons.c.player = PopochiuSingletons.c.get_character(PopochiuSingletons.e.loaded_game.player.id)
 
 	current.clean_characters()
 	game_state.apply_room_snapshot(current)
 
-	if not PopochiuEngineServices.e.loaded_game:
+	if not PopochiuSingletons.e.loaded_game:
 		current.visited_times += 1
 
 	# If the room must have the player character but it is not part of its $Characters node, then
 	# add the PopochiuCharacter to the room
 	if (
 		current.has_player
-		and is_instance_valid(PopochiuEngineServices.c.player)
-		and not current.has_character(PopochiuEngineServices.c.player.script_name)
+		and is_instance_valid(PopochiuSingletons.c.player)
+		and not current.has_character(PopochiuSingletons.c.player.script_name)
 	):
-		current.add_character(PopochiuEngineServices.c.player)
+		current.add_character(PopochiuSingletons.c.player)
 		# Place the PC in the middle of the room
-		PopochiuEngineServices.c.player.position = Vector2(PopochiuEngineServices.e.width, PopochiuEngineServices.e.height) / 2.0
-		await PopochiuEngineServices.c.player.idle()
+		PopochiuSingletons.c.player.position = Vector2(PopochiuSingletons.e.width, PopochiuSingletons.e.height) / 2.0
+		await PopochiuSingletons.c.player.idle()
 
 	await current._on_room_entered()
 
@@ -291,39 +291,39 @@ func room_readied(room: PopochiuRoom) -> void:
 	# character (e.g., player) is already at their final position set by the room script.
 	_add_cross_room_followers()
 
-	if PopochiuEngineServices.e.loaded_game:
-		PopochiuEngineServices.c.player.global_position = Vector2(
-			PopochiuEngineServices.e.loaded_game.player.position.x,
-			PopochiuEngineServices.e.loaded_game.player.position.y
+	if PopochiuSingletons.e.loaded_game:
+		PopochiuSingletons.c.player.global_position = Vector2(
+			PopochiuSingletons.e.loaded_game.player.position.x,
+			PopochiuSingletons.e.loaded_game.player.position.y
 		)
 
 	if _use_transition_on_room_change:
-		await PopochiuEngineServices.t.play_transition(
+		await PopochiuSingletons.t.play_transition(
 			PopochiuProjectSettings.get_tl_default_room_transition(),
 			PopochiuProjectSettings.get_tl_room_transition_duration(),
 			PopochiuProjectSettings.get_tl_room_transition_mode_enter()
 		)
 
-		await PopochiuEngineServices.e.wait(0.3)
+		await PopochiuSingletons.e.wait(0.3)
 	else:
-		PopochiuEngineServices.t.hide_curtain()
+		PopochiuSingletons.t.hide_curtain()
 		await get_tree().process_frame
 
 	if not current.hide_gui:
-		PopochiuEngineServices.g.unblock()
+		PopochiuSingletons.g.unblock()
 
-	if PopochiuEngineServices.e.hovered:
-		PopochiuEngineServices.g.mouse_entered_clickable.emit(PopochiuEngineServices.e.hovered)
+	if PopochiuSingletons.e.hovered:
+		PopochiuSingletons.g.mouse_entered_clickable.emit(PopochiuSingletons.e.hovered)
 
-	PopochiuEngineServices.e.in_room = true
+	PopochiuSingletons.e.in_room = true
 
-	var was_loaded := not PopochiuEngineServices.e.loaded_game.is_empty()
+	var was_loaded := not PopochiuSingletons.e.loaded_game.is_empty()
 
-	if PopochiuEngineServices.e.loaded_game:
-		PopochiuEngineServices.e.game_loaded.emit(PopochiuEngineServices.e.loaded_game)
-		await PopochiuEngineServices.g.load_feedback_finished
+	if PopochiuSingletons.e.loaded_game:
+		PopochiuSingletons.e.game_loaded.emit(PopochiuSingletons.e.loaded_game)
+		await PopochiuSingletons.g.load_feedback_finished
 
-		PopochiuEngineServices.e.loaded_game = {}
+		PopochiuSingletons.e.loaded_game = {}
 
 	# This enables the room to listen input events
 	current.is_current = true
@@ -350,7 +350,7 @@ func set_current(value: PopochiuRoom) -> void:
 
 #region Private ####################################################################################
 func _game_state() -> PopochiuGameState:
-	return PopochiuEngineServices.e.game_state
+	return PopochiuSingletons.e.game_state
 
 
 # Collects characters that should follow across rooms.
@@ -374,7 +374,7 @@ func _collect_cross_room_followers() -> void:
 		if (
 			chr.follow_character_outside_room
 			and is_instance_valid(chr._current_followed_character)
-			and chr != PopochiuEngineServices.c.player  # Player character doesn't auto-follow
+			and chr != PopochiuSingletons.c.player  # Player character doesn't auto-follow
 		):
 			var followed_name: String = chr._current_followed_character.script_name
 			if not follower_map.has(followed_name):
@@ -388,7 +388,7 @@ func _collect_cross_room_followers() -> void:
 	# with follow_character_outside_room, or is the player)
 	var roots: Array[String] = []
 	for followed_name: String in follower_map:
-		var followed_chr: PopochiuCharacter = PopochiuEngineServices.c.get_character(followed_name)
+		var followed_chr: PopochiuCharacter = PopochiuSingletons.c.get_character(followed_name)
 		if not is_instance_valid(followed_chr):
 			continue
 		# A root is a character who is followed but either:
@@ -396,7 +396,7 @@ func _collect_cross_room_followers() -> void:
 		# - Doesn't have follow_character_outside_room enabled
 		# - Isn't following anyone in the room
 		var is_root: bool = (
-			followed_chr == PopochiuEngineServices.c.player
+			followed_chr == PopochiuSingletons.c.player
 			or not followed_chr.follow_character_outside_room
 			or not is_instance_valid(followed_chr._current_followed_character)
 		)
@@ -453,7 +453,7 @@ func _add_cross_room_followers() -> void:
 		var offset: Vector2 = entry.offset
 
 		# Get the followed character (should already be in the room)
-		var followed := PopochiuEngineServices.c.get_character(followed_name)
+		var followed := PopochiuSingletons.c.get_character(followed_name)
 		if not is_instance_valid(followed):
 			PopochiuLogHelper.print_warning(
 				"Cross-room follower '%s' could not find followed character '%s'" %

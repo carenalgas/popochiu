@@ -10,8 +10,8 @@ extends Control
 #region Godot ######################################################################################
 func _ready() -> void:
 	# Set default values
-	input_button.button_pressed = PopochiuEngineServices.e.settings.auto_continue_text
-	continue_mode.button_pressed = PopochiuEngineServices.e.settings.auto_continue_text
+	input_button.button_pressed = PopochiuSingletons.e.settings.auto_continue_text
+	continue_mode.button_pressed = PopochiuSingletons.e.settings.auto_continue_text
 	_update_labels()
 	
 	# Connect to children signals
@@ -31,7 +31,7 @@ func _update_labels() -> void:
 
 
 func _on_toggled(toggled_on: bool) -> void:
-	PopochiuEngineServices.e.settings.auto_continue_text = toggled_on
+	PopochiuSingletons.e.settings.auto_continue_text = toggled_on
 	continue_mode.button_pressed = toggled_on
 	_update_labels()
 

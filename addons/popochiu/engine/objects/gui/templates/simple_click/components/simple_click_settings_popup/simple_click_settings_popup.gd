@@ -22,8 +22,8 @@ func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	
 	# Set default values
-	text_speed.value = BASE_SPEED - PopochiuEngineServices.e.text_speed
-	text_speed_label.text = TWO_DECIMAL_SPEED_FORMAT % PopochiuEngineServices.e.text_speed
+	text_speed.value = BASE_SPEED - PopochiuSingletons.e.text_speed
+	text_speed_label.text = TWO_DECIMAL_SPEED_FORMAT % PopochiuSingletons.e.text_speed
 	
 	# Connect to children signals
 	save.pressed.connect(_on_save_pressed)
@@ -37,24 +37,24 @@ func _ready() -> void:
 
 #region Private ####################################################################################
 func _on_save_pressed() -> void:
-	PopochiuEngineServices.g.popup_requested.emit("SavePopup")
+	PopochiuSingletons.g.popup_requested.emit("SavePopup")
 
 
 func _on_load_pressed() -> void:
-	PopochiuEngineServices.g.popup_requested.emit("LoadPopup")
+	PopochiuSingletons.g.popup_requested.emit("LoadPopup")
 
 
 func _on_history_pressed() -> void:
-	PopochiuEngineServices.g.popup_requested.emit("HistoryPopup")
+	PopochiuSingletons.g.popup_requested.emit("HistoryPopup")
 
 
 func _on_quit_pressed() -> void:
-	PopochiuEngineServices.g.popup_requested.emit("QuitPopup")
+	PopochiuSingletons.g.popup_requested.emit("QuitPopup")
 
 
 func _on_text_speed_changed(value: float) -> void:
-	PopochiuEngineServices.e.text_speed = BASE_SPEED - value
-	text_speed_label.text = TWO_DECIMAL_SPEED_FORMAT % PopochiuEngineServices.e.text_speed
+	PopochiuSingletons.e.text_speed = BASE_SPEED - value
+	text_speed_label.text = TWO_DECIMAL_SPEED_FORMAT % PopochiuSingletons.e.text_speed
 
 
 #endregion

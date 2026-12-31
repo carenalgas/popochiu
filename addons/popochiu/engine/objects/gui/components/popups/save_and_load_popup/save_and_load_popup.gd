@@ -30,7 +30,7 @@ func _ready() -> void:
 	
 	btn_ok.disabled = true
 	
-	var saves: Dictionary = PopochiuEngineServices.e.get_saves_descriptions()
+	var saves: Dictionary = PopochiuSingletons.e.get_saves_descriptions()
 	
 	for btn: Button in slots.get_children():
 		btn.set_meta("has_save", false)
@@ -65,9 +65,9 @@ func _close() -> void:
 	slot_selected.emit()
 	
 	if _slot_name:
-		PopochiuEngineServices.e.save_game(_slot, _slot_name)
+		PopochiuSingletons.e.save_game(_slot, _slot_name)
 	else:
-		PopochiuEngineServices.e.load_game(_slot)
+		PopochiuSingletons.e.load_game(_slot)
 
 
 func _on_ok() -> void:

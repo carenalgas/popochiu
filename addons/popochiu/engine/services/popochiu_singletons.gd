@@ -1,6 +1,6 @@
 # @popochiu-docs-ignore-class
 @tool
-class_name PopochiuEngineServices
+class_name PopochiuSingletons
 extends RefCounted
 ## Exposes engine singleton accessors to addon scripts.
 ##

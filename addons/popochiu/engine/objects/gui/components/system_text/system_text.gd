@@ -17,8 +17,8 @@ func _ready() -> void:
 	set_meta(DFLT_SIZE, rich_text_label.size)
 	
 	# Connect to singletons signals
-	PopochiuEngineServices.g.system_text_shown.connect(_show_text)
-	PopochiuEngineServices.e.ready.connect(set.bind("_can_change_size", true))
+	PopochiuSingletons.g.system_text_shown.connect(_show_text)
+	PopochiuSingletons.e.ready.connect(set.bind("_can_change_size", true))
 	
 	close()
 
@@ -57,14 +57,14 @@ func close() -> void:
 		rich_text_label.size = get_meta(DFLT_SIZE)
 	
 	hide()
-	PopochiuEngineServices.g.system_text_hidden.emit()
+	PopochiuSingletons.g.system_text_hidden.emit()
 
 
 #endregion
 
 #region Private ####################################################################################
 func _show_text(msg := "") -> void:
-	if PopochiuEngineServices.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		close.call_deferred()
 		return
 	

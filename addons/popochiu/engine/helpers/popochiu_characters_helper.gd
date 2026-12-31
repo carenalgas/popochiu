@@ -16,31 +16,31 @@ static var emo_or_time_pattern := r'(%s%s|%s%s)?' % [
 #region Public #####################################################################################
 ## Defines the [PopochiuCharacter] that will be controlled by players.
 static func define_player() -> void:
-	var pc := PopochiuEngineServices.c.get_character(PopochiuData.get_data_value("setup", "pc", ""))
+	var pc := PopochiuSingletons.c.get_character(PopochiuData.get_data_value("setup", "pc", ""))
 	
 	# If there is no explicitly configured Player-controlled Character (PC), select the first
 	# PopochiuCharacter on the list of characters to be the default PC
 	if not pc:
 		var characters := PopochiuData.get_section_keys("characters")
 		if not characters.is_empty():
-			pc = PopochiuEngineServices.c.get_character(characters[0])
+			pc = PopochiuSingletons.c.get_character(characters[0])
 	
 	if pc:
-		PopochiuEngineServices.c.player = pc
+		PopochiuSingletons.c.player = pc
 
 
 ## Determines if a character is the player character.
-## This works both at design-time (before PopochiuEngineServices.c.player is set) and runtime.
+## This works both at design-time (before PopochiuSingletons.c.player is set) and runtime.
 ## Returns true only if we can definitively identify the character as the player.
 static func is_player_character(character: PopochiuCharacter) -> bool:
 	# If the player reference is not set (yet), use the game configuration
 	# to identify the player character.
-	if not PopochiuEngineServices.c.player:
+	if not PopochiuSingletons.c.player:
 		var pc: String = PopochiuData.get_data_value("setup", "pc", "")
 		return (not pc.is_empty() and character.script_name == pc)
 
 	# If the player reference is set, check if the character is the player.
-	if character == PopochiuEngineServices.c.player:
+	if character == PopochiuSingletons.c.player:
 		return true
 
 	# If we can't definitively identify the player character, return false
@@ -50,8 +50,8 @@ static func is_player_character(character: PopochiuCharacter) -> bool:
 ## Evals [param text] to know if it is a wait inside a dialog or if it is a [PopochiuCharacter]
 ## saying something. This is used when calling [method E.queue].
 static func execute_string(text: String) -> void:
-	if PopochiuEngineServices.e.cutscene_skipped:
-		await PopochiuEngineServices.e.get_tree().process_frame
+	if PopochiuSingletons.e.cutscene_skipped:
+		await PopochiuSingletons.e.get_tree().process_frame
 		return
 	
 	var regex = RegEx.new()
@@ -60,13 +60,13 @@ static func execute_string(text: String) -> void:
 	
 	if result:
 		# A shortcut to wait X seconds
-		await PopochiuEngineServices.e.wait(0.25 * pow(2, result.get_string(0).count(".") - 1))
+		await PopochiuSingletons.e.wait(0.25 * pow(2, result.get_string(0).count(".") - 1))
 	elif ":" in text:
 		await _trigger_dialog_line(text)
 	else:
-		await PopochiuEngineServices.g.show_system_text(text)
+		await PopochiuSingletons.g.show_system_text(text)
 	
-	PopochiuEngineServices.e.auto_continue_after = -1.0
+	PopochiuSingletons.e.auto_continue_after = -1.0
 
 
 #endregion
@@ -81,19 +81,19 @@ static func _trigger_dialog_line(text: String) -> void:
 	var change_time := result.get_string("time")
 	var dialogue_line := result.get_string("line")
 	
-	var character := PopochiuEngineServices.c.get_character(character_name)
+	var character := PopochiuSingletons.c.get_character(character_name)
 	
 	if not character:
 		PopochiuLogHelper.print_warning("Character %s not found to play dialog line." % character_name)
 		
-		await PopochiuEngineServices.e.get_tree().process_frame
+		await PopochiuSingletons.e.get_tree().process_frame
 		return
 	
 	if emotion:
 		character.emotion = emotion
 	
 	if change_time:
-		PopochiuEngineServices.e.auto_continue_after = float(change_time)
+		PopochiuSingletons.e.auto_continue_after = float(change_time)
 	
 	await character.say(dialogue_line)
 	

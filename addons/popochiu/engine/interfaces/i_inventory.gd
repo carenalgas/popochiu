@@ -249,7 +249,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 
 		# Only the player's inventory is rendered by the GUI, which is the only emitter of
 		# item_add_done. Other characters would wait forever for an animation that never runs.
-		if target == PopochiuEngineServices.c.player:
+		if target == PopochiuSingletons.c.player:
 			await item_add_done
 		else:
 			item_add_done.emit(item, target)
@@ -318,7 +318,7 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 
 		# Only the player's inventory is rendered by the GUI, which is the only emitter of
 		# item_remove_done. Other characters would wait forever for an animation that never runs.
-		if target == PopochiuEngineServices.c.player:
+		if target == PopochiuSingletons.c.player:
 			await item_remove_done
 		else:
 			item_remove_done.emit(item, target)
@@ -356,7 +356,7 @@ func replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, 
 	item_replaced.emit(item, new_item, target)
 
 	# Same as item removal: only the GUI of the player's inventory emits item_replace_done.
-	if target == PopochiuEngineServices.c.player:
+	if target == PopochiuSingletons.c.player:
 		await item_replace_done
 	else:
 		item_replace_done.emit()
@@ -402,7 +402,7 @@ func set_item_in_inventory_bg(item: PopochiuInventoryItem, value: bool, characte
 
 ## Shows the inventory for [param time] seconds.
 func show_inventory(time := 1.0) -> void:
-	if PopochiuEngineServices.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		await get_tree().process_frame
 		return
 	
@@ -494,9 +494,9 @@ func is_item_in_inventory(item_name: String, character: PopochiuCharacter = null
 ## Returns [code]true[/code] if the item identified by [param item_name] is in any character's
 ## inventory. Used for props with [member PopochiuProp.link_to_item].
 func is_item_in_any_inventory(item_name: String) -> bool:
-	var characters := PopochiuEngineServices.c.get_characters().duplicate()
-	if is_instance_valid(PopochiuEngineServices.c.player):
-		characters[PopochiuEngineServices.c.player.script_name] = PopochiuEngineServices.c.player
+	var characters := PopochiuSingletons.c.get_characters().duplicate()
+	if is_instance_valid(PopochiuSingletons.c.player):
+		characters[PopochiuSingletons.c.player.script_name] = PopochiuSingletons.c.player
 
 	for character_name: String in characters:
 		var character: PopochiuCharacter = characters[character_name]
@@ -522,8 +522,8 @@ func is_full(character: PopochiuCharacter = null) -> bool:
 	if not is_instance_valid(target):
 		return false
 	return (
-		PopochiuEngineServices.e.settings.inventory_limit > 0
-		and PopochiuEngineServices.e.settings.inventory_limit == target.inventory.size()
+		PopochiuSingletons.e.settings.inventory_limit > 0
+		and PopochiuSingletons.e.settings.inventory_limit == target.inventory.size()
 	)
 
 
@@ -560,7 +560,7 @@ func _get_items() -> Array:
 	PopochiuLogHelper.print_warning(
 		"I.items is deprecated. Use C.player.inventory.keys() instead."
 	)
-	return PopochiuEngineServices.c.player.inventory.keys() if is_instance_valid(PopochiuEngineServices.c.player) else []
+	return PopochiuSingletons.c.player.inventory.keys() if is_instance_valid(PopochiuSingletons.c.player) else []
 
 
 func _set_items(_value: Array) -> void:
@@ -573,7 +573,7 @@ func _set_items(_value: Array) -> void:
 
 #region Private ####################################################################################
 func _game_state() -> PopochiuGameState:
-	return PopochiuEngineServices.e.game_state
+	return PopochiuSingletons.e.game_state
 
 
 # Resolves the target character for inventory operations.
@@ -582,8 +582,8 @@ func _game_state() -> PopochiuGameState:
 func _resolve_character(character: PopochiuCharacter) -> PopochiuCharacter:
 	if is_instance_valid(character):
 		return character
-	if is_instance_valid(PopochiuEngineServices.c.player):
-		return PopochiuEngineServices.c.player
+	if is_instance_valid(PopochiuSingletons.c.player):
+		return PopochiuSingletons.c.player
 	return null
 
 

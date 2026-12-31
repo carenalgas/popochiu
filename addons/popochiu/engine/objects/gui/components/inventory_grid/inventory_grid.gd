@@ -47,10 +47,10 @@ func _ready():
 	scroll_container.get_v_scroll_bar().value_changed.connect(_on_scroll)
 
 	# Handle the inventory lifecycle directly so GUI templates do not need a reference to the grid.
-	PopochiuEngineServices.i.item_added.connect(_on_item_added)
-	PopochiuEngineServices.i.item_removed.connect(_on_item_removed)
-	PopochiuEngineServices.i.item_replaced.connect(_on_item_replaced)
-	PopochiuEngineServices.c.player_changed.connect(_on_player_changed)
+	PopochiuSingletons.i.item_added.connect(_on_item_added)
+	PopochiuSingletons.i.item_removed.connect(_on_item_removed)
+	PopochiuSingletons.i.item_replaced.connect(_on_item_replaced)
+	PopochiuSingletons.c.player_changed.connect(_on_player_changed)
 
 	_check_scroll_buttons()
 
@@ -145,14 +145,14 @@ func populate(character: PopochiuCharacter) -> void:
 	if not is_instance_valid(character):
 		return
 	
-	var was_restoring := PopochiuEngineServices.i.is_restoring
-	PopochiuEngineServices.i.is_restoring = true
+	var was_restoring := PopochiuSingletons.i.is_restoring
+	PopochiuSingletons.i.is_restoring = true
 	
 	for entry: PopochiuInventoryEntry in character.inventory.values():
 		if is_instance_valid(entry.item):
 			await show_item(entry.item)
 	
-	PopochiuEngineServices.i.is_restoring = was_restoring
+	PopochiuSingletons.i.is_restoring = was_restoring
 
 
 #endregion
@@ -207,34 +207,34 @@ func set_show_arrows(value: bool) -> void:
 #region Private ####################################################################################
 # Called when [param item] is added to [param character]'s inventory.
 func _on_item_added(item: PopochiuInventoryItem, character: PopochiuCharacter) -> void:
-	if character != PopochiuEngineServices.c.player: return
+	if character != PopochiuSingletons.c.player: return
 
-	PopochiuEngineServices.g.block()
+	PopochiuSingletons.g.block()
 	await show_item(item)
-	PopochiuEngineServices.i.item_add_done.emit(item, character)
-	PopochiuEngineServices.g.unblock(true)
+	PopochiuSingletons.i.item_add_done.emit(item, character)
+	PopochiuSingletons.g.unblock(true)
 
 
 # Called when [param item] is removed from [param character]'s inventory.
 func _on_item_removed(item: PopochiuInventoryItem, character: PopochiuCharacter) -> void:
-	if character != PopochiuEngineServices.c.player: return
+	if character != PopochiuSingletons.c.player: return
 
-	PopochiuEngineServices.g.block()
+	PopochiuSingletons.g.block()
 	await hide_item(item)
-	PopochiuEngineServices.i.item_remove_done.emit(item, character)
-	PopochiuEngineServices.g.unblock()
+	PopochiuSingletons.i.item_remove_done.emit(item, character)
+	PopochiuSingletons.g.unblock()
 
 
 # Called when [param item] is replaced in [param character]'s inventory by [param new_item].
 func _on_item_replaced(
 	item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, character: PopochiuCharacter
 ) -> void:
-	if character != PopochiuEngineServices.c.player: return
+	if character != PopochiuSingletons.c.player: return
 
-	PopochiuEngineServices.g.block()
+	PopochiuSingletons.g.block()
 	await swap_item(item, new_item)
-	PopochiuEngineServices.i.item_replace_done.emit()
-	PopochiuEngineServices.g.unblock()
+	PopochiuSingletons.i.item_replace_done.emit()
+	PopochiuSingletons.g.unblock()
 
 
 # Repopulates the grid when the player character changes.
@@ -289,7 +289,7 @@ func _check_starting_items() -> void:
 			slot.get_child_count() > 0
 			and slot.get_child(0) is PopochiuInventoryItem
 		):
-			PopochiuEngineServices.i.register_existing_item(slot.get_child(0))
+			PopochiuSingletons.i.register_existing_item(slot.get_child(0))
 			slot.name = slot.get_child(0).script_name
 		else:
 			slot.name = EMPTY_SLOT
@@ -315,7 +315,7 @@ func _find_first_empty_slot() -> Control:
 
 
 func _change_cursor(item: PopochiuInventoryItem) -> void:
-	PopochiuEngineServices.i.set_active_item(item)
+	PopochiuSingletons.i.set_active_item(item)
 
 
 ## Checks if the UP and DOWN buttons should be enabled
@@ -324,8 +324,8 @@ func _check_scroll_buttons() -> void:
 	down.disabled = (
 		scroll_container.scroll_vertical >= max_scroll
 		or (
-			is_instance_valid(PopochiuEngineServices.c.player)
-			and not (PopochiuEngineServices.c.player.inventory.size() > box.columns * visible_rows)
+			is_instance_valid(PopochiuSingletons.c.player)
+			and not (PopochiuSingletons.c.player.inventory.size() > box.columns * visible_rows)
 		)
 	)
 

@@ -4,7 +4,7 @@ class_name PopochiuUtilsHelper
 extends RefCounted
 ## Static utility functions used by addon scripts.
 ##
-## Holds stateless helpers only; singleton access lives in [PopochiuEngineServices], input
+## Holds stateless helpers only; singleton access lives in [PopochiuSingletons], input
 ## predicates in [PopochiuInputHelper] and logging in [PopochiuLogHelper].
 
 

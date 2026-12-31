@@ -18,10 +18,10 @@ enum Commands { ## Defines the commands of the GUI.
 func _init() -> void:
 	super()
 	
-	PopochiuEngineServices.e.register_command(Commands.WALK, "Walk", walk)
-	PopochiuEngineServices.e.register_command(Commands.LOOK, "Look", look)
-	PopochiuEngineServices.e.register_command(Commands.INTERACT, "Interact", interact)
-	PopochiuEngineServices.e.register_command(Commands.TALK, "Talk", talk)
+	PopochiuSingletons.e.register_command(Commands.WALK, "Walk", walk)
+	PopochiuSingletons.e.register_command(Commands.LOOK, "Look", look)
+	PopochiuSingletons.e.register_command(Commands.INTERACT, "Interact", interact)
+	PopochiuSingletons.e.register_command(Commands.TALK, "Talk", talk)
 
 
 #endregion
@@ -42,15 +42,15 @@ func fallback() -> void:
 ## is triggered.[br]
 ## Makes the character walk to the clicked [PopochiuClickable].
 func walk() -> void:
-	if PopochiuEngineServices.e.clicked:
-		PopochiuEngineServices.c.walk_to_clicked()
+	if PopochiuSingletons.e.clicked:
+		PopochiuSingletons.c.walk_to_clicked()
 
 
 ## Called when [code]E.current_command == Commands.LOOK[/code] and [code]E.command_fallback()[/code]
 ## is triggered.
 func look() -> void:
-	PopochiuEngineServices.g.show_system_text(
-		"%s has nothing to say about that object", [PopochiuEngineServices.c.player.description]
+	PopochiuSingletons.g.show_system_text(
+		"%s has nothing to say about that object", [PopochiuSingletons.c.player.description]
 	)
 
 
@@ -58,36 +58,36 @@ func look() -> void:
 ## [code]E.command_fallback()[/code] is triggered.
 func interact() -> void:
 	if (
-		(PopochiuEngineServices.i.active and PopochiuEngineServices.i.clicked)
-		and PopochiuEngineServices.i.active != PopochiuEngineServices.i.clicked
+		(PopochiuSingletons.i.active and PopochiuSingletons.i.clicked)
+		and PopochiuSingletons.i.active != PopochiuSingletons.i.clicked
 	):
 		# Item used on another item
-		PopochiuEngineServices.g.show_system_text("%s can't use %s with %s", [
-			PopochiuEngineServices.c.player.description,
-			PopochiuEngineServices.i.active.description,
-			PopochiuEngineServices.i.clicked.description
+		PopochiuSingletons.g.show_system_text("%s can't use %s with %s", [
+			PopochiuSingletons.c.player.description,
+			PopochiuSingletons.i.active.description,
+			PopochiuSingletons.i.clicked.description
 		])
-	elif PopochiuEngineServices.i.active and PopochiuEngineServices.e.clicked:
+	elif PopochiuSingletons.i.active and PopochiuSingletons.e.clicked:
 		# Item used on a PopochiuClickable
-		PopochiuEngineServices.g.show_system_text("%s can't use %s with %s", [
-			PopochiuEngineServices.c.player.description,
-			PopochiuEngineServices.i.active.description,
-			PopochiuEngineServices.e.clicked.description
+		PopochiuSingletons.g.show_system_text("%s can't use %s with %s", [
+			PopochiuSingletons.c.player.description,
+			PopochiuSingletons.i.active.description,
+			PopochiuSingletons.e.clicked.description
 		])
-	elif PopochiuEngineServices.i.clicked:
+	elif PopochiuSingletons.i.clicked:
 		# Item selected in inventory
-		PopochiuEngineServices.i.clicked.set_active()
+		PopochiuSingletons.i.clicked.set_active()
 	else:
 		# PopochiuClickable clicked
-		PopochiuEngineServices.g.show_system_text(
-			"%s doesn't want to do anything with that object", [PopochiuEngineServices.c.player.description]
+		PopochiuSingletons.g.show_system_text(
+			"%s doesn't want to do anything with that object", [PopochiuSingletons.c.player.description]
 		)
 
 
 ## Called when [code]E.current_command == Commands.TALK[/code] and [code]E.command_fallback()[/code]
 ## is triggered.
 func talk() -> void:
-	PopochiuEngineServices.g.show_system_text("%s can't talk with that", [PopochiuEngineServices.c.player.description])
+	PopochiuSingletons.g.show_system_text("%s can't talk with that", [PopochiuSingletons.c.player.description])
 
 
 #endregion

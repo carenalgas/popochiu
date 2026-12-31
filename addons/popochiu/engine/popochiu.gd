@@ -156,14 +156,14 @@ func _ready() -> void:
 	commands = load(PopochiuData.GUI_COMMANDS).new()
 	
 	# Instantiate the Transitions Layer node
-	PopochiuEngineServices.t.tl = load(PopochiuData.TRANSITION_LAYER_SCENE).instantiate()
+	PopochiuSingletons.t.tl = load(PopochiuData.TRANSITION_LAYER_SCENE).instantiate()
 	
 	# Calculate the scale that could be applied
 	scale = Vector2(width, height) / PopochiuData.RETRO_RESOLUTION
 	
 	# Add the AudioManager, the Graphic Interface, and the Transitions Layer to the tree
 	$GraphicInterfaceLayer.add_child(gui)
-	$TransitionsLayer.add_child(PopochiuEngineServices.t.tl)
+	$TransitionsLayer.add_child(PopochiuSingletons.t.tl)
 	add_child(am)
 	
 	# Load the Player-controlled Character (PC)
@@ -173,30 +173,30 @@ func _ready() -> void:
 	await get_tree().process_frame
 	
 	for key in settings.items_on_start:
-		var ii: PopochiuInventoryItem = PopochiuEngineServices.i.get_item_instance(key)
+		var ii: PopochiuInventoryItem = PopochiuSingletons.i.get_item_instance(key)
 		
 		if is_instance_valid(ii):
 			await ii.add()
 	
 	if settings.scale_gui:
-		PopochiuEngineServices.cursor.scale_cursor(scale)
+		PopochiuSingletons.cursor.scale_cursor(scale)
 	
 	# Connect to autoloads' signals
-	PopochiuEngineServices.c.character_spoke.connect(_on_character_spoke)
+	PopochiuSingletons.c.character_spoke.connect(_on_character_spoke)
 	
 	# Assign property values to singletons and other global classes
-	PopochiuEngineServices.g.gui = gui
+	PopochiuSingletons.g.gui = gui
 
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_released(PopochiuInputActions.SKIP):
 		cutscene_skipped = true
-		PopochiuEngineServices.t.play_transition(
+		PopochiuSingletons.t.play_transition(
 			settings.tl_cutscene_transition,
 			settings.tl_skip_cutscene_time,
 			settings.tl_cutscene_transition_mode
 			)
-		await PopochiuEngineServices.t.transition_finished
+		await PopochiuSingletons.t.transition_finished
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -244,7 +244,7 @@ func queue(instructions: Array, show_gui := true) -> void:
 	
 	playing_queue = true
 	
-	PopochiuEngineServices.g.block()
+	PopochiuSingletons.g.block()
 	
 	for idx in instructions.size():
 		var instruction = instructions[idx]
@@ -255,7 +255,7 @@ func queue(instructions: Array, show_gui := true) -> void:
 			await PopochiuCharactersHelper.execute_string(instruction as String)
 	
 	if show_gui:
-		PopochiuEngineServices.g.unblock()
+		PopochiuSingletons.g.unblock()
 	
 	if camera.is_shaking:
 		camera.stop_shake()
@@ -276,12 +276,12 @@ func cutscene(instructions: Array) -> void:
 	set_process_input(false)
 	
 	if cutscene_skipped:
-		PopochiuEngineServices.t.play_transition(
+		PopochiuSingletons.t.play_transition(
 			settings.tl_cutscene_transition,
 			settings.tl_skip_cutscene_time,
 			settings.tl_cutscene_transition_mode
 		)
-		await PopochiuEngineServices.t.transition_finished
+		await PopochiuSingletons.t.transition_finished
 	
 	cutscene_skipped = false
 
@@ -408,15 +408,15 @@ func save_game(slot := 1, description := "") -> void:
 
 ## Loads the game in the given [param slot].
 func load_game(slot := 1) -> void:
-	if PopochiuEngineServices.d.current_dialog:
-		PopochiuEngineServices.d.current_dialog.stop()
+	if PopochiuSingletons.d.current_dialog:
+		PopochiuSingletons.d.current_dialog.stop()
 	
 	loaded_game = await _saveload.load_game(slot)
 	
 	if loaded_game.is_empty(): return
 	
 	game_load_started.emit()
-	PopochiuEngineServices.r.goto_room(
+	PopochiuSingletons.r.goto_room(
 		loaded_game.player.room,
 		true,
 		false # Do not store the state of the current room
@@ -443,7 +443,7 @@ func remove_hovered(node: PopochiuClickable) -> bool:
 	
 	if not _hovered_queue.is_empty() and is_instance_valid(_hovered_queue[-1]):
 		var clickable: PopochiuClickable = _hovered_queue[-1]
-		PopochiuEngineServices.g.mouse_entered_clickable.emit(clickable)
+		PopochiuSingletons.g.mouse_entered_clickable.emit(clickable)
 		return false
 	
 	return true
@@ -526,7 +526,7 @@ func set_hovered(value: PopochiuClickable) -> void:
 	hovered = value
 	
 	if not hovered:
-		PopochiuEngineServices.g.show_hover_text()
+		PopochiuSingletons.g.show_hover_text()
 
 
 func get_hovered() -> PopochiuClickable:
@@ -583,7 +583,7 @@ func _check_touchscreen_input() -> void:
 
 func _set_in_room(value: bool) -> void:
 	in_room = value
-	PopochiuEngineServices.cursor.toggle_visibility(in_room)
+	PopochiuSingletons.cursor.toggle_visibility(in_room)
 
 
 func _queueable(node: Object, method: String, params := [], signal_name := "") -> void:

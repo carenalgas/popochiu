@@ -31,14 +31,14 @@ func _ready() -> void:
 	# This is done for both predefined and custom libraries
 	_connect_animation_libraries_signals()
 
-	$Curtain.modulate = PopochiuEngineServices.e.settings.tl_fade_color
+	$Curtain.modulate = PopochiuSingletons.e.settings.tl_fade_color
 
 	# Pass the curtain size to the shader
 	$Curtain.material.set_shader_parameter("curtain_size", $Curtain.size)
 
 	# Make sure the transition layer is ready
 	# if it has to be visible in the first room
-	if PopochiuEngineServices.e.settings.show_tl_in_first_room and Engine.get_process_frames() == 0:
+	if PopochiuSingletons.e.settings.show_tl_in_first_room and Engine.get_process_frames() == 0:
 		show_curtain()
 	else:
 		$AnimationPlayer.play("RESET")
@@ -65,7 +65,7 @@ func play_transition(
 	anim_name: String = "fade",
 	duration: float = 1.0,
 	mode: int = PLAY_MODE.IN_OUT,
-	color: Color = PopochiuEngineServices.e.settings.tl_fade_color
+	color: Color = PopochiuSingletons.e.settings.tl_fade_color
 ) -> void:
 	# Normalize transition name to snake_case for animation lookup
 	# If name contains "/", it's a custom animation with library prefix - use get_custom_name to
@@ -96,7 +96,7 @@ func play_transition(
 	# Override Curtain color
 	# Watch out: the RESET animation will set the Curtain:modulate property if a such a track is
 	# present
-	if color != PopochiuEngineServices.e.settings.tl_fade_color:
+	if color != PopochiuSingletons.e.settings.tl_fade_color:
 		if has_color_override_track(anim_name):
 			reenable_color_track = true
 			toggle_track(anim_name, "Curtain:modulate", false)
@@ -129,13 +129,13 @@ func play_transition(
 	$AnimationPlayer.speed_scale = 1.0
 	if reenable_color_track:
 		toggle_track(anim_name, "Curtain:modulate", true)
-	$Curtain.modulate = PopochiuEngineServices.e.settings.tl_fade_color
+	$Curtain.modulate = PopochiuSingletons.e.settings.tl_fade_color
 
 
 ## Shows the curtain with the specified [param color] without playing any transition.
 ## if [param name] is not specified, the curtain will be shown with the default color from project
 ## settings. Beware that this color can be subsequently overridden by animation tracks or by code.
-func show_curtain(color: Color = PopochiuEngineServices.e.settings.tl_fade_color) -> void:
+func show_curtain(color: Color = PopochiuSingletons.e.settings.tl_fade_color) -> void:
 	$Curtain.modulate = color
 	$Curtain.show()
 	_show()
@@ -284,7 +284,7 @@ func create_basic_custom_transition(
 	duration: float,
 	visibility_track = false,
 	modulate_track = false,
-	color: Color = PopochiuEngineServices.e.settings.tl_fade_color
+	color: Color = PopochiuSingletons.e.settings.tl_fade_color
 ) -> Animation:
 	# Create basic transition
 	var new_anim: Animation = Animation.new()
@@ -413,13 +413,13 @@ func _transition_finished(anim_name := "") -> void:
 # Show interface elements when showing/hiding the transition layer
 func _show() -> void:
 	show()
-	PopochiuEngineServices.g.hide_interface()
+	PopochiuSingletons.g.hide_interface()
 
 
 # Hide interface elements when hiding the transition layer
 func _hide() -> void:
 	hide()
-	PopochiuEngineServices.g.show_interface()
+	PopochiuSingletons.g.show_interface()
 
 
 # Hide RESET and other unwanted animations

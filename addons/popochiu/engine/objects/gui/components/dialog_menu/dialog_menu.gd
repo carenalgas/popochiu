@@ -35,9 +35,9 @@ func _ready() -> void:
 	gui_input.connect(_clicked)
 	
 	# Connect to autoloads signals
-	PopochiuEngineServices.d.dialog_options_requested.connect(_create_options.bind(true))
-	PopochiuEngineServices.d.inline_dialog_requested.connect(_create_inline_options)
-	PopochiuEngineServices.d.dialog_finished.connect(remove_options)
+	PopochiuSingletons.d.dialog_options_requested.connect(_create_options.bind(true))
+	PopochiuSingletons.d.inline_dialog_requested.connect(_create_inline_options)
+	PopochiuSingletons.d.dialog_finished.connect(remove_options)
 	
 	hide()
 
@@ -111,7 +111,7 @@ func _create_options(options := [], autoshow := false) -> void:
 	)
 	
 	panel_container.size.y = min(options_height, max_height)
-	panel_container.position.y = PopochiuEngineServices.e.height - panel_container.size.y
+	panel_container.position.y = PopochiuSingletons.e.height - panel_container.size.y
 
 
 func remove_options(_dialog: PopochiuDialog = null) -> void:
@@ -128,18 +128,18 @@ func remove_options(_dialog: PopochiuDialog = null) -> void:
 
 
 func show_options() -> void:
-	PopochiuEngineServices.g.block()
-	PopochiuEngineServices.g.dialog_options_shown.emit()
+	PopochiuSingletons.g.block()
+	PopochiuSingletons.g.dialog_options_shown.emit()
 	
 	show()
 	shown.emit()
 
 
 func _on_option_clicked(opt: PopochiuDialogOption) -> void:
-	PopochiuEngineServices.g.unblock()
+	PopochiuSingletons.g.unblock()
 	
 	hide()
-	PopochiuEngineServices.d.option_selected.emit(opt)
+	PopochiuSingletons.d.option_selected.emit(opt)
 
 
 #endregion

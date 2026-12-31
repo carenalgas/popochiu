@@ -23,11 +23,11 @@ func get_description() -> String:
 
 #region Private ####################################################################################
 func _on_mouse_entered() -> void:
-	PopochiuEngineServices.g.show_hover_text(self.description)
+	PopochiuSingletons.g.show_hover_text(self.description)
 
 
 func _on_mouse_exited() -> void:
-	PopochiuEngineServices.g.show_hover_text()
+	PopochiuSingletons.g.show_hover_text()
 
 
 #endregion

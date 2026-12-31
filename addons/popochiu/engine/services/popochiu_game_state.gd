@@ -464,7 +464,7 @@ func _build_character_snapshot(character: PopochiuCharacter) -> Dictionary:
 	var snapshot := {}
 	PopochiuObjectState.store_custom_properties(snapshot, character)
 
-	var inventory_entries := PopochiuEngineServices.i.build_inventory_snapshot(character)
+	var inventory_entries := PopochiuSingletons.i.build_inventory_snapshot(character)
 	if not inventory_entries.is_empty():
 		snapshot[SNAPSHOT_CHARACTER_INVENTORY] = inventory_entries
 
@@ -482,37 +482,37 @@ func _build_inventory_item_snapshot(item: PopochiuInventoryItem) -> Dictionary:
 
 
 func _build_dialogs_snapshot() -> Dictionary:
-	if not is_instance_valid(PopochiuEngineServices.d):
+	if not is_instance_valid(PopochiuSingletons.d):
 		return {}
 
-	return PopochiuEngineServices.d.build_snapshot()
+	return PopochiuSingletons.d.build_snapshot()
 
 
 func _build_globals_snapshot() -> Dictionary:
 	var snapshot := {}
-	if not is_instance_valid(PopochiuEngineServices.globals):
+	if not is_instance_valid(PopochiuSingletons.globals):
 		return snapshot
 
-	PopochiuObjectState.store_custom_properties(snapshot, PopochiuEngineServices.globals)
+	PopochiuObjectState.store_custom_properties(snapshot, PopochiuSingletons.globals)
 	return snapshot
 
 
 func _apply_dialogs_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
-	if not is_instance_valid(PopochiuEngineServices.d):
+	if not is_instance_valid(PopochiuSingletons.d):
 		return
 
-	PopochiuEngineServices.d.apply_snapshot(snapshot)
+	PopochiuSingletons.d.apply_snapshot(snapshot)
 
 
 func _apply_globals_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
-	if not is_instance_valid(PopochiuEngineServices.globals):
+	if not is_instance_valid(PopochiuSingletons.globals):
 		return
 
-	PopochiuObjectState.restore_custom_properties(PopochiuEngineServices.globals, snapshot)
+	PopochiuObjectState.restore_custom_properties(PopochiuSingletons.globals, snapshot)
 
 
 func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
@@ -559,7 +559,7 @@ func _apply_room_characters_snapshot(room: PopochiuRoom, snapshot: Dictionary) -
 		if not character_state is Dictionary:
 			continue
 
-		var character: PopochiuCharacter = PopochiuEngineServices.c.get_character(character_name)
+		var character: PopochiuCharacter = PopochiuSingletons.c.get_character(character_name)
 		if not is_instance_valid(character):
 			continue
 
@@ -620,12 +620,12 @@ func _apply_room_characters_snapshot(room: PopochiuRoom, snapshot: Dictionary) -
 		room.add_character(character)
 
 		if not character.face_character.is_empty():
-			var faced_character := PopochiuEngineServices.c.get_character(character.face_character)
+			var faced_character := PopochiuSingletons.c.get_character(character.face_character)
 			if is_instance_valid(faced_character) and faced_character.is_inside_tree():
 				character.start_facing_character(faced_character)
 
 		if not character.follow_character.is_empty():
-			var followed_character := PopochiuEngineServices.c.get_character(
+			var followed_character := PopochiuSingletons.c.get_character(
 				character.follow_character
 			)
 			if (
@@ -783,20 +783,20 @@ func _apply_character_inventories(inventories: Dictionary) -> void:
 			character_names.append(character_name)
 
 	for character_name: String in character_names:
-		var character := PopochiuEngineServices.c.get_character(character_name)
+		var character := PopochiuSingletons.c.get_character(character_name)
 		if not is_instance_valid(character):
 			continue
 
 		var entries: Variant = inventories.get(character_name, [])
-		await PopochiuEngineServices.i.apply_inventory_snapshot(
+		await PopochiuSingletons.i.apply_inventory_snapshot(
 			character, entries if entries is Array else []
 		)
 
 
 func _get_all_characters() -> Dictionary:
-	var characters := PopochiuEngineServices.c.get_characters().duplicate()
-	if is_instance_valid(PopochiuEngineServices.c.player):
-		characters[PopochiuEngineServices.c.player.script_name] = PopochiuEngineServices.c.player
+	var characters := PopochiuSingletons.c.get_characters().duplicate()
+	if is_instance_valid(PopochiuSingletons.c.player):
+		characters[PopochiuSingletons.c.player.script_name] = PopochiuSingletons.c.player
 
 	return characters
 
@@ -819,7 +819,7 @@ func _apply_pending_snapshots_to_live_objects() -> void:
 			apply_character_snapshot(character)
 
 	for item_name: String in _inventory_items.keys():
-		var item := PopochiuEngineServices.i.get_item_instance(item_name)
+		var item := PopochiuSingletons.i.get_item_instance(item_name)
 		if is_instance_valid(item):
 			apply_inventory_item_snapshot(item)
 
