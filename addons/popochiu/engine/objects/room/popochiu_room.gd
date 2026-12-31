@@ -553,8 +553,15 @@ func _setup_navigation_obstacles() -> void:
 
 	# Apply obstacles to each enabled walkable area.
 	for walkable_area in walkable_areas:
-		if walkable_area and walkable_area is PopochiuWalkableArea and walkable_area.enabled:
-			await walkable_area.setup_obstacles(obstacles)
+		if not is_instance_valid(walkable_area) or not walkable_area is PopochiuWalkableArea:
+			continue
+		if not walkable_area.is_inside_tree() or not walkable_area.enabled:
+			continue
+
+		await walkable_area.setup_obstacles(obstacles)
+		# The room may have been unloaded while the navigation bake yielded.
+		if not is_inside_tree():
+			return
 
 	# Important: do not activate/switch areas here. This function only bakes obstacles.
 	await get_tree().physics_frame
