@@ -101,8 +101,8 @@ func scene_changed(scene_root: Node) -> void:
 	# Updated the opened room's info
 	opened_room = scene_root
 	
-	if not PopochiuEditorUIHelper.undo_redo.history_changed.is_connected(_check_undoredo_history):
-		PopochiuEditorUIHelper.undo_redo.history_changed.connect(_check_undoredo_history)
+	if not PopochiuEditorServices.undo_redo.history_changed.is_connected(_check_undoredo_history):
+		PopochiuEditorServices.undo_redo.history_changed.connect(_check_undoredo_history)
 	
 	room_name.text = opened_room.script_name
 	
@@ -341,8 +341,8 @@ func _clear_content() -> void:
 	if characters_container.child_exiting_tree.is_connected(_on_character_child_removed):
 		characters_container.child_exiting_tree.disconnect(_on_character_child_removed)
 	
-	if PopochiuEditorUIHelper.undo_redo.history_changed.is_connected(_check_undoredo_history):
-		PopochiuEditorUIHelper.undo_redo.history_changed.disconnect(_check_undoredo_history)
+	if PopochiuEditorServices.undo_redo.history_changed.is_connected(_check_undoredo_history):
+		PopochiuEditorServices.undo_redo.history_changed.disconnect(_check_undoredo_history)
 	
 	opened_room = null
 	

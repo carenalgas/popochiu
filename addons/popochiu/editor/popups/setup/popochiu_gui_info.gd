@@ -1,7 +1,7 @@
 class_name PopochiuGUIInfo
 extends Resource
 # Metadata for a GUI template shown in the setup popup.
-# Data holder only; template copying lives in PopochiuGuiTemplatesHelper.
+# Data holder only; template copying lives in PopochiuEditorServices.gui_templates.
 
 enum GUITargetRes {
 	LOW_RESOLUTION,

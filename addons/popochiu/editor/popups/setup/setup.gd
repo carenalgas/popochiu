@@ -1084,7 +1084,7 @@ func _copy_template(template_name: String) -> void:
 	_show_copy_progress()
 
 	# Copy template with progress callbacks
-	await PopochiuGuiTemplatesHelper.copy_gui_template(
+	await PopochiuEditorServices.gui_templates.copy_gui_template(
 		template_name,
 		_template_copy_progressed,
 		_template_copy_completed

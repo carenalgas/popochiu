@@ -1,4 +1,7 @@
+@tool
+class_name PopochiuExportPlugin
 extends EditorExportPlugin
+# Applies Popochiu export filters and includes popochiu_data.cfg in exported projects.
 
 func _export_begin(features: PackedStringArray, is_debug: bool, path: String, flags: int) -> void:
 	var file := FileAccess.open(PopochiuData.DATA, FileAccess.READ)

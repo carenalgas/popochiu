@@ -433,7 +433,7 @@ func _update_dialog_menu() -> Completion:
 		return Completion.IGNORED
 	
 	# Copy the new [PopochiuDialogMenuOption] component to the game's GUI components folder
-	await PopochiuGuiTemplatesHelper.copy_components(ADDON_DIALOG_MENU_PATH)
+	await PopochiuEditorServices.gui_templates.copy_components(ADDON_DIALOG_MENU_PATH)
 	
 	# Store the scene of the new [PopochiuDialogMenuOption] in the game's graphic interface folder
 	var game_dialog_menu_option: PackedScene = load(PopochiuData.GUI_GAME_FOLDER.path_join(

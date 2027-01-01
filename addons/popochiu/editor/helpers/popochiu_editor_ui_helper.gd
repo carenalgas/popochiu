@@ -2,7 +2,7 @@
 class_name PopochiuEditorUIHelper
 extends RefCounted
 # Handles editor dialogs, setup, selection, progress, migrations panel, fonts and editor waits.
-# Editor-only; owns dock and undo state used by popups; does not classify nodes or paths.
+# Editor-only; uses shared dock/undo/setup state in PopochiuEditorServices; does not classify nodes or paths.
 
 # ---- Strings, paths, scenes, and other values ----------------------------------------------------
 const POPUPS_FOLDER = "res://addons/popochiu/editor/popups/"
@@ -35,11 +35,6 @@ const CreateObject = preload(CREATE_OBJECT_FOLDER + "create_object.gd")
 const MigrationsPanel = preload(
 	"res://addons/popochiu/editor/popups/migrations_panel/migrations_panel.gd"
 )
-
-static var undo_redo: EditorUndoRedoManager = null
-static var dock: Panel = null
-static var _setup_dialog_instance: ConfirmationDialog = null
-
 
 #region Public #####################################################################################
 static func select_node(node: Node) -> void:
@@ -117,8 +112,8 @@ static func show_creation_popup(scene: PackedScene, min_size := Vector2i(640, 18
 
 
 static func show_setup() -> void:
-	if is_instance_valid(_setup_dialog_instance):
-		await show_dialog(_setup_dialog_instance)
+	if is_instance_valid(PopochiuEditorServices.setup_dialog):
+		await show_dialog(PopochiuEditorServices.setup_dialog)
 
 		return
 
@@ -136,7 +131,7 @@ static func show_setup() -> void:
 	dialog.about_to_popup.connect(content.on_about_to_popup)
 
 	dialog.add_child(content)
-	dock.add_child.call_deferred(dialog)
+	PopochiuEditorServices.dock.add_child.call_deferred(dialog)
 	await dialog.ready
 
 	content.define_content()
@@ -153,12 +148,12 @@ static func show_setup() -> void:
 # now, since doing it when the ConfirmationDialog is instantiated crashes the engine after
 # creating Popochiu objects during the installation process.
 static func complete_setup(dialog: ConfirmationDialog) -> void:
-	_setup_dialog_instance = dialog
-	_setup_dialog_instance.hide()
+	PopochiuEditorServices.setup_dialog = dialog
+	PopochiuEditorServices.setup_dialog.hide()
 	
 	# The dock is filled before the game exists, so repopulate it now that setup is done.
-	if is_instance_valid(dock):
-		dock.refresh()
+	if is_instance_valid(PopochiuEditorServices.dock):
+		PopochiuEditorServices.dock.refresh()
 
 
 static func show_migrations(
@@ -183,7 +178,7 @@ static func set_dialog_non_exclusive(dialog: Window) -> void:
 
 static func show_dialog(dialog: Window, min_size := Vector2i.ZERO) -> void:
 	if not dialog.is_inside_tree():
-		dock.add_child.call_deferred(dialog)
+		PopochiuEditorServices.dock.add_child.call_deferred(dialog)
 		await dialog.ready
 
 	set_dialog_non_exclusive(dialog)

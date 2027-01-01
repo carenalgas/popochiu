@@ -1,5 +1,7 @@
 @tool
+class_name PopochiuImportersPlugin
 extends EditorPlugin
+# Registers Popochiu importer docks and coordinates their active importer tab.
 
 const DOCKS_PATH := "res://addons/popochiu/editor/importers/aseprite/docks/"
 const INSPECTOR_DOCK = preload(DOCKS_PATH + "aseprite_importer_dock.tscn")

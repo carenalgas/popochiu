@@ -191,7 +191,7 @@ func _select_gui_template() -> Completion:
 	if PopochiuData.get_data_value("ui", "template", "").is_empty():
 		# Assume the project is from Popochiu 1.x or Popochiu 2 - Alpha X and assign the SimpleClick
 		# GUI template
-		await PopochiuGuiTemplatesHelper.copy_gui_template(
+		await PopochiuEditorServices.gui_templates.copy_gui_template(
 			DEFAULT_GUI_TEMPLATE,
 			func (_progress: int, _msg: String) -> void: return,
 			func () -> void: return,

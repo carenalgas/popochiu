@@ -52,7 +52,7 @@ The script also handles the button logic, which primarily activates [Viewport Gi
 
 ## Objects Inspector
 
-The `editor/inspector` folder contains scripts that modify specific game objects' inspector panels. For example, the `character_inspector_plugin.gd` script hides certain properties of _Character_ scenes when selected inside a _Room_, to prevent local modifications of properties that should always be edited in the main scene.
+The `editor/inspector` folder contains scripts that modify specific game objects' inspector panels. For example, the `popochiu_character_inspector_plugin.gd` script hides certain properties of _Character_ scenes when selected inside a _Room_, to prevent local modifications of properties that should always be edited in the main scene.
 
 ![Inspector](../../assets/images/contributing-to-popochiu/project_overview-4-character_inspector.png "A Character Inspector")
 
@@ -113,7 +113,7 @@ Key scripts include:
 - `popochiu_editor_ui_helper.gd`: Static functions for opening Popochiu dialogs, running setup, selecting nodes, showing progress and the migrations panel, and other editor UI utilities.
 - `popochiu_editor_paths_helper.gd`: Static functions for filesystem scans and cleanup, path validation and function-name validation.
 - `popochiu_editor_types_helper.gd`: Static functions for classifying Popochiu nodes and editor contexts, loading project rooms, and validating saved custom-state scripts.
-- `popochiu_gui_templates_helper.gd`: Contains public methods for creating GUIs within the `game` folder from templates provided by the Engine. These methods are used by other Popochiu components like the Setup pop-up.
+- `popochiu_gui_templates_service.gd`: Service in `editor/services/` that creates GUIs within the `game` folder from templates provided by the Engine. These methods are used by other Popochiu components like the Setup pop-up.
 - `popochiu_migration_helper.gd`: Static helpers for migration version checks and file/text updates.
 - The editor event bus lives in `editor/services/popochiu_signal_bus.gd` and implements the [Publisher-Subscriber pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) to decouple UI components in the Editor Plugin and streamline event-driven interactions.
 

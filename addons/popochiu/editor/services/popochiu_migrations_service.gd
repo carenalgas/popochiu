@@ -1,16 +1,19 @@
 @tool
-class_name MigrationsManager
-extends Node
+class_name PopochiuMigrationsService
+extends RefCounted
+# Runs versioned project migrations and owns the migration UI/state for one editor session.
+# Editor-only; migration steps stay under migration/, while file/text helpers stay in
+# PopochiuMigrationHelper.
 
-static var migrations_to_execute := []
-static var migrations_panel: PopochiuEditorUIHelper.MigrationsPanel
-static var migrations_popup: AcceptDialog
+var _migrations_to_execute: Array[PopochiuMigration] = []
+var _migrations_panel: PopochiuEditorUIHelper.MigrationsPanel = null
+var _migrations_popup: AcceptDialog = null
 
 
 #region Public #####################################################################################
 ## If there are migrations available with a higher number then the last one
 ## applied to the project, apply them all in order.
-static func do_migrations() -> void:
+func do_migrations() -> void:
 	if PopochiuMigrationHelper.is_empty_project():
 		PopochiuMigrationHelper.update_user_migration_version(
 			PopochiuMigrationHelper.get_migrations_count()
@@ -22,9 +25,9 @@ static func do_migrations() -> void:
 		await PopochiuEditorUIHelper.frame_processed()
 		return
 	
-	migrations_panel = PopochiuEditorUIHelper.MIGRATIONS_PANEL_SCENE.instantiate()
-	migrations_popup = await PopochiuEditorUIHelper.show_migrations(migrations_panel)
-	migrations_popup.hide()
+	_migrations_panel = PopochiuEditorUIHelper.MIGRATIONS_PANEL_SCENE.instantiate()
+	_migrations_popup = await PopochiuEditorUIHelper.show_migrations(_migrations_panel)
+	_migrations_popup.hide()
 	
 	# Get the list of migrations to apply
 	for idx: int in PopochiuMigrationHelper.get_migrations_count():
@@ -36,41 +39,51 @@ static func do_migrations() -> void:
 		if not migration.is_migration_needed():
 			continue
 		
-		migrations_to_execute.append(migration)
-		await migrations_panel.add_migration(migration)
+		_migrations_to_execute.append(migration)
+		await _migrations_panel.add_migration(migration)
 		
-		migration.step_started.connect(migrations_panel.start_step)
-		migration.step_completed.connect(migrations_panel.update_steps)
+		migration.step_started.connect(_migrations_panel.start_step)
+		migration.step_completed.connect(_migrations_panel.update_steps)
 	
-	if migrations_to_execute.is_empty():
-		migrations_popup.queue_free()
+	if _migrations_to_execute.is_empty():
+		_migrations_popup.queue_free()
 		return
 	
-	migrations_popup.get_ok_button().text = "Run migrations"
-	migrations_popup.confirmed.connect(_run_migrations)
-	migrations_popup.canceled.connect(
+	_migrations_popup.get_ok_button().text = "Run migrations"
+	_migrations_popup.confirmed.connect(_run_migrations)
+	_migrations_popup.canceled.connect(
 		func () -> void:
 			PopochiuEditorServices.signal_bus.migrations_done.emit()
-			migrations_popup.queue_free()
+			_migrations_popup.queue_free()
 	)
-	migrations_popup.show()
+	_migrations_popup.show()
 	
 	await PopochiuEditorServices.signal_bus.migrations_done
+
+
+func reset() -> void:
+	var had_popup := is_instance_valid(_migrations_popup)
+	if had_popup:
+		_migrations_popup.queue_free()
+		PopochiuEditorServices.signal_bus.migrations_done.emit()
+	_migrations_popup = null
+	_migrations_panel = null
+	_migrations_to_execute.clear()
 
 
 #endregion
 
 #region Private ####################################################################################
-static func _run_migrations() -> void:
-	migrations_popup.confirmed.disconnect(_run_migrations)
-	migrations_popup.get_ok_button().text = "OK"
-	migrations_popup.get_ok_button().disabled = true
+func _run_migrations() -> void:
+	_migrations_popup.confirmed.disconnect(_run_migrations)
+	_migrations_popup.get_ok_button().text = "OK"
+	_migrations_popup.get_ok_button().disabled = true
 	# Make the popup visible again so devs can see the progress on the migrations' steps
-	migrations_popup.popup()
+	_migrations_popup.popup()
 	
 	PopochiuLogHelper.print_normal("Processing Popochiu Migrations")
 	var should_reload := false
-	for migration: PopochiuMigration in migrations_to_execute:
+	for migration: PopochiuMigration in _migrations_to_execute:
 		var user_migration_version := PopochiuMigrationHelper.get_user_migration_version()
 		# adding 1 to user migration version to match with the migration that needs to be done
 		var migration_version := user_migration_version + 1
@@ -80,19 +93,19 @@ static func _run_migrations() -> void:
 			)
 			break
 		should_reload = should_reload or migration.is_reload_required()
-		await migrations_popup.get_tree().create_timer(1.0).timeout
+		await _migrations_popup.get_tree().create_timer(1.0).timeout
 	
 	if should_reload:
-		migrations_panel.reload_label.show()
+		_migrations_panel.reload_label.show()
 	
-	migrations_popup.get_ok_button().disabled = false
-	migrations_popup.confirmed.connect(
+	_migrations_popup.get_ok_button().disabled = false
+	_migrations_popup.confirmed.connect(
 		func () -> void:
 			if should_reload:
 				EditorInterface.restart_editor(false)
 			else:
 				PopochiuEditorServices.signal_bus.migrations_done.emit()
-				migrations_popup.queue_free()
+				_migrations_popup.queue_free()
 	)
 
 

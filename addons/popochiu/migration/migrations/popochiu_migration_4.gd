@@ -87,7 +87,7 @@ func _remove_non_used_components() -> Completion:
 
 func _add_new_components() -> Completion:
 	# Copy the SimpleClickBar component to the game's GUI
-	var component_path := await PopochiuGuiTemplatesHelper.copy_component(
+	var component_path := await PopochiuEditorServices.gui_templates.copy_component(
 		ADDON_SIMPLE_CLICK_BAR_SCENE
 	)
 	var component_scene: Control = (load(component_path) as PackedScene).instantiate()
@@ -96,7 +96,7 @@ func _add_new_components() -> Completion:
 	_gui_scene.move_child(component_scene, 1)
 	
 	# Copy the SimpleClickPopup component to the game's GUI
-	component_path = await PopochiuGuiTemplatesHelper.copy_component(
+	component_path = await PopochiuEditorServices.gui_templates.copy_component(
 		ADDON_SIMPLE_CLICK_POPUP_SCENE
 	)
 	component_scene = (load(component_path) as PackedScene).instantiate()

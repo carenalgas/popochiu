@@ -1,16 +1,18 @@
 @tool
-class_name PopochiuGuiTemplatesHelper
+class_name PopochiuGuiTemplatesService
 extends RefCounted
 # Copies GUI templates and components into the game project and removes replaced files.
-# Editor-only static helper; template metadata lives in PopochiuGUIInfo.
+# Editor-only service; owns per-operation template id and theme path; template metadata lives in
+# PopochiuGUIInfo.
 
-static var _template_id := ""
-static var _template_theme_path := ""
+var _template_id := ""
+var _template_theme_path := ""
+
 
 #region Public #####################################################################################
 # Creates a copy of the selected template, including its components. Also generate the necessary
 # scripts to define custom logic for the graphical interface and its commands.
-static func copy_gui_template(
+func copy_gui_template(
 	template_name: String, on_progress: Callable, on_complete: Callable
 ) -> void:
 	if (
@@ -89,7 +91,7 @@ static func copy_gui_template(
 	on_complete.call()
 
 
-static func copy_component(source_scene_path: String) -> String:
+func copy_component(source_scene_path: String) -> String:
 	var file_name := source_scene_path.get_file()
 	var source_folder := source_scene_path.get_base_dir()
 	
@@ -128,7 +130,7 @@ static func copy_component(source_scene_path: String) -> String:
 # Makes a copy of the components used by the original GUI template to the
 # **res://game/gui/components/** folder so devs can play with those scenes without
 # affecting the ones in the plugin's folder.
-static func copy_components(source_scene_path: String, is_gui_game_scene := false) -> void:
+func copy_components(source_scene_path: String, is_gui_game_scene := false) -> void:
 	var dependencies_to_update: Array[Dictionary] = []
 	
 	# Make a copy of the dependencies of the graphic interface
@@ -207,13 +209,18 @@ static func copy_components(source_scene_path: String, is_gui_game_scene := fals
 	await EditorInterface.get_resource_filesystem().filesystem_changed
 
 
+func reset() -> void:
+	_template_id = ""
+	_template_theme_path = ""
+
+
 #endregion
 
 #region Private ####################################################################################
 # Create the **gui.tscn** file as a copy of the selected GUI template scene.
 # If a template change is being made, all components of the previous template are removed along
 # with the **.tscn** file before copying the new one.
-static func _create_scene(scene_path: String) -> int:
+func _create_scene(scene_path: String) -> int:
 	# Create the res://game/gui/ folder
 	if not FileAccess.file_exists(PopochiuData.GUI_GAME_SCENE):
 		DirAccess.make_dir_recursive_absolute(PopochiuData.GUI_GAME_FOLDER)
@@ -233,7 +240,7 @@ static func _create_scene(scene_path: String) -> int:
 	return ResourceSaver.save(gi_scene, PopochiuData.GUI_GAME_SCENE)
 
 
-static func _remove_components(dir_path: String) -> void:
+func _remove_components(dir_path: String) -> void:
 	for file_name: String in DirAccess.get_files_at(dir_path):
 		var file_path := dir_path.path_join(file_name)
 		DirAccess.remove_absolute(file_path)
@@ -250,7 +257,7 @@ static func _remove_components(dir_path: String) -> void:
 
 
 # Makes a copy of a GUI component's script.
-static func _copy_component_script(
+func _copy_component_script(
 	source_file_path: String, target_file_path: String
 ) -> void:
 	# Make a copy of the original script -----------------------------------------------------------
@@ -272,7 +279,7 @@ static func _copy_component_script(
 	file_write.store_string('extends "%s"' % target_file_path.get_file())
 
 
-static func _copy_file(
+func _copy_file(
 	source_file_path: String, target_folder: String, target_file_path: String
 ) -> void:
 	# ---- Create a copy of the scene file ---------------------------------------------------------
@@ -287,7 +294,7 @@ static func _copy_file(
 
 
 # Replace the UID and paths of the components in the graphic interface scene
-static func _update_dependencies(scene_path: String, dependencies_to_update: Array) -> void:
+func _update_dependencies(scene_path: String, dependencies_to_update: Array) -> void:
 	if dependencies_to_update.is_empty():
 		return
 	
@@ -318,7 +325,7 @@ static func _update_dependencies(scene_path: String, dependencies_to_update: Arr
 # Copy the commands and graphic interface scripts of the chosen GUI template. The new graphic
 # interface scripts inherits from the one originally assigned to the .tscn file of the selected
 # template.
-static func _copy_commands_and_gui_scripts(
+func _copy_commands_and_gui_scripts(
 	commands_template_path: String, commands_path: String, script_path: String, scene_path: String
 ) -> void:
 	DirAccess.copy_absolute(commands_template_path, commands_path)
@@ -341,7 +348,7 @@ static func _copy_commands_and_gui_scripts(
 
 # Updates the script of the created [b]res://game/gui/gui.tscn[/b] file so it uses the one created
 # in [method _copy_commands_and_gui_scripts].
-static func _update_scene_script(script_path: String) -> int:
+func _update_scene_script(script_path: String) -> int:
 	# Update the script of the GUI -----------------------------------------------------------------
 	var scene := (load(
 		PopochiuData.GUI_GAME_SCENE
@@ -358,7 +365,7 @@ static func _update_scene_script(script_path: String) -> int:
 	return ResourceSaver.save(packed_scene, PopochiuData.GUI_GAME_SCENE)
 
 
-static func _wait(max := 1.0) -> void:
+func _wait(max := 1.0) -> void:
 	await PopochiuEditorUIHelper.secs_passed(randf_range(0.5, max))
 
 
