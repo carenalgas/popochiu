@@ -22,7 +22,7 @@ extends Object
 # Supports [PopochiuProp] and [PopochiuCharacter] (both expose a [Sprite2D] child named
 # [code]Sprite2D[/code]).
 # The resulting polygon is written to the [CollisionPolygon2D] child named
-# [code]InteractionPolygon[/code] and registered with [member PopochiuEditorUIHelper.undo_redo]
+# [code]InteractionPolygon[/code] and registered with [member PopochiuEditorServices.undo_redo]
 # so the action can be undone.
 # Returns [code]false[/code] if no suitable sprite is found or tracing produced no polygons.
 static func trace_interaction_polygon(clickable: Node) -> bool:
@@ -36,24 +36,24 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 
 	var previous_polygon := interaction_polygon_node.polygon.duplicate()
 
-	PopochiuEditorUIHelper.undo_redo.create_action(
+	PopochiuEditorServices.undo_redo.create_action(
 		"Autotrace interaction polygon for " + clickable.name
 	)
-	PopochiuEditorUIHelper.undo_redo.add_do_property(
+	PopochiuEditorServices.undo_redo.add_do_property(
 		interaction_polygon_node, "polygon", polygon
 	)
 	# Notify the gizmo plugin after the do so the overlay redraws immediately.
-	PopochiuEditorUIHelper.undo_redo.add_do_method(
+	PopochiuEditorServices.undo_redo.add_do_method(
 		PopochiuEditorServices.signal_bus,
 		"emit_signal",
 		"interaction_polygon_autotraced",
 		interaction_polygon_node
 	)
-	PopochiuEditorUIHelper.undo_redo.add_undo_property(
+	PopochiuEditorServices.undo_redo.add_undo_property(
 		interaction_polygon_node, "polygon", previous_polygon
 	)
 	# Also notify after undo so the gizmo redraws when the action is undone.
-	PopochiuEditorUIHelper.undo_redo.add_undo_method(
+	PopochiuEditorServices.undo_redo.add_undo_method(
 		PopochiuEditorServices.signal_bus,
 		"emit_signal",
 		"interaction_polygon_autotraced",
@@ -61,7 +61,7 @@ static func trace_interaction_polygon(clickable: Node) -> bool:
 	)
 	# The commit_action() call executes the do-actions immediately by default,
 	# so the signal fires and the gizmo redraws right away.
-	PopochiuEditorUIHelper.undo_redo.commit_action()
+	PopochiuEditorServices.undo_redo.commit_action()
 
 	return true
 

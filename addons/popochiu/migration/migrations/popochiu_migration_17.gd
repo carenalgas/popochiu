@@ -504,7 +504,7 @@ func _refresh_gui_script_copy(addon_path: String, game_path: String) -> bool:
 	return true
 
 
-# Mirrors PopochiuGuiTemplatesHelper._copy_component_script so refreshed copies
+# Mirrors PopochiuEditorServices.gui_templates._copy_component_script so refreshed copies
 # keep the GUI class prefix and never collide with the addon class_names.
 func _apply_gui_class_prefix(source_code: String) -> String:
 	if "class_name " in source_code:

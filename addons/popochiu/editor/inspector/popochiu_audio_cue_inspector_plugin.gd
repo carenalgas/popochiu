@@ -1,4 +1,7 @@
+@tool
+class_name PopochiuAudioCueInspectorPlugin
 extends EditorInspectorPlugin
+# Adds the audio bus selector to PopochiuAudioCue inspector panels.
 
 
 #region Godot ######################################################################################

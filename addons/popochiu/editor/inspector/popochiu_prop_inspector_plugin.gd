@@ -1,4 +1,7 @@
+@tool
+class_name PopochiuPropInspectorPlugin
 extends EditorInspectorPlugin
+# Adds the linked inventory item selector to PopochiuProp inspector panels.
 
 
 #region Virtual ####################################################################################

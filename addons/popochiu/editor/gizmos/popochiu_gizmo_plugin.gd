@@ -1,6 +1,7 @@
 @tool
 class_name PopochiuGizmoPlugin
 extends EditorPlugin
+# Registers Popochiu 2D gizmos and forwards their state across editor plugins.
 
 # Gizmo type enums for external visibility mapping
 enum {

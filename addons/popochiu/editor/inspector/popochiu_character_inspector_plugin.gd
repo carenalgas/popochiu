@@ -1,4 +1,7 @@
+@tool
+class_name PopochiuCharacterInspectorPlugin
 extends EditorInspectorPlugin
+# Adds PopochiuCharacter inspector helpers and property editors.
 
 
 #region Virtual ####################################################################################

@@ -1,6 +1,7 @@
 @tool
+class_name PopochiuPlugin
 extends EditorPlugin
-## Main Popochiu editor plugin that manages singletons, the dock, and Inspector integrations.
+# Main Popochiu editor plugin that manages singletons, the dock, and Inspector integrations.
 
 # Some icons that might be useful: godot\editor\editor_themes.cpp
 
@@ -12,12 +13,13 @@ const POPOCHIU_CANVAS_EDITOR_MENU = preload(
 )
 
 var dock: Panel
+var _canvas_editor_menu: PopochiuCanvasEditorMenu = null
 
 var _editor_file_system := EditorInterface.get_resource_filesystem()
 var _is_first_install := false
-var _export_plugin: EditorExportPlugin = null
-var _translation_parser_plugin: EditorTranslationParserPlugin = null
-var _inspector_plugins := []
+var _export_plugin: PopochiuExportPlugin = null
+var _translation_parser_plugin: PopochiuTranslationParserPlugin = null
+var _inspector_plugins: Array[EditorInspectorPlugin] = []
 # Maps script paths to the last reported issues. Introduced for #602 under the #600 epic to keep
 # repeated editor scans from spamming the Output panel with the same untyped-state warning.
 #
@@ -61,29 +63,26 @@ func _enter_tree() -> void:
 		prints(EN)
 	print_rich("[wave]%s[/wave]" % SYMBOL)
 	
-	# ---- Assign values to the utility script for the Editor side of the plugin -------------------
-	PopochiuEditorUIHelper.undo_redo = get_undo_redo()
+	# ---- Assign shared editor state consumed by the plugin components -----------------------------
+	PopochiuEditorServices.undo_redo = get_undo_redo()
 	
 	# ---- Add custom categories to the Editor settings and Project settings -----------------------
 	PopochiuEditorSettings.initialize_editor_settings()
 	PopochiuProjectSettings.initialize_project_settings()
 	
 	# ---- Load Popochiu's Inspector plugins -------------------------------------------------------
-	for path in [
-		"res://addons/popochiu/editor/inspector/character_inspector_plugin.gd",
-		"res://addons/popochiu/editor/inspector/audio_cue_inspector_plugin.gd",
-		"res://addons/popochiu/editor/inspector/prop_inspector_plugin.gd",
+	for inspector_plugin: EditorInspectorPlugin in [
+		PopochiuCharacterInspectorPlugin.new(),
+		PopochiuAudioCueInspectorPlugin.new(),
+		PopochiuPropInspectorPlugin.new(),
 	]:
-		var eip: EditorInspectorPlugin = load(path).new()
-		_inspector_plugins.append(eip)
-		add_inspector_plugin(eip)
+		_inspector_plugins.append(inspector_plugin)
+		add_inspector_plugin(inspector_plugin)
 
-	_export_plugin = preload("popochiu_export_plugin.gd").new()
+	_export_plugin = PopochiuExportPlugin.new()
 	add_export_plugin(_export_plugin)
 
-	_translation_parser_plugin = preload(
-		"res://addons/popochiu/editor/plugins/popochiu_translation_parser_plugin.gd"
-	).new()
+	_translation_parser_plugin = PopochiuTranslationParserPlugin.new()
 	add_translation_parser_plugin(_translation_parser_plugin)
 	
 	# ---- Load the Popochiu dock and add it to the Editor -----------------------------------------
@@ -94,9 +93,10 @@ func _enter_tree() -> void:
 	add_control_to_dock(DOCK_SLOT_LEFT_UL, dock)
 	
 	# ---- Add Popochiu's menus for the Canvas Editor ----------------------------------------------
+	_canvas_editor_menu = POPOCHIU_CANVAS_EDITOR_MENU.instantiate() as PopochiuCanvasEditorMenu
 	add_control_to_container(
 		EditorPlugin.CONTAINER_CANVAS_EDITOR_MENU,
-		POPOCHIU_CANVAS_EDITOR_MENU.instantiate()
+		_canvas_editor_menu
 	)
 
 	# ---- Warn about untyped custom state that save/load cannot persist ---------------------------
@@ -116,20 +116,32 @@ func _exit_tree() -> void:
 	):
 		script_editor.editor_script_changed.disconnect(_on_editor_script_changed)
 
-	remove_control_from_docks(dock)
-	
+	PopochiuEditorServices.clear_plugin_state()
+
+	if is_instance_valid(_canvas_editor_menu):
+		remove_control_from_container(
+			EditorPlugin.CONTAINER_CANVAS_EDITOR_MENU, _canvas_editor_menu
+		)
+		_canvas_editor_menu.queue_free()
+	_canvas_editor_menu = null
+
 	if is_instance_valid(dock):
+		remove_control_from_docks(dock)
 		dock.queue_free()
-	
+	dock = null
+
 	if is_instance_valid(_export_plugin):
 		remove_export_plugin(_export_plugin)
+	_export_plugin = null
 
 	if is_instance_valid(_translation_parser_plugin):
 		remove_translation_parser_plugin(_translation_parser_plugin)
-	
-	for eip in _inspector_plugins:
+	_translation_parser_plugin = null
+
+	for eip: EditorInspectorPlugin in _inspector_plugins:
 		if is_instance_valid(eip):
 			remove_inspector_plugin(eip)
+	_inspector_plugins.clear()
 
 
 #endregion
@@ -154,7 +166,8 @@ func _disable_plugin() -> void:
 	_remove_input_actions()
 	EditorInterface.set_plugin_enabled("popochiu/editor/gizmos", false)
 	EditorInterface.set_plugin_enabled("popochiu/editor/importers", false)
-	remove_control_from_docks(dock)
+	if is_instance_valid(dock):
+		remove_control_from_docks(dock)
 
 
 #endregion
@@ -200,10 +213,12 @@ func _remove_input_actions() -> void:
 
 
 func _on_dock_ready() -> void:
-	PopochiuEditorUIHelper.dock = dock
+	PopochiuEditorServices.dock = dock
 	
 	# Check if new migrations exist and run them if they do
-	await MigrationsManager.do_migrations()
+	await PopochiuEditorServices.migrations.do_migrations()
+	if not is_instance_valid(dock):
+		return
 	
 	# Fill the dock with Rooms, Characters, Inventory items, Dialogs and AudioCues
 	dock.grab_focus()
