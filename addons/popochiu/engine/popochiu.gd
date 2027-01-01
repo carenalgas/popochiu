@@ -136,34 +136,34 @@ func _ready() -> void:
 	_saveload = load(SAVELOAD_PATH).new()
 	
 	# Create the AudioManager
-	am = load(PopochiuResources.AUDIO_MANAGER).instantiate()
+	am = load(PopochiuData.AUDIO_MANAGER).instantiate()
 	
 	# Instantiate the Graphic Interface node
 	if settings.dev_use_addon_template:
-		var template: String = PopochiuResources.get_data_value("ui", "template", "")
-		var path := PopochiuResources.GUI_CUSTOM_SCENE
+		var template: String = PopochiuData.get_data_value("ui", "template", "")
+		var path := PopochiuData.GUI_CUSTOM_SCENE
 		
 		if template != "custom":
 			template = template.to_snake_case()
-			path = PopochiuResources.GUI_TEMPLATES_FOLDER + "%s/%s_gui.tscn" % [template, template]
+			path = PopochiuData.GUI_TEMPLATES_FOLDER + "%s/%s_gui.tscn" % [template, template]
 		
 		gui = load(path).instantiate()
 	else:
-		gui = load(PopochiuResources.GUI_GAME_SCENE).instantiate()
+		gui = load(PopochiuData.GUI_GAME_SCENE).instantiate()
 		gui.name = "GUI"
 	
 	# Load the commands for the game
-	commands = load(PopochiuResources.GUI_COMMANDS).new()
+	commands = load(PopochiuData.GUI_COMMANDS).new()
 	
 	# Instantiate the Transitions Layer node
-	PopochiuUtils.t.tl = load(PopochiuResources.TRANSITION_LAYER_SCENE).instantiate()
+	PopochiuSingletons.t.tl = load(PopochiuData.TRANSITION_LAYER_SCENE).instantiate()
 	
 	# Calculate the scale that could be applied
-	scale = Vector2(width, height) / PopochiuResources.RETRO_RESOLUTION
+	scale = Vector2(width, height) / PopochiuData.RETRO_RESOLUTION
 	
 	# Add the AudioManager, the Graphic Interface, and the Transitions Layer to the tree
 	$GraphicInterfaceLayer.add_child(gui)
-	$TransitionsLayer.add_child(PopochiuUtils.t.tl)
+	$TransitionsLayer.add_child(PopochiuSingletons.t.tl)
 	add_child(am)
 	
 	# Load the Player-controlled Character (PC)
@@ -173,30 +173,30 @@ func _ready() -> void:
 	await get_tree().process_frame
 	
 	for key in settings.items_on_start:
-		var ii: PopochiuInventoryItem = PopochiuUtils.i.get_item_instance(key)
+		var ii: PopochiuInventoryItem = PopochiuSingletons.i.get_item_instance(key)
 		
 		if is_instance_valid(ii):
 			await ii.add()
 	
 	if settings.scale_gui:
-		PopochiuUtils.cursor.scale_cursor(scale)
+		PopochiuSingletons.cursor.scale_cursor(scale)
 	
 	# Connect to autoloads' signals
-	PopochiuUtils.c.character_spoke.connect(_on_character_spoke)
+	PopochiuSingletons.c.character_spoke.connect(_on_character_spoke)
 	
 	# Assign property values to singletons and other global classes
-	PopochiuUtils.g.gui = gui
+	PopochiuSingletons.g.gui = gui
 
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_released(PopochiuInputActions.SKIP):
 		cutscene_skipped = true
-		PopochiuUtils.t.play_transition(
+		PopochiuSingletons.t.play_transition(
 			settings.tl_cutscene_transition,
 			settings.tl_skip_cutscene_time,
 			settings.tl_cutscene_transition_mode
 			)
-		await PopochiuUtils.t.transition_finished
+		await PopochiuSingletons.t.transition_finished
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -244,7 +244,7 @@ func queue(instructions: Array, show_gui := true) -> void:
 	
 	playing_queue = true
 	
-	PopochiuUtils.g.block()
+	PopochiuSingletons.g.block()
 	
 	for idx in instructions.size():
 		var instruction = instructions[idx]
@@ -255,7 +255,7 @@ func queue(instructions: Array, show_gui := true) -> void:
 			await PopochiuCharactersHelper.execute_string(instruction as String)
 	
 	if show_gui:
-		PopochiuUtils.g.unblock()
+		PopochiuSingletons.g.unblock()
 	
 	if camera.is_shaking:
 		camera.stop_shake()
@@ -276,12 +276,12 @@ func cutscene(instructions: Array) -> void:
 	set_process_input(false)
 	
 	if cutscene_skipped:
-		PopochiuUtils.t.play_transition(
+		PopochiuSingletons.t.play_transition(
 			settings.tl_cutscene_transition,
 			settings.tl_skip_cutscene_time,
 			settings.tl_cutscene_transition_mode
 		)
-		await PopochiuUtils.t.transition_finished
+		await PopochiuSingletons.t.transition_finished
 	
 	cutscene_skipped = false
 
@@ -298,7 +298,7 @@ func translate(msg: String, params: Variant = null) -> String:
 		return text % params
 	if params is Dictionary:
 		return text.format(params)
-	PopochiuUtils.print_error(
+	PopochiuLogHelper.print_error(
 		"Invalid params type passed to translate(). Expected Array or Dictionary, got: %s"
 		% type_string(typeof(params))
 	)
@@ -408,15 +408,15 @@ func save_game(slot := 1, description := "") -> void:
 
 ## Loads the game in the given [param slot].
 func load_game(slot := 1) -> void:
-	if PopochiuUtils.d.current_dialog:
-		PopochiuUtils.d.current_dialog.stop()
+	if PopochiuSingletons.d.current_dialog:
+		PopochiuSingletons.d.current_dialog.stop()
 	
 	loaded_game = await _saveload.load_game(slot)
 	
 	if loaded_game.is_empty(): return
 	
 	game_load_started.emit()
-	PopochiuUtils.r.goto_room(
+	PopochiuSingletons.r.goto_room(
 		loaded_game.player.room,
 		true,
 		false # Do not store the state of the current room
@@ -443,7 +443,7 @@ func remove_hovered(node: PopochiuClickable) -> bool:
 	
 	if not _hovered_queue.is_empty() and is_instance_valid(_hovered_queue[-1]):
 		var clickable: PopochiuClickable = _hovered_queue[-1]
-		PopochiuUtils.g.mouse_entered_clickable.emit(clickable)
+		PopochiuSingletons.g.mouse_entered_clickable.emit(clickable)
 		return false
 	
 	return true
@@ -526,7 +526,7 @@ func set_hovered(value: PopochiuClickable) -> void:
 	hovered = value
 	
 	if not hovered:
-		PopochiuUtils.g.show_hover_text()
+		PopochiuSingletons.g.show_hover_text()
 
 
 func get_hovered() -> PopochiuClickable:
@@ -575,7 +575,7 @@ func set_dialog_style(value: int) -> void:
 # events, so disabling it leaves the game with no pointer input at all.
 func _check_touchscreen_input() -> void:
 	if DisplayServer.is_touchscreen_available() and not Input.is_emulating_mouse_from_touch():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Touchscreen detected but mouse emulation is off. Enable 'Emulate Mouse From Touch' "
 			+ "in Project Settings > Input Devices > Pointing so touch can drive interactions."
 		)
@@ -583,7 +583,7 @@ func _check_touchscreen_input() -> void:
 
 func _set_in_room(value: bool) -> void:
 	in_room = value
-	PopochiuUtils.cursor.toggle_visibility(in_room)
+	PopochiuSingletons.cursor.toggle_visibility(in_room)
 
 
 func _queueable(node: Object, method: String, params := [], signal_name := "") -> void:
@@ -615,7 +615,7 @@ func _on_character_spoke(chr: PopochiuCharacter, msg := "") -> void:
 
 
 func _command_fallback() -> void:
-	PopochiuUtils.print_warning("[color=red]No fallback for that command![/color]")
+	PopochiuLogHelper.print_warning("[color=red]No fallback for that command![/color]")
 
 
 #endregion

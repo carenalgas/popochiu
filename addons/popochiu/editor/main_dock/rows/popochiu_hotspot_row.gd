@@ -7,7 +7,7 @@ extends PopochiuRoomObjRow
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.HOTSPOT)
+	super(dock, PopochiuProject.Types.HOTSPOT)
 	_title = "Hotspots"
 	_icon = preload("res://addons/popochiu/icons/hotspot.svg")
 	_create_text = "Create hotspot"

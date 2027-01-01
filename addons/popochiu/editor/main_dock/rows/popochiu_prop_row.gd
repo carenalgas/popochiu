@@ -7,7 +7,7 @@ extends PopochiuRoomObjRow
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.PROP)
+	super(dock, PopochiuProject.Types.PROP)
 	_title = "Props"
 	_icon = preload("res://addons/popochiu/icons/prop.svg")
 	_create_text = "Create prop"

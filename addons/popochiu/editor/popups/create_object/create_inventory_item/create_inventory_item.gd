@@ -37,7 +37,7 @@ func _create() -> Object:
 
 func _set_info_text() -> void:
 	_new_item_name = _name.to_snake_case()
-	_target_folder = PopochiuResources.INVENTORY_ITEMS_PATH.path_join(_new_item_name)
+	_target_folder = PopochiuData.INVENTORY_ITEMS_PATH.path_join(_new_item_name)
 	
 	info.text = (_info_text % _target_folder).replace("&n", _new_item_name)
 

@@ -34,7 +34,7 @@ func get_saves_descriptions() -> Dictionary:
 		if FileAccess.file_exists(SAVE_GAME_PATH % i):
 			var opened := FileAccess.open(SAVE_GAME_PATH % i, FileAccess.READ)
 			if not opened:
-				PopochiuUtils.print_error(
+				PopochiuLogHelper.print_error(
 					"Could not open the file %s. Error code: %s" % [
 						SAVE_GAME_PATH % i, opened.get_open_error()
 					]
@@ -61,23 +61,23 @@ func get_saves_descriptions() -> Dictionary:
 func save_game(slot := 1, description := "") -> bool:
 	var opened := FileAccess.open(SAVE_GAME_PATH % slot, FileAccess.WRITE)
 	if not opened:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not open the file %s. Error code: %s" % [
 				SAVE_GAME_PATH % slot, opened.get_open_error()
 			]
 		)
 		return false
 	
-	var game_state_snapshot := PopochiuUtils.e.game_state.get_snapshot()
+	var game_state_snapshot := PopochiuSingletons.e.game_state.get_snapshot()
 	var character_inventories := _extract_character_inventories(game_state_snapshot)
 	var player_name := ""
-	if PopochiuUtils.c.player:
-		player_name = PopochiuUtils.c.player.script_name
+	if PopochiuSingletons.c.player:
+		player_name = PopochiuSingletons.c.player.script_name
 
 	var data := {
 		description = description,
 		player = {
-			room = PopochiuUtils.r.current.script_name,
+			room = PopochiuSingletons.r.current.script_name,
 			# Legacy inventory format — kept for backward compatibility with older Popochiu versions.
 			# New saves store inventory inside each character snapshot.
 			inventory = character_inventories.get(player_name, []),
@@ -85,11 +85,11 @@ func save_game(slot := 1, description := "") -> bool:
 	}
 	data.merge(game_state_snapshot)
 	
-	if PopochiuUtils.c.player:
+	if PopochiuSingletons.c.player:
 		data.player.id = player_name
 		data.player.position = {
-			x = PopochiuUtils.c.player.global_position.x,
-			y = PopochiuUtils.c.player.global_position.y
+			x = PopochiuSingletons.c.player.global_position.x,
+			y = PopochiuSingletons.c.player.global_position.y
 		}
 	
 	# The flat key is kept only for save-file compatibility. Character snapshots carry the
@@ -113,7 +113,7 @@ func load_game(slot := 1) -> Dictionary:
 		return {}
 
 	_merge_character_inventories(loaded_data)
-	await PopochiuUtils.e.game_state.load_snapshot(loaded_data)
+	await PopochiuSingletons.e.game_state.load_snapshot(loaded_data)
 
 	return loaded_data
 
@@ -124,7 +124,7 @@ func load_game(slot := 1) -> Dictionary:
 func _read_save_data(slot: int) -> Dictionary:
 	var opened := FileAccess.open(SAVE_GAME_PATH % slot, FileAccess.READ)
 	if not opened:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not open the file %s. Error code: %s" % [
 				SAVE_GAME_PATH % slot, opened.get_open_error()
 			]
@@ -145,7 +145,7 @@ func _parse_save_json(content: String, slot: int) -> Dictionary:
 	var json := JSON.new()
 	var error := json.parse(content)
 	if error != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not parse save file %s: %s (line %d)." % [
 				SAVE_GAME_PATH % slot,
 				json.get_error_message(),
@@ -155,7 +155,7 @@ func _parse_save_json(content: String, slot: int) -> Dictionary:
 		return {}
 
 	if not json.data is Dictionary:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Save file %s is not a valid game snapshot." % (SAVE_GAME_PATH % slot)
 		)
 		return {}
@@ -166,12 +166,12 @@ func _parse_save_json(content: String, slot: int) -> Dictionary:
 func _is_valid_save_data(data: Dictionary) -> bool:
 	var player: Variant = data.get("player", {})
 	if not player is Dictionary:
-		PopochiuUtils.print_error("Save file is missing player data.")
+		PopochiuLogHelper.print_error("Save file is missing player data.")
 		return false
 
 	var room: Variant = player.get("room", "")
 	if not room is String or room.is_empty():
-		PopochiuUtils.print_error("Save file is missing the player room.")
+		PopochiuLogHelper.print_error("Save file is missing the player room.")
 		return false
 
 	return true
@@ -244,8 +244,8 @@ func _build_legacy_player_inventories(data: Dictionary) -> Dictionary:
 	var saved_id: Variant = player_data.get("id", "")
 	if saved_id is String:
 		player_name = saved_id
-	if player_name.is_empty() and is_instance_valid(PopochiuUtils.c.player):
-		player_name = PopochiuUtils.c.player.script_name
+	if player_name.is_empty() and is_instance_valid(PopochiuSingletons.c.player):
+		player_name = PopochiuSingletons.c.player.script_name
 	if player_name.is_empty():
 		return {}
 

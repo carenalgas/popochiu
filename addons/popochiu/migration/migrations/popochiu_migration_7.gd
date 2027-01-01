@@ -36,13 +36,13 @@ func _remove_deprecated_loop_animation_setting() -> Completion:
 		# Save the project settings
 		var save_result = ProjectSettings.save()
 		if save_result != OK:
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Migration %d: Failed to save project settings after removing deprecated setting." %
 				[VERSION]
 			)
 			return Completion.FAILED
 		
-		PopochiuUtils.print_normal(
+		PopochiuLogHelper.print_normal(
 			"Migration %d: removed deprecated setting '%s' from project settings." %
 			[VERSION, DEPRECATED_SETTING]
 		)

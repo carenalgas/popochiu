@@ -9,7 +9,7 @@ const MIGRATION_SECTION = "last_migration"
 const MIGRATION_KEY = "version"
 const POPOCHIU_PATH = "res://popochiu/"
 
-static var old_settings_file := PopochiuResources.GAME_PATH.path_join("popochiu_settings.tres")
+static var old_settings_file := PopochiuData.GAME_PATH.path_join("popochiu_settings.tres")
 
 
 #region Public #####################################################################################
@@ -25,12 +25,12 @@ static func get_migrations_count() -> int:
 # Popochiu 1.x or Popochiu 2.0.0-AlphaX.
 static func get_game_path() -> String:
 	if (
-		DirAccess.dir_exists_absolute(PopochiuResources.GAME_PATH)
+		DirAccess.dir_exists_absolute(PopochiuData.GAME_PATH)
 		and DirAccess.dir_exists_absolute(POPOCHIU_PATH)
 	):
 		return POPOCHIU_PATH
-	elif DirAccess.dir_exists_absolute(PopochiuResources.GAME_PATH):
-		return PopochiuResources.GAME_PATH
+	elif DirAccess.dir_exists_absolute(PopochiuData.GAME_PATH):
+		return PopochiuData.GAME_PATH
 	else: # Error cannot access the game folders
 		return ""
 
@@ -41,13 +41,13 @@ static func get_game_path() -> String:
 # If -1 gets returned then an error has occurred.
 static func get_user_migration_version() -> int:
 	# popochiu_data.cfg config file could not be loaded, return error
-	if PopochiuResources.get_data_cfg() == null:
-		PopochiuUtils.print_error("Can't load [code]popochiu_data.cfg[/code] file.")
+	if PopochiuData.get_data_cfg() == null:
+		PopochiuLogHelper.print_error("Can't load [code]popochiu_data.cfg[/code] file.")
 		return -1
 	
-	if PopochiuResources.has_data_value(MIGRATION_SECTION, MIGRATION_KEY):
+	if PopochiuData.has_data_value(MIGRATION_SECTION, MIGRATION_KEY):
 		# Return the migration version in the popochiu_data.cfg file
-		return PopochiuResources.get_data_value(MIGRATION_SECTION, MIGRATION_KEY, 1)
+		return PopochiuData.get_data_value(MIGRATION_SECTION, MIGRATION_KEY, 1)
 	else:
 		# Run Migration 1 and so on
 		return 0
@@ -57,12 +57,12 @@ static func get_user_migration_version() -> int:
 # items, no dialogues, and no audio files.
 static func is_empty_project() -> bool:
 	return (
-		get_game_path() == PopochiuResources.GAME_PATH
-		and PopochiuResources.get_section_keys("rooms").is_empty()
-		and PopochiuResources.get_section_keys("characters").is_empty()
-		and PopochiuResources.get_section_keys("inventory_items").is_empty()
-		and PopochiuResources.get_section_keys("dialogs").is_empty()
-		and PopochiuResources.get_section_keys("audio").is_empty()
+		get_game_path() == PopochiuData.GAME_PATH
+		and PopochiuData.get_section_keys("rooms").is_empty()
+		and PopochiuData.get_section_keys("characters").is_empty()
+		and PopochiuData.get_section_keys("inventory_items").is_empty()
+		and PopochiuData.get_section_keys("dialogs").is_empty()
+		and PopochiuData.get_section_keys("audio").is_empty()
 	)
 
 
@@ -74,8 +74,8 @@ static func is_migration_needed() -> bool:
 
 # Updates [code]res://game/popochiu_data.cfg[/code] migration version to [param version].
 static func update_user_migration_version(new_version: int) -> void:
-	if PopochiuResources.set_data_value(MIGRATION_SECTION, MIGRATION_KEY, new_version) != OK:
-		PopochiuUtils.print_error(
+	if PopochiuData.set_data_value(MIGRATION_SECTION, MIGRATION_KEY, new_version) != OK:
+		PopochiuLogHelper.print_error(
 			"Couldn't update the Migration version from [b]%d[/b] to [b]%d[/b] in Data file." % [
 				get_migrations_count(), new_version
 			]
@@ -86,7 +86,7 @@ static func update_user_migration_version(new_version: int) -> void:
 # all finished without failing. It stops execution if a step fails.
 static func execute_migration_steps(migration: PopochiuMigration, steps: Array) -> bool:
 	if steps.is_empty():
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"No steps to execute for Migration %d" % migration.get_version()
 		)
 		await PopochiuEditorUIHelper.frame_processed()
@@ -148,7 +148,7 @@ static func get_absolute_file_paths_for_file_extensions(
 # Looks in the text of each file in [param file_paths] for coincidences of [param from], and
 # replace them by [param to]. If any replacement was done, returns [code]true[/code].
 static func replace_text_in_files(from: String, to: String, file_paths: Array) -> bool:
-	return PopochiuUtils.any_exhaustive(
+	return PopochiuUtilsHelper.any_exhaustive(
 		file_paths,
 		func (file_path: String) -> bool:
 			if not FileAccess.file_exists(file_path):
@@ -200,7 +200,7 @@ static func replace_in_scripts(
 	replacements: Array[Dictionary], folders_to_ignore: Array[String] = []
 ) -> bool:
 	var scripts_paths := get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd"], folders_to_ignore
+		PopochiuData.GAME_PATH, ["gd"], folders_to_ignore
 	)
 	
 	var replaced_matches := 0
@@ -216,7 +216,7 @@ static func replace_regex_in_files(pattern: String, to: String, file_paths: Arra
 	var regex := RegEx.new()
 	regex.compile(pattern)
 	
-	return PopochiuUtils.any_exhaustive(
+	return PopochiuUtilsHelper.any_exhaustive(
 		file_paths,
 		func (file_path: String) -> bool:
 			if not FileAccess.file_exists(file_path):
@@ -245,7 +245,7 @@ static func replace_regex_in_scripts(
 	replacements: Array[Dictionary], folders_to_ignore: Array[String] = []
 ) -> bool:
 	var scripts_paths := get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH, ["gd"], folders_to_ignore
+		PopochiuData.GAME_PATH, ["gd"], folders_to_ignore
 	)
 	
 	var replaced_matches := 0

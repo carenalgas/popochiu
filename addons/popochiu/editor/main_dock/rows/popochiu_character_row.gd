@@ -10,13 +10,13 @@ const PLAYER_ICON = preload("res://addons/popochiu/icons/player_character.svg")
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.CHARACTER)
+	super(dock, PopochiuProject.Types.CHARACTER)
 	_title = "Characters"
 	_icon = preload("res://addons/popochiu/icons/character.svg")
 	_create_text = "Create character"
 	_popup = PopochiuEditorUIHelper.CREATE_CHARACTER
-	_folder_path = PopochiuResources.CHARACTERS_PATH
-	_scene_template = PopochiuResources.CHARACTERS_PATH.path_join("%s/character_%s.tscn")
+	_folder_path = PopochiuData.CHARACTERS_PATH
+	_scene_template = PopochiuData.CHARACTERS_PATH.path_join("%s/character_%s.tscn")
 
 
 #endregion
@@ -25,7 +25,7 @@ func _init(dock: PopochiuTreeDock) -> void:
 func set_pc_item(item: TreeItem, value: bool) -> void:
 	if value:
 		# Call this first since the favs will be cleared
-		PopochiuSignalBus.instance.pc_changed.emit(
+		PopochiuEditorServices.signal_bus.pc_changed.emit(
 			item.get_metadata(dock.COL_TEXT).script_name
 		)
 	
@@ -44,10 +44,10 @@ func create_row(resource: Variant) -> TreeItem:
 	var data := item.get_metadata(dock.COL_TEXT)
 	
 	# Check if the character is in the characters array in Popochiu (Popochiu.tscn)
-	var is_in_core := PopochiuResources.has_data_value("characters", resource.script_name)
+	var is_in_core := PopochiuData.has_data_value("characters", resource.script_name)
 	
 	# Check if the character is the Player-controlled Character (PC)
-	if resource.script_name == PopochiuResources.get_data_value("setup", "pc", ""):
+	if resource.script_name == PopochiuData.get_data_value("setup", "pc", ""):
 		dock.set_tag(item, PLAYER_ICON, true)
 		data.is_pc = true
 	
@@ -81,13 +81,13 @@ func on_menu_item_selected(item: TreeItem, id: int) -> void:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuResources.remove_autoload_obj(PopochiuResources.C_SNGL, name)
-	PopochiuResources.erase_data_value("characters", name)
+	PopochiuEditorServices.project.remove_autoload_obj(PopochiuProject.C_SNGL, name)
+	PopochiuData.erase_data_value("characters", name)
 
 	# Drop the PC reference when the removed character was the Player-controlled Character.
 	# Otherwise no new character could be flagged as PC. Fixes #441.
-	if PopochiuResources.get_data_value("setup", "pc", "") == name:
-		PopochiuResources.erase_data_value("setup", "pc")
+	if PopochiuData.get_data_value("setup", "pc", "") == name:
+		PopochiuData.erase_data_value("setup", "pc")
 
 
 func _get_target_array() -> String:

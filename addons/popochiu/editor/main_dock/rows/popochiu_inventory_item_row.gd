@@ -9,13 +9,13 @@ const START_ICON = preload("res://addons/popochiu/icons/inventory_item_start.svg
 
 #region Godot ######################################################################################
 func _init(dock: PopochiuTreeDock) -> void:
-	super(dock, PopochiuResources.Types.INVENTORY_ITEM)
+	super(dock, PopochiuProject.Types.INVENTORY_ITEM)
 	_title = "Inventory items"
 	_icon = preload("res://addons/popochiu/icons/inventory_item.svg")
 	_create_text = "Create inventory item"
 	_popup = PopochiuEditorUIHelper.CREATE_INVENTORY_ITEM
-	_folder_path = PopochiuResources.INVENTORY_ITEMS_PATH
-	_scene_template = PopochiuResources.INVENTORY_ITEMS_PATH.path_join("%s/inventory_item_%s.tscn")
+	_folder_path = PopochiuData.INVENTORY_ITEMS_PATH
+	_scene_template = PopochiuData.INVENTORY_ITEMS_PATH.path_join("%s/inventory_item_%s.tscn")
 
 
 #endregion
@@ -49,7 +49,7 @@ func create_row(resource: Variant) -> TreeItem:
 	var data := item.get_metadata(dock.COL_TEXT)
 	
 	# Check if the item is in the inventory_items array in Popochiu (Popochiu.tscn)
-	var is_in_core := PopochiuResources.has_data_value("inventory_items", resource.script_name)
+	var is_in_core := PopochiuData.has_data_value("inventory_items", resource.script_name)
 	
 	# Check if the item starts in the player's inventory
 	var items: Array = PopochiuProjectSettings.get_inventory_items_on_start()
@@ -96,8 +96,8 @@ func on_menu_item_selected(item: TreeItem, id: int) -> void:
 
 
 func _remove_from_data(name: String) -> void:
-	PopochiuResources.remove_autoload_obj(PopochiuResources.I_SNGL, name)
-	PopochiuResources.erase_data_value("inventory_items", name)
+	PopochiuEditorServices.project.remove_autoload_obj(PopochiuProject.I_SNGL, name)
+	PopochiuData.erase_data_value("inventory_items", name)
 
 
 func _get_target_array() -> String:

@@ -98,7 +98,7 @@ func list_layers(file_name: String, only_visible: bool = false) -> Array:
 
 func list_tags(file_name: String) -> Array:
 	if not FileAccess.file_exists(file_name):
-		PopochiuUtils.print_error('Aseprite: source file not found: "%s"' % file_name)
+		PopochiuLogHelper.print_error('Aseprite: source file not found: "%s"' % file_name)
 		return []
 
 	var output = []
@@ -122,7 +122,7 @@ func list_tags(file_name: String) -> Array:
 # the scan always shows the tag list.
 func list_tags_with_ranges(file_name: String) -> Array:
 	if not FileAccess.file_exists(file_name):
-		PopochiuUtils.print_error('Aseprite: source file not found: "%s"' % file_name)
+		PopochiuLogHelper.print_error('Aseprite: source file not found: "%s"' % file_name)
 		return []
 
 	var fetched: Variant = _fetch_tags_with_ranges(file_name)
@@ -138,7 +138,7 @@ func list_tags_with_ranges(file_name: String) -> Array:
 	if tags.is_empty():
 		var names := list_tags(file_name)
 		if not names.is_empty():
-			PopochiuUtils.print_error('Aseprite: could not read tag frame ranges; groups will not be detected')
+			PopochiuLogHelper.print_error('Aseprite: could not read tag frame ranges; groups will not be detected')
 		for name: String in names:
 			if not name.is_empty():
 				tags.push_back({ "tag_name": name })
@@ -208,7 +208,7 @@ func _export_with_selector(
 
 	var exit_code := _execute(arguments, output)
 	if exit_code != 0:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			'Aseprite: failed to export spritesheet for "%s". Command output follows:'
 			% output_name
 		)
@@ -334,7 +334,7 @@ func _fetch_tags_with_ranges(file_name: String) -> Variant:
 
 	var exit_code := _execute(arguments, output)
 	if exit_code != 0:
-		PopochiuUtils.print_error('Aseprite: failed to export tags metadata (exit code %d)' % exit_code)
+		PopochiuLogHelper.print_error('Aseprite: failed to export tags metadata (exit code %d)' % exit_code)
 		printerr(output)
 		_remove_temp_file(data_file)
 		return PopochiuResultCodes.ERR_ASEPRITE_EXPORT_FAILED
@@ -348,7 +348,7 @@ func _fetch_tags_with_ranges(file_name: String) -> Variant:
 
 	var file := FileAccess.open(data_file, FileAccess.READ)
 	if file == null:
-		PopochiuUtils.print_error('Aseprite: could not read the exported tags metadata')
+		PopochiuLogHelper.print_error('Aseprite: could not read the exported tags metadata')
 		_remove_temp_file(data_file)
 		return PopochiuResultCodes.ERR_INVALID_ASEPRITE_SPRITESHEET
 
@@ -357,7 +357,7 @@ func _fetch_tags_with_ranges(file_name: String) -> Variant:
 	file.close()
 	_remove_temp_file(data_file)
 	if parse_result != OK or not (json.data is Dictionary):
-		PopochiuUtils.print_error('Aseprite: could not parse the exported JSON metadata')
+		PopochiuLogHelper.print_error('Aseprite: could not parse the exported JSON metadata')
 		return PopochiuResultCodes.ERR_INVALID_ASEPRITE_SPRITESHEET
 
 	var tags := []
@@ -369,7 +369,7 @@ func _fetch_tags_with_ranges(file_name: String) -> Variant:
 			"direction": ft.direction,
 		})
 	if tags.is_empty():
-		PopochiuUtils.print_error('Aseprite: no frame tags found in the exported metadata')
+		PopochiuLogHelper.print_error('Aseprite: no frame tags found in the exported metadata')
 	return tags
 
 

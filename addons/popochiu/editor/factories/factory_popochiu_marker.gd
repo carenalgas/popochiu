@@ -3,7 +3,7 @@ extends PopochiuRoomObjFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.MARKER
+	_type = PopochiuProject.Types.MARKER
 	_type_label = "marker"
 	_type_method = PopochiuEditorTypesHelper.is_marker
 	_obj_room_group = "Markers"

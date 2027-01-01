@@ -75,7 +75,7 @@ func _normalize_inventory_component_unique_names() -> Completion:
 			scene_data.path, "", ResourceLoader.CACHE_MODE_IGNORE
 		) as PackedScene
 		if not packed_scene:
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Migration %d: Couldn't load GUI component scene %s" % [VERSION, scene_data.path]
 			)
 			return Completion.FAILED
@@ -100,7 +100,7 @@ func _normalize_inventory_component_unique_names() -> Completion:
 			continue
 
 		if PopochiuSceneHelper.pack_scene(scene, scene_data.path) != OK:
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Migration %d: Couldn't update GUI component scene %s" % [VERSION, scene_data.path]
 			)
 			return Completion.FAILED

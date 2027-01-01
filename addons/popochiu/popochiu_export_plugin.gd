@@ -1,14 +1,14 @@
 extends EditorExportPlugin
 
 func _export_begin(features: PackedStringArray, is_debug: bool, path: String, flags: int) -> void:
-	var file := FileAccess.open(PopochiuResources.DATA, FileAccess.READ)
+	var file := FileAccess.open(PopochiuData.DATA, FileAccess.READ)
 	if file:
-		add_file(PopochiuResources.DATA, file.get_buffer(file.get_length()), false)
+		add_file(PopochiuData.DATA, file.get_buffer(file.get_length()), false)
 	file.close()
 
-	# Clean global importer configurations from PopochiuResources
+	# Clean global importer configurations from the project settings.
 	PopochiuAsepriteNodeConfig.remove_config(null)
-	PopochiuUtils.print_normal("Aseprite Importer: Removed inventory importer configurations from PopochiuResources")
+	PopochiuLogHelper.print_normal("Aseprite Importer: Removed inventory importer configurations from project settings")
 
 # Logic for Aseprite Importer
 # This code removes importer's metadata from nodes before exporting them
@@ -37,7 +37,7 @@ func _export_file(path: String, type: String, features: PackedStringArray) -> vo
 	if scene_changed:
 		var filtered_scene := PackedScene.new()
 		if filtered_scene.pack(root_node) != OK:
-			PopochiuUtils.print_error("Error updating scene.")
+			PopochiuLogHelper.print_error("Error updating scene.")
 			return
 
 		var content := _get_scene_content(path, filtered_scene)
@@ -50,7 +50,7 @@ func _export_file(path: String, type: String, features: PackedStringArray) -> vo
 func _remove_meta(node: Node, path: String) -> bool:
 	if node.has_meta(PopochiuAsepriteNodeConfig.LOCAL_OBJ_CONFIG_META_NAME):
 		PopochiuAsepriteNodeConfig.remove_config(node)
-		PopochiuUtils.print_normal("Aseprite Importer: Removed metadata from scene %s" % path)
+		PopochiuLogHelper.print_normal("Aseprite Importer: Removed metadata from scene %s" % path)
 		
 		return true
 

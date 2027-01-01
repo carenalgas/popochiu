@@ -37,7 +37,7 @@ func _ready() -> void:
 func set_dialog_option(value: PopochiuDialogOption) -> void:
 	option = value
 	if PopochiuProjectSettings.should_dialog_options_be_gibberish():
-		text = PopochiuUtils.d.create_gibberish(option.text)
+		text = PopochiuSingletons.d.create_gibberish(option.text)
 	else:
 		text = option.text 
 	

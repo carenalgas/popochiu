@@ -3,10 +3,10 @@ extends VBoxContainer
 
 # Paths to scan for translatable scripts (rooms include props/hotspots as subfolders)
 const TRANSLATABLE_FOLDERS: PackedStringArray = [
-	PopochiuResources.ROOMS_PATH,
-	PopochiuResources.CHARACTERS_PATH,
-	PopochiuResources.INVENTORY_ITEMS_PATH,
-	PopochiuResources.DIALOGS_PATH,
+	PopochiuData.ROOMS_PATH,
+	PopochiuData.CHARACTERS_PATH,
+	PopochiuData.INVENTORY_ITEMS_PATH,
+	PopochiuData.DIALOGS_PATH,
 ]
 
 @onready var btn_sync_translations: Button = %BtnSyncTranslations
@@ -50,7 +50,7 @@ func _on_open_pot_settings_pressed() -> void:
 	# is always in English regardless of editor locale.
 	var settings_window := _find_project_settings_window()
 	if not settings_window:
-		PopochiuUtils.print_error("Could not find the Project Settings window.")
+		PopochiuLogHelper.print_error("Could not find the Project Settings window.")
 		return
 	settings_window.popup_centered_ratio(0.7)
 	# Wait a frame so the window fully lays out before switching tabs
@@ -75,7 +75,7 @@ func _collect_translatable_files(folder: String, paths: PackedStringArray) -> vo
 			var ext := file_name.get_extension()
 			if ext == "gd":
 				paths.append(full_path)
-			elif ext == "tres" and folder.begins_with(PopochiuResources.DIALOGS_PATH):
+			elif ext == "tres" and folder.begins_with(PopochiuData.DIALOGS_PATH):
 				paths.append(full_path)
 		file_name = dir.get_next()
 	dir.list_dir_end()

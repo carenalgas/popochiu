@@ -13,9 +13,9 @@ func _ready() -> void:
 	
 	if Engine.is_editor_hint(): return
 	
-	text_speed.value = 0.1 - PopochiuUtils.e.text_speed
-	dialog_style.selected = PopochiuUtils.e.settings.dialog_style
-	continue_mode.button_pressed = PopochiuUtils.e.settings.auto_continue_text
+	text_speed.value = 0.1 - PopochiuSingletons.e.text_speed
+	dialog_style.selected = PopochiuSingletons.e.settings.dialog_style
+	continue_mode.button_pressed = PopochiuSingletons.e.settings.auto_continue_text
 	
 	# Connect to children signals
 	text_speed.value_changed.connect(_on_text_speed_changed)
@@ -27,15 +27,15 @@ func _ready() -> void:
 
 #region Private ####################################################################################
 func _on_text_speed_changed(value: float) -> void:
-	PopochiuUtils.e.text_speed = 0.1 - value
+	PopochiuSingletons.e.text_speed = 0.1 - value
 
 
 func _on_dialog_style_selected(idx: int) -> void:
-	PopochiuUtils.e.current_dialog_style = dialog_style.get_item_id(idx)
+	PopochiuSingletons.e.current_dialog_style = dialog_style.get_item_id(idx)
 
 
 func _on_continue_mode_toggled(toggled_on: bool) -> void:
-	PopochiuUtils.e.settings.auto_continue_text = toggled_on
+	PopochiuSingletons.e.settings.auto_continue_text = toggled_on
 
 
 #endregion

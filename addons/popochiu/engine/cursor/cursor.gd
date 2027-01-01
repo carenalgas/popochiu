@@ -45,7 +45,7 @@ func _ready():
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	
 	# Connect to autoload signals
-	PopochiuUtils.e.ready.connect(show_cursor)
+	PopochiuSingletons.e.ready.connect(show_cursor)
 
 
 func _process(delta):
@@ -55,12 +55,12 @@ func _process(delta):
 	) as Texture2D).get_size()
 	
 	var mouse_position: Vector2 = main_cursor.get_global_mouse_position()
-	if PopochiuUtils.e.settings.is_pixel_perfect:
+	if PopochiuSingletons.e.settings.is_pixel_perfect:
 		# Thanks to @whyshchuck
 		mouse_position = Vector2i(mouse_position)
 	
-	main_cursor.position.x = clamp(mouse_position.x, 1, PopochiuUtils.e.width  - 2.0)
-	main_cursor.position.y = clamp(mouse_position.y, 1, PopochiuUtils.e.height - 2.0)
+	main_cursor.position.x = clamp(mouse_position.x, 1, PopochiuSingletons.e.width  - 2.0)
+	main_cursor.position.y = clamp(mouse_position.y, 1, PopochiuSingletons.e.height - 2.0)
 	secondary_cursor.position = main_cursor.position
 
 
@@ -76,7 +76,7 @@ func show_cursor(anim_name := "normal", ignore_block := false) -> void:
 		not anim_name.is_empty()
 		and not main_cursor.sprite_frames.has_animation(anim_name)
 	):
-		PopochiuUtils.print_error("Cursor has no animation: %s" % anim_name)
+		PopochiuLogHelper.print_error("Cursor has no animation: %s" % anim_name)
 		return
 	
 	main_cursor.play(anim_name)
@@ -87,13 +87,13 @@ func show_cursor(anim_name := "normal", ignore_block := false) -> void:
 ## Sets the secondary cursor texture to [param texture]. If the cursor is blocked the call is ignored, unless
 ## [param ignore_block] is [code]true[/code].
 ##
-## When [member PopochiuUtils.e.settings.scale_gui] (**experimental**) is enabled, the texture is scaled relative to the main cursor height.
+## When [member PopochiuSingletons.e.settings.scale_gui] (**experimental**) is enabled, the texture is scaled relative to the main cursor height.
 func set_secondary_cursor_texture(texture: Texture2D, ignore_block := false) -> void:
 	if not ignore_block and is_blocked: return
 	
 	secondary_cursor.texture = texture
 	
-	if PopochiuUtils.e.settings.scale_gui:
+	if PopochiuSingletons.e.settings.scale_gui:
 		# Scale the cursor based the relation of the texture size compared to the main cursor
 		# texture size
 		secondary_cursor.scale = Vector2.ONE * ceil(
@@ -108,8 +108,8 @@ func set_secondary_cursor_texture(texture: Texture2D, ignore_block := false) -> 
 func remove_secondary_cursor_texture() -> void:
 	secondary_cursor.texture = null
 	
-	if PopochiuUtils.e.settings.scale_gui:
-		secondary_cursor.scale = PopochiuUtils.e.scale
+	if PopochiuSingletons.e.settings.scale_gui:
+		secondary_cursor.scale = PopochiuSingletons.e.scale
 	
 	secondary_cursor.hide()
 

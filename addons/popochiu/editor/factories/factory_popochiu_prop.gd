@@ -4,7 +4,7 @@ extends PopochiuRoomObjFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.PROP
+	_type = PopochiuProject.Types.PROP
 	_type_label = "prop"
 	_type_method = PopochiuEditorTypesHelper.is_prop
 	_obj_room_group = "Props"
@@ -40,7 +40,7 @@ func create(param: PopochiuPropFactoryParam) -> int:
 	new_obj.name = _pascal_name
 	new_obj.script_name = _pascal_name
 	new_obj.description = _snake_name.capitalize()
-	new_obj.cursor = PopochiuResources.CURSOR_TYPE.ACTIVE
+	new_obj.cursor = PopochiuProject.CURSOR_TYPE.ACTIVE
 	new_obj.clickable = param.is_interactive
 	new_obj.visible = param.is_visible
 	new_obj.interaction_polygon = param.interaction_polygon
@@ -51,7 +51,7 @@ func create(param: PopochiuPropFactoryParam) -> int:
 	
 	if _snake_name in ["bg", "background"]:
 		new_obj.baseline =\
-		-ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT) / 2.0
+		-ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT) / 2.0
 		new_obj.z_index = -1
 
 	# Save the scene (.tscn) and put it into _scene class property

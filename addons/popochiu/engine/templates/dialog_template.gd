@@ -13,7 +13,7 @@ func _on_start() -> void:
 #	await C.Popsy.say("Oh! Hi...")
 
 	# NOTE: this method must await something to function correctly. By default, it awaits a frame.
-	await PopochiuUtils.e.get_tree().process_frame
+	await PopochiuSingletons.e.get_tree().process_frame
 
 
 func _option_selected(opt: PopochiuDialogOption) -> void:

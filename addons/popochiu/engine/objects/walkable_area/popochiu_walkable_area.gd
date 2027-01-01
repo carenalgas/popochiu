@@ -54,7 +54,7 @@ func _ready() -> void:
 	add_to_group('walkable_areas')
 
 	if not _perimeter:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Corrupted Walkable Area: no perimeter found. Add a NavigationRegion2D child named 'Perimeter', or create a new Walkable Area."
 		)
 		return

@@ -17,7 +17,7 @@ func _ready():
 
 #region Private ####################################################################################
 func _on_settings_pressed() -> void:
-	PopochiuUtils.g.gui.settings_requested.emit()
+	PopochiuSingletons.g.gui.settings_requested.emit()
 
 
 #endregion

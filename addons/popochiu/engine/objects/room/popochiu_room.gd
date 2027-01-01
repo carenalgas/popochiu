@@ -55,7 +55,7 @@ func _get(property: StringName) -> Variant:
 	if property == &"state":
 		if not _state_alias_warned:
 			_state_alias_warned = true
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Room state resources are deprecated. Custom state now lives on the room script; "
 				+ "use <room>.<property> instead of <room>.state.<property>."
 			)
@@ -71,9 +71,9 @@ func _enter_tree() -> void:
 		$Characters.y_sort_enabled = false
 
 		if width == 0:
-			width = ProjectSettings.get_setting(PopochiuResources.DISPLAY_WIDTH)
+			width = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_WIDTH)
 		if height == 0:
-			height = ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT)
+			height = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT)
 
 		return
 	else:
@@ -98,8 +98,8 @@ func _ready() -> void:
 	set_process_unhandled_input(false)
 
 	# Connect to singletons signals
-	PopochiuUtils.g.blocked.connect(_on_gui_blocked)
-	PopochiuUtils.g.unblocked.connect(_on_gui_unblocked)
+	PopochiuSingletons.g.blocked.connect(_on_gui_blocked)
+	PopochiuSingletons.g.unblocked.connect(_on_gui_unblocked)
 
 	# Connect to runtime enable/disable walkable areas signals.
 	for wa: PopochiuWalkableArea in get_walkable_areas():
@@ -115,18 +115,18 @@ func _ready() -> void:
 	_connect_object_changes_signals.call_deferred()
 
 	# Connect to player changed signal to rebake navigation when player character changes
-	if not PopochiuUtils.c.player_changed.is_connected(_on_player_changed):
-		PopochiuUtils.c.player_changed.connect(_on_player_changed)
+	if not PopochiuSingletons.c.player_changed.is_connected(_on_player_changed):
+		PopochiuSingletons.c.player_changed.connect(_on_player_changed)
 
-	PopochiuUtils.r.room_readied(self)
+	PopochiuSingletons.r.room_readied(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (
-		not PopochiuUtils.get_click_button_index(event) in [
+		not PopochiuInputHelper.get_click_button_index(event) in [
 			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT
 		]
-		or PopochiuUtils.e.hovered
+		or PopochiuSingletons.e.hovered
 	):
 		return
 
@@ -137,27 +137,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	# verb to "Walk to". `physics_frame` is emitted before picking, so one frame is not enough.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if PopochiuUtils.e.hovered:
+	if PopochiuSingletons.e.hovered:
 		return
 
 	# Fix #224 Item should be removed only if the click was done anywhere in the room when the
 	# cursor is not hovering another object.
-	if PopochiuUtils.i.active:
+	if PopochiuSingletons.i.active:
 		# Wait so PopochiuClickable can handle the interaction.
 		await get_tree().create_timer(0.1).timeout
 
-		PopochiuUtils.i.set_active_item()
+		PopochiuSingletons.i.set_active_item()
 		return
 
-	if has_player and is_instance_valid(PopochiuUtils.c.player) and PopochiuUtils.c.player.can_move:
+	if has_player and is_instance_valid(PopochiuSingletons.c.player) and PopochiuSingletons.c.player.can_move:
 		# Set this property to null in order to cancel any running interaction with a
 		# PopochiuClickable (check PopochiuCharacter.walk_to_clicked(...)).
-		PopochiuUtils.e.clicked = null
+		PopochiuSingletons.e.clicked = null
 
-		if PopochiuUtils.c.player.is_moving:
-			PopochiuUtils.c.player.movement_ended.emit()
+		if PopochiuSingletons.c.player.is_moving:
+			PopochiuSingletons.c.player.movement_ended.emit()
 
-		PopochiuUtils.c.player.walk(get_local_mouse_position())
+		PopochiuSingletons.c.player.walk(get_local_mouse_position())
 
 
 #endregion
@@ -248,7 +248,7 @@ func add_character(chr: PopochiuCharacter) -> void:
 func remove_character(chr: PopochiuCharacter) -> void:
 	# Only remove if the character is actually a child of this room's $Characters node
 	if chr.get_parent() != $Characters:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Attempted to remove character '%s' from room '%s', but it's not a child of this room." %
 			[chr.script_name, script_name]
 		)
@@ -290,16 +290,16 @@ func setup_camera() -> void:
 	# With stretch/aspect = expand the viewport grows beyond the base resolution, which would make
 	# rooms that are smaller than the expanded size skip limit assignment and lock the camera
 	# to the inflated default limits. See: #96
-	var vp_w: int = ProjectSettings.get_setting(PopochiuResources.DISPLAY_WIDTH)
-	var vp_h: int = ProjectSettings.get_setting(PopochiuResources.DISPLAY_HEIGHT)
+	var vp_w: int = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_WIDTH)
+	var vp_h: int = ProjectSettings.get_setting(PopochiuProjectSettings.DISPLAY_HEIGHT)
 	if width > vp_w:
 		var h_diff: int = (vp_w - width) / 2
-		PopochiuUtils.e.camera.limit_left = h_diff
-		PopochiuUtils.e.camera.limit_right = vp_w - h_diff
+		PopochiuSingletons.e.camera.limit_left = h_diff
+		PopochiuSingletons.e.camera.limit_right = vp_w - h_diff
 	if height > vp_h:
 		var v_diff: int = (vp_h - height) / 2
-		PopochiuUtils.e.camera.limit_top = -v_diff
-		PopochiuUtils.e.camera.limit_bottom = vp_h - v_diff
+		PopochiuSingletons.e.camera.limit_top = -v_diff
+		PopochiuSingletons.e.camera.limit_bottom = vp_h - v_diff
 
 
 ## Removes all character from the room.[br]
@@ -338,7 +338,7 @@ func get_marker(marker_name: String) -> Marker2D:
 	var marker: Marker2D = get_node_or_null("Markers/" + marker_name)
 	if marker:
 		return marker
-	PopochiuUtils.print_error("Marker %s not found" % marker_name)
+	PopochiuLogHelper.print_error("Marker %s not found" % marker_name)
 	return null
 
 
@@ -355,7 +355,7 @@ func get_prop(prop_name: String) -> PopochiuProp:
 	for prop: PopochiuProp in get_props():
 		if prop.script_name == prop_name or prop.name == prop_name:
 			return prop
-	PopochiuUtils.print_error("Prop %s not found" % prop_name)
+	PopochiuLogHelper.print_error("Prop %s not found" % prop_name)
 	return null
 
 
@@ -365,7 +365,7 @@ func get_hotspot(hotspot_name: String) -> PopochiuHotspot:
 	for hotspot: PopochiuHotspot in get_hotspots():
 		if hotspot.script_name == hotspot_name or hotspot.name == hotspot_name:
 			return hotspot
-	PopochiuUtils.print_error("Hotspot %s not found" % hotspot_name)
+	PopochiuLogHelper.print_error("Hotspot %s not found" % hotspot_name)
 	return null
 
 
@@ -375,7 +375,7 @@ func get_region(region_name: String) -> PopochiuRegion:
 	for region: PopochiuRegion in get_regions():
 		if region.script_name == region_name or region.name == region_name:
 			return region
-	PopochiuUtils.print_error("Region %s not found" % region_name)
+	PopochiuLogHelper.print_error("Region %s not found" % region_name)
 	return null
 
 
@@ -388,7 +388,7 @@ func get_walkable_area(walkable_area_name: String) -> PopochiuWalkableArea:
 			or walkable_area.name == walkable_area_name
 		):
 			return walkable_area
-	PopochiuUtils.print_error("Walkable area %s not found" % walkable_area_name)
+	PopochiuLogHelper.print_error("Walkable area %s not found" % walkable_area_name)
 	return null
 
 
@@ -451,10 +451,10 @@ func get_characters_count() -> int:
 func set_active_walkable_area(walkable_area_name: String) -> void:
 	var next: PopochiuWalkableArea = $WalkableAreas.get_node_or_null(walkable_area_name)
 	if next == null:
-		PopochiuUtils.print_error("No walkable area named %s is available for activation" % walkable_area_name)
+		PopochiuLogHelper.print_error("No walkable area named %s is available for activation" % walkable_area_name)
 		return
 	if not next.enabled:
-		PopochiuUtils.print_error("Walkable area %s is disabled and cannot be activated" % walkable_area_name)
+		PopochiuLogHelper.print_error("Walkable area %s is disabled and cannot be activated" % walkable_area_name)
 		return
 
 	# Important: wait for the next physics frame before trying to activate the map.

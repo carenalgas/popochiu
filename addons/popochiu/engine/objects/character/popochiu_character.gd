@@ -287,7 +287,7 @@ func _get(property: StringName) -> Variant:
 	if property == &"state":
 		if not _state_alias_warned:
 			_state_alias_warned = true
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Character state resources are deprecated. Custom state now lives on the "
 				+ "character script; use <character>.<property> instead of "
 				+ "<character>.state.<property>."
@@ -342,25 +342,25 @@ func _ready() -> void:
 		# Warn if threshold is smaller than offset (can cause jitter)
 		if (abs(follow_character_threshold.x) > 0 and abs(follow_character_threshold.x) < abs(follow_character_offset.x)) or \
 		   (abs(follow_character_threshold.y) > 0 and abs(follow_character_threshold.y) < abs(follow_character_offset.y)):
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Character '%s': follow_character_threshold (%s) should be >= follow_character_offset (%s) to avoid jitter" %
 				[script_name, follow_character_threshold, follow_character_offset]
 			)
 
 	# Setup following behavior if enabled in inspector
-	if not follow_character.is_empty() and self != PopochiuUtils.c.player:
+	if not follow_character.is_empty() and self != PopochiuSingletons.c.player:
 		start_following_character()
 
 	# Setup facing behavior if enabled in inspector
-	if not face_character.is_empty() and self != PopochiuUtils.c.player:
+	if not face_character.is_empty() and self != PopochiuSingletons.c.player:
 		start_facing_character()
 
 	# Initialize interaction state using the current player character configuration.
 	_update_input_pickable()
 
 	# Connect to player changed signal to update clickability
-	if not PopochiuUtils.c.player_changed.is_connected(_on_player_changed):
-		PopochiuUtils.c.player_changed.connect(_on_player_changed)
+	if not PopochiuSingletons.c.player_changed.is_connected(_on_player_changed):
+		PopochiuSingletons.c.player_changed.connect(_on_player_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -490,7 +490,7 @@ func idle() -> void:
 	if not is_inside_tree():
 		return
 
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		await get_tree().process_frame
 		return
 
@@ -527,12 +527,12 @@ func walk(target_pos: Vector2) -> void:
 		target_pos.x > start_position.x
 	)
 
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		is_moving = false
 		await get_tree().process_frame
 
 		_set_position_state(target_pos)
-		PopochiuUtils.e.camera.position = target_pos
+		PopochiuSingletons.e.camera.position = target_pos
 		await get_tree().process_frame
 
 		return
@@ -693,12 +693,12 @@ func queue_face_clicked() -> Callable:
 ## Makes the character face the last clicked [PopochiuClickable] stored in
 ## [member Popochiu.clicked].
 func face_clicked() -> void:
-	if not is_instance_valid(PopochiuUtils.e.clicked):
+	if not is_instance_valid(PopochiuSingletons.e.clicked):
 		await get_tree().process_frame
 		return
 
-	var global_lap := PopochiuUtils.e.clicked.to_global(
-		PopochiuUtils.e.clicked.look_at_point
+	var global_lap := PopochiuSingletons.e.clicked.to_global(
+		PopochiuSingletons.e.clicked.look_at_point
 	)
 
 	_flip_left_right(
@@ -748,7 +748,7 @@ func queue_say(dialog: String, params: Variant = null) -> Callable:
 ## Plays the talk animation and an optional voice cue if defined for the current [member emotion].
 ## Emits [signal PopochiuICharacter.character_spoke] that carries the character and the dialog line.
 func say(dialog: String, params: Variant = null) -> void:
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		await get_tree().process_frame
 		return
 
@@ -758,21 +758,21 @@ func say(dialog: String, params: Variant = null) -> void:
 	_play_talk()
 
 	var vo_name := _get_vo_cue(emotion)
-	if not vo_name.is_empty() and PopochiuUtils.a.get(vo_name):
-		PopochiuUtils.a[vo_name].play(false, global_position)
+	if not vo_name.is_empty() and PopochiuSingletons.a.get(vo_name):
+		PopochiuSingletons.a[vo_name].play(false, global_position)
 
 	# Trigger the signal to show the dialog line in the GUI
-	PopochiuUtils.c.character_spoke.emit(
+	PopochiuSingletons.c.character_spoke.emit(
 		self,
-		PopochiuUtils.e.translate(dialog, params)
+		PopochiuSingletons.e.translate(dialog, params)
 	)
 
-	await PopochiuUtils.g.dialog_line_finished
+	await PopochiuSingletons.g.dialog_line_finished
 
 	# Stop the voice if it is still playing (feature #202)
 	# Fix: Check if the vo_name is valid in order to stop it
-	if not vo_name.is_empty() and PopochiuUtils.a[vo_name].is_playing():
-		PopochiuUtils.a[vo_name].stop(0.3)
+	if not vo_name.is_empty() and PopochiuSingletons.a[vo_name].is_playing():
+		PopochiuSingletons.a[vo_name].stop(0.3)
 
 	_is_talking = false
 	idle()
@@ -785,7 +785,7 @@ func say(dialog: String, params: Variant = null) -> void:
 func stop_talking() -> void:
 	if not _is_talking:
 		return
-	PopochiuUtils.c.character_stopped_talking.emit(self)
+	PopochiuSingletons.c.character_stopped_talking.emit(self)
 
 
 ## Plays the grab animation and waits for [signal grab_done], then returns to idle.
@@ -797,7 +797,7 @@ func queue_grab() -> Callable:
 
 ## Plays the grab animation and waits for [signal grab_done], then returns to idle.
 func grab() -> void:
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		await get_tree().process_frame
 		return
 
@@ -818,7 +818,7 @@ func queue_walk_to(pos: Vector2) -> Callable:
 
 ## Makes the character walk to [param pos] in the current room.
 func walk_to(pos: Vector2) -> void:
-	await walk(PopochiuUtils.r.current.to_global(pos))
+	await walk(PopochiuSingletons.r.current.to_global(pos))
 
 
 ## Makes the character walk (non-blocking) to the last clicked [PopochiuClickable].
@@ -834,33 +834,33 @@ func queue_walk_to_clicked(offset := Vector2.ZERO) -> Callable:
 ## You can set an [param offset] relative to the target position.[br]
 ## If the user clicks elsewhere during the walk, the action is cancelled.
 func walk_to_clicked(offset := Vector2.ZERO) -> void:
-	if not is_instance_valid(PopochiuUtils.e.clicked):
+	if not is_instance_valid(PopochiuSingletons.e.clicked):
 		await get_tree().process_frame
 		return
 
-	var clicked_id: String = PopochiuUtils.e.clicked.script_name
+	var clicked_id: String = PopochiuSingletons.e.clicked.script_name
 
-	if PopochiuUtils.e.clicked == _last_reached_clickable:
+	if PopochiuSingletons.e.clicked == _last_reached_clickable:
 		await get_tree().process_frame
 		return
 
-	await _walk_to_node(PopochiuUtils.e.clicked, offset)
-	_last_reached_clickable = PopochiuUtils.e.clicked
+	await _walk_to_node(PopochiuSingletons.e.clicked, offset)
+	_last_reached_clickable = PopochiuSingletons.e.clicked
 
 	# Check if the action was cancelled
-	if not PopochiuUtils.e.clicked or clicked_id != PopochiuUtils.e.clicked.script_name:
-		await PopochiuUtils.e.await_stopped
+	if not PopochiuSingletons.e.clicked or clicked_id != PopochiuSingletons.e.clicked.script_name:
+		await PopochiuSingletons.e.await_stopped
 
 
 ## Makes the character walk (blocking the GUI) to the last clicked [PopochiuClickable].
 ## You can set an [param offset] relative to the target position.[br]
 ## When the GUI is blocked, the user can't click elsewhere to cancel the action.
 func walk_to_clicked_blocking(offset := Vector2.ZERO) -> void:
-	PopochiuUtils.g.block()
+	PopochiuSingletons.g.block()
 
-	await _walk_to_node(PopochiuUtils.e.clicked, offset)
+	await _walk_to_node(PopochiuSingletons.e.clicked, offset)
 
-	PopochiuUtils.g.unblock()
+	PopochiuSingletons.g.unblock()
 
 
 ## Makes the character walk (blocking the GUI) to the last clicked [PopochiuClickable].
@@ -883,7 +883,7 @@ func queue_walk_to_prop(id: String, offset := Vector2.ZERO) -> Callable:
 ## Makes the character walk to the [PopochiuProp] with matching [param id].
 ## You can set an [param offset] relative to the target position.
 func walk_to_prop(id: String, offset := Vector2.ZERO) -> void:
-	await _walk_to_node(PopochiuUtils.r.current.get_prop(id), offset)
+	await _walk_to_node(PopochiuSingletons.r.current.get_prop(id), offset)
 
 
 ## Makes the character walk to the [PopochiuHotspot] with matching [param id].
@@ -897,7 +897,7 @@ func queue_walk_to_hotspot(id: String, offset := Vector2.ZERO) -> Callable:
 ## Makes the character walk to the [PopochiuHotspot] with matching [param id].
 ## You can set an [param offset] relative to the target position.
 func walk_to_hotspot(id: String, offset := Vector2.ZERO) -> void:
-	await _walk_to_node(PopochiuUtils.r.current.get_hotspot(id), offset)
+	await _walk_to_node(PopochiuSingletons.r.current.get_hotspot(id), offset)
 
 
 ## Makes the character walk to the [Marker2D] with matching [param id].
@@ -911,7 +911,7 @@ func queue_walk_to_marker(id: String, offset := Vector2.ZERO) -> Callable:
 ## Makes the character walk to the [Marker2D] with matching [param id].
 ## You can set an [param offset] relative to the target position.
 func walk_to_marker(id: String, offset := Vector2.ZERO) -> void:
-	await _walk_to_node(PopochiuUtils.r.current.get_marker(id), offset)
+	await _walk_to_node(PopochiuSingletons.r.current.get_marker(id), offset)
 
 
 ## Sets [member emotion] to [param new_emotion].
@@ -980,7 +980,7 @@ func play_animation(animation_label: String, animation_fallback := "") -> void:
 		animation_fallback = idle_animation
 	if (animation_label != _last_requested_animation_label) or (_looking_dir != _last_requested_animation_dir):
 		if not has_node("AnimationPlayer"):
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Can't play character animation. Required AnimationPlayer not found in character %s" %
 				[script_name]
 			)
@@ -996,7 +996,7 @@ func play_animation(animation_label: String, animation_fallback := "") -> void:
 			_current_animation = _get_valid_oriented_animation(animation_fallback)
 		# In neither are available, exit and throw an error to check for the presence of the animations.
 		if _current_animation.is_empty(): # Again!
-			PopochiuUtils.print_error(
+			PopochiuLogHelper.print_error(
 				"Neither the requested nor the fallback animation could be found for character %s.\
 				Requested:%s - Fallback: %s" % [script_name, animation_label, animation_fallback]
 			)
@@ -1400,7 +1400,7 @@ func queue_add_to_inventory(item: PopochiuInventoryItem, quantity := 1) -> Calla
 ## Adds [param quantity] of [param item] to this character's inventory and waits until any GUI
 ## transition has finished. Delegates to [method PopochiuIInventory.add_item].
 func add_to_inventory(item: PopochiuInventoryItem, quantity := 1) -> void:
-	await PopochiuUtils.i.add_item(item, quantity, self)
+	await PopochiuSingletons.i.add_item(item, quantity, self)
 
 
 ## Removes [param quantity] of [param item] from this character's inventory and waits until any GUI
@@ -1416,13 +1416,13 @@ func queue_remove_from_inventory(item: PopochiuInventoryItem, quantity: int = 0)
 ## transition has finished. Use [code]0[/code] to remove the full stack.
 ## Delegates to [method PopochiuIInventory.remove_item].
 func remove_from_inventory(item: PopochiuInventoryItem, quantity: int = 0) -> void:
-	await PopochiuUtils.i.remove_item(item, quantity, self)
+	await PopochiuSingletons.i.remove_item(item, quantity, self)
 
 
 ## Returns [code]true[/code] if the item identified by [param item_name] is in this character's
 ## inventory. Equivalent to [method PopochiuIInventory.is_item_in_inventory] with this character.
 func has_inventory_item(item_name: String) -> bool:
-	return PopochiuUtils.i.is_item_in_inventory(item_name, self)
+	return PopochiuSingletons.i.is_item_in_inventory(item_name, self)
 
 
 ## Returns the [PopochiuInventoryItem] instance for [param item_name] from this character's
@@ -1442,17 +1442,17 @@ func get_item_quantity(item_name: String) -> int:
 ## Returns [code]true[/code] if this character's inventory has reached the limit configured in
 ## project settings.
 func is_inventory_full() -> bool:
-	return PopochiuUtils.i.is_full(self)
+	return PopochiuSingletons.i.is_full(self)
 
 
 ## Removes all items from this character's inventory triggering the full GUI lifecycle.
 func clear_inventory() -> void:
-	await PopochiuUtils.i.clean_inventory(self)
+	await PopochiuSingletons.i.clean_inventory(self)
 
 
 ## Removes all items from this character's inventory without triggering GUI lifecycle.
 func clear_inventory_bg() -> void:
-	PopochiuUtils.i.clean_inventory_bg(self)
+	PopochiuSingletons.i.clean_inventory_bg(self)
 
 
 #endregion
@@ -1467,7 +1467,7 @@ func set_clickable(value: bool) -> void:
 
 func set_walk_speed(value: float) -> void:
 	if value <= 0.0:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"walk_speed must be greater than 0. The value %s is invalid. Clamping to 1.0." % value
 		)
 		walk_speed = 1.0
@@ -1477,7 +1477,7 @@ func set_walk_speed(value: float) -> void:
 
 func set_walk_speed_override(value: float) -> void:
 	if value < 0.0:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"walk_speed_override cannot be negative. Clamping to 0.0 (override inactive)."
 		)
 		walk_speed_override = 0.0
@@ -1578,7 +1578,7 @@ func get_is_animating() -> bool:
 
 ## Getter function. Returns whether the character is both visible and belongs to the currently active room
 func get_is_visible_in_room() -> bool:
-	return visible and room != null and room == PopochiuUtils.r.current
+	return visible and room != null and room == PopochiuSingletons.r.current
 
 
 # Getter function. Returns the name of the currently playing animation
@@ -1703,10 +1703,10 @@ func _resolve_character(character: Variant, fallback_script_name: String) -> Pop
 	if character is PopochiuCharacter:
 		return character
 	if character is String and not (character as String).is_empty():
-		return PopochiuUtils.c.get_character(character)
+		return PopochiuSingletons.c.get_character(character)
 	if not fallback_script_name.is_empty():
-		return PopochiuUtils.c.get_character(fallback_script_name)
-	return PopochiuUtils.c.player
+		return PopochiuSingletons.c.get_character(fallback_script_name)
+	return PopochiuSingletons.c.player
 
 
 # Validates an animation name and returns either the validated name or a fallback
@@ -1732,7 +1732,7 @@ func _update_input_pickable() -> void:
 func _should_ignore_player_clickable() -> bool:
 	if Engine.is_editor_hint():
 		return PopochiuProjectSettings.should_ignore_player_clickable()
-	return PopochiuUtils.e.settings.ignore_player_clickable
+	return PopochiuSingletons.e.settings.ignore_player_clickable
 
 
 func _warn_if_player_click_is_ignored() -> void:
@@ -1742,7 +1742,7 @@ func _warn_if_player_click_is_ignored() -> void:
 		return
 
 	# TODO: Migrate this one-off warning to PopochiuDiagnostics (#663).
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		("Character '%s' is the player character, so its 'clickable' flag is ignored. "
 		+ "Disable the '%s' project setting to make the player character clickable.")
 		% [script_name, PopochiuProjectSettings.IGNORE_PLAYER_CLICKABLE]
@@ -1768,7 +1768,7 @@ func _get_vo_cue(emotion := "") -> String:
 					v['not_played'] = range(v.variations.size())
 
 				var idx: int = (v['not_played'] as Array).pop_at(
-					PopochiuUtils.get_random_array_idx(v['not_played'])
+					PopochiuUtilsHelper.get_random_array_idx(v['not_played'])
 				)
 
 				cue_name = v.variations[idx].resource_name
@@ -1865,8 +1865,8 @@ func _update_position() -> void:
 	# Not guarding this with is_editor_hint() because we may still want to see animations
 	# while in the editor, in other contexts.
 	# See issue #403.
-	if is_instance_valid(PopochiuUtils.r.current):
-		PopochiuUtils.r.current.update_characters_position(self)
+	if is_instance_valid(PopochiuSingletons.r.current):
+		PopochiuSingletons.r.current.update_characters_position(self)
 
 
 # Flips sprites depending on user preferences: requires two boolean conditions
@@ -1961,9 +1961,9 @@ func _update_navigation_path(
 	character: PopochiuCharacter, start_position: Vector2, end_position: Vector2
 ) -> void:
 	# Get the current room
-	var current_room := PopochiuUtils.r.current
+	var current_room := PopochiuSingletons.r.current
 	if not current_room:
-		PopochiuUtils.print_error("No current room found for character navigation")
+		PopochiuLogHelper.print_error("No current room found for character navigation")
 		_clear_navigation_path.call_deferred()
 		return
 
@@ -1976,7 +1976,7 @@ func _update_navigation_path(
 	)
 
 	if _navigation_path.is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Character '%s' found no path to %s. Is a walkable area active and drawn?" %
 			[script_name, end_position]
 		)

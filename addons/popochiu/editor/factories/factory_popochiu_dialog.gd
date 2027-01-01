@@ -3,10 +3,10 @@ class_name PopochiuDialogFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.DIALOG
+	_type = PopochiuProject.Types.DIALOG
 	_type_label = "dialog"
 	_type_target = "dialogs"
-	_path_template = PopochiuResources.DIALOGS_PATH.path_join("%s/dialog_%s")
+	_path_template = PopochiuData.DIALOGS_PATH.path_join("%s/dialog_%s")
 
 
 #endregion

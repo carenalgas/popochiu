@@ -6,7 +6,7 @@ extends RefCounted
 
 #region Godot ######################################################################################
 func _init() -> void:
-	PopochiuUtils.e.register_command(-1, "", fallback)
+	PopochiuSingletons.e.register_command(-1, "", fallback)
 
 
 #endregion
@@ -20,7 +20,7 @@ static func get_script_name() -> String:
 
 ## Called by [Popochiu] when a command doesn't have an associated [Callable].
 func fallback() -> void:
-	PopochiuUtils.print_normal("[rainbow]The default Popochiu command fallback[/rainbow]")
+	PopochiuLogHelper.print_normal("[rainbow]The default Popochiu command fallback[/rainbow]")
 
 
 #endregion

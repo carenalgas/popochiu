@@ -77,11 +77,11 @@ func is_migration_needed() -> bool:
 ## [DoMigration].
 static func run_migration(migration: PopochiuMigration, version: int) -> bool:
 	if not await migration.do_migration():
-		PopochiuUtils.print_error("Migration %d failed" % version)
+		PopochiuLogHelper.print_error("Migration %d failed" % version)
 		return false
 	else:
 		PopochiuMigrationHelper.update_user_migration_version(version)
-		PopochiuUtils.print_normal("Migration %d completed" % version)
+		PopochiuLogHelper.print_normal("Migration %d completed" % version)
 		return true
 
 
@@ -91,7 +91,7 @@ func do_migration() -> bool:
 	if not can_do_migration():
 		return false
 	
-	PopochiuUtils.print_normal("Performing Migration %s: %s" % [
+	PopochiuLogHelper.print_normal("Performing Migration %s: %s" % [
 		str(get("VERSION")), get("DESCRIPTION")
 	])
 	

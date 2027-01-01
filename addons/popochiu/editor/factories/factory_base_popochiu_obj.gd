@@ -73,7 +73,7 @@ func _setup_name(obj_name: String) -> void:
 func _create_obj_folder() -> int:
 	# TODO: Remove created files if the creation process failed.
 	if  DirAccess.make_dir_recursive_absolute(_path_base.get_base_dir()) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not create %s directory: %s" %
 			[_path_base.get_base_dir(), _pascal_name]
 		)
@@ -87,7 +87,7 @@ func _copy_script_template() -> int:
 	).duplicate()
 
 	if ResourceSaver.save(script, _path_script) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not create %s script: %s" %
 			[_type_label, _path_script]
 		)
@@ -101,7 +101,7 @@ func _create_script_from_template() -> int:
 	var script_template_file = FileAccess.open(BASE_SCRIPT_TEMPLATE % _type_label, FileAccess.READ)
 	
 	if script_template_file == null:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not read script template from %s" %
 			[BASE_SCRIPT_TEMPLATE % _type_label]
 		)
@@ -110,13 +110,13 @@ func _create_script_from_template() -> int:
 	var new_code: String = script_template_file.get_as_text()
 	script_template_file.close()
 
-	new_code = new_code.replace("PopochiuUtils.e", "E")
+	new_code = new_code.replace("PopochiuSingletons.e", "E")
 
 	_script = load(EMPTY_SCRIPT).duplicate()
 	_script.source_code = new_code
 
 	if ResourceSaver.save(_script, _path_script) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not create %s script: %s" %
 			[_type_label, _path_script]
 		)
@@ -129,7 +129,7 @@ func _save_obj_scene(obj: Node) -> int:
 	var packed_scene: PackedScene = PackedScene.new()
 	packed_scene.pack(obj)
 	if ResourceSaver.save(packed_scene, _path_scene) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not create %s: %s" %
 			[_type_label, _path_script]
 		)
@@ -143,7 +143,7 @@ func _save_obj_scene(obj: Node) -> int:
 
 func _save_obj_resource(obj: Resource) -> int:
 	if ResourceSaver.save(obj, _path_resource) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not create %s: %s" %
 			[_type_label, _pascal_name]
 		)
@@ -176,12 +176,12 @@ func _add_resource_to_popochiu() -> void:
 	var object_path: String = _path_scene
 	if _resource != null:
 		object_path = _path_resource
-	if PopochiuResources.set_data_value(
+	if PopochiuData.set_data_value(
 		_type_target,
 		_pascal_name,
 		object_path
 	) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Could not add the created %s to Popochiu: %s" %
 			[_type_label, _pascal_name]
 		)
@@ -190,13 +190,13 @@ func _add_resource_to_popochiu() -> void:
 	# Add the object to the proper singleton
 	# NOTE: We could improve this by ONLY updating the autoloads for the specific type of the created
 	# object (instead of trying to update everything each time)
-	PopochiuResources.update_autoloads(true)
+	PopochiuEditorServices.project.update_autoloads(true)
 
 	# Register the script for translation template generation
 	_register_in_pot_files()
 
 	# Update the related list in the dock
-	PopochiuSignalBus.instance.main_object_added.emit(_type, _pascal_name)
+	PopochiuEditorServices.signal_bus.main_object_added.emit(_type, _pascal_name)
 
 
 func _register_in_pot_files() -> void:

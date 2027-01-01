@@ -80,17 +80,17 @@ func show_inline_dialog(options: Array) -> PopochiuDialogOption:
 	active = true
 	
 	if current_dialog:
-		PopochiuUtils.d.option_selected.disconnect(current_dialog._on_option_selected)
+		PopochiuSingletons.d.option_selected.disconnect(current_dialog._on_option_selected)
 	
 	inline_dialog_requested.emit(options)
 	
 	var pdo: PopochiuDialogOption = await option_selected
 	
 	if current_dialog:
-		PopochiuUtils.d.option_selected.connect(current_dialog._on_option_selected)
+		PopochiuSingletons.d.option_selected.connect(current_dialog._on_option_selected)
 	else:
 		active = false
-		PopochiuUtils.g.unblock()
+		PopochiuSingletons.g.unblock()
 	
 	return pdo
 
@@ -102,7 +102,7 @@ func finish_dialog() -> void:
 
 ## Makes the Player-controlled Character (PC) speak the text of [member selected_option].
 func say_selected() -> void:
-	await PopochiuUtils.c.player.say(selected_option.text)
+	await PopochiuSingletons.c.player.say(selected_option.text)
 
 
 ## Converts [param input_string] to gibberish while preserving bbcode tags. Returns the transformed [String].
@@ -142,10 +142,10 @@ func create_gibberish(input_string: String) -> String:
 ## Instantiates and returns the [PopochiuDialog] resource referenced by [param script_name] from
 ## project data. Logs an error and returns [code]null[/code] if not found.
 func get_instance(script_name: String) -> PopochiuDialog:
-	var tres_path: String = PopochiuResources.get_data_value("dialogs", script_name, "")
+	var tres_path: String = PopochiuData.get_data_value("dialogs", script_name, "")
 
 	if not tres_path:
-		PopochiuUtils.print_error("Dialog [b]%s[/b] doesn't exist in the project" % script_name)
+		PopochiuLogHelper.print_error("Dialog [b]%s[/b] doesn't exist in the project" % script_name)
 		return null
 
 	var d := load(tres_path)
@@ -159,14 +159,14 @@ func get_instance(script_name: String) -> PopochiuDialog:
 func build_snapshot() -> Dictionary:
 	var snapshot := {}
 
-	for key: String in PopochiuResources.get_section_keys("dialogs"):
-		var dialog_path: String = PopochiuResources.get_data_value("dialogs", key, "")
+	for key: String in PopochiuData.get_section_keys("dialogs"):
+		var dialog_path: String = PopochiuData.get_data_value("dialogs", key, "")
 		if dialog_path.is_empty():
 			continue
 
 		var dialog: PopochiuDialog = load(dialog_path)
 		if not is_instance_valid(dialog):
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Skipping dialog %s while saving: resource not found." % key
 			)
 			continue
@@ -208,13 +208,13 @@ func set_current_dialog(value: PopochiuDialog) -> void:
 #region Private ####################################################################################
 func _build_dialog_snapshot(dialog: PopochiuDialog) -> Dictionary:
 	var snapshot := {}
-	PopochiuResources.store_properties(snapshot, dialog)
+	PopochiuObjectState.store_properties(snapshot, dialog)
 	snapshot.options = {}
 
 	for option: PopochiuDialogOption in dialog.options:
 		snapshot.options[option.id] = {}
 		# Keep option identity and authored configuration out of snapshots.
-		PopochiuResources.store_properties(
+		PopochiuObjectState.store_properties(
 			snapshot.options[option.id],
 			option,
 			OPTION_IGNORE_PROPERTIES
@@ -224,16 +224,16 @@ func _build_dialog_snapshot(dialog: PopochiuDialog) -> Dictionary:
 
 
 func _apply_dialog_snapshot(id: String, loaded_state: Dictionary) -> void:
-	var dialog_path: String = PopochiuResources.get_data_value("dialogs", id, "")
+	var dialog_path: String = PopochiuData.get_data_value("dialogs", id, "")
 	if dialog_path.is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Skipping dialog %s while loading: no longer in project data." % id
 		)
 		return
 
 	var dialog: PopochiuDialog = load(dialog_path)
 	if not is_instance_valid(dialog):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Skipping dialog %s while loading: resource not found." % id
 		)
 		return
@@ -241,7 +241,7 @@ func _apply_dialog_snapshot(id: String, loaded_state: Dictionary) -> void:
 	for property_name: String in loaded_state:
 		if property_name == "custom_data" or property_name == "options":
 			continue
-		if not PopochiuResources.has_property(dialog, property_name):
+		if not PopochiuObjectState.has_property(dialog, property_name):
 			continue
 
 		var loaded_value: Variant = loaded_state[property_name]

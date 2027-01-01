@@ -11,19 +11,19 @@ const STEPS = [
 	"Update SaveAndLoadPopup."
 ]
 const ADDON_SIMPLE_CLICK_BAR_SCENE = (
-	PopochiuResources.GUI_TEMPLATES_FOLDER +
+	PopochiuData.GUI_TEMPLATES_FOLDER +
 	"simple_click/components/simple_click_bar/simple_click_bar.tscn"
 )
 const ADDON_SIMPLE_CLICK_POPUP_SCENE = (
-	PopochiuResources.GUI_TEMPLATES_FOLDER +
+	PopochiuData.GUI_TEMPLATES_FOLDER +
 	"simple_click/components/simple_click_settings_popup/simple_click_settings_popup.tscn"
 )
 const ADDON_SAVE_AND_LOAD_POPUP_SCENE = (
-	PopochiuResources.GUI_ADDON_FOLDER +
+	PopochiuData.GUI_ADDON_FOLDER +
 	"components/popups/save_and_load_popup/save_and_load_popup.tscn"
 )
 const ADDON_SAVE_AND_LOAD_POPUP_SCRIPT = (
-	PopochiuResources.GUI_ADDON_FOLDER +
+	PopochiuData.GUI_ADDON_FOLDER +
 	"components/popups/save_and_load_popup/save_and_load_popup.gd"
 )
 const GAME_SAVE_AND_LOAD_POPUP_SCRIPT = (
@@ -36,11 +36,11 @@ var _gui_scene: PopochiuGraphicInterface = null
 
 #region Virtual ####################################################################################
 func _is_migration_needed() -> bool:
-	if PopochiuResources.get_data_value("ui", "template", "") != "SimpleClick":
+	if PopochiuData.get_data_value("ui", "template", "") != "SimpleClick":
 		return false
 	
 	_gui_scene = (ResourceLoader.load(
-		PopochiuResources.GUI_GAME_SCENE, "", ResourceLoader.CACHE_MODE_IGNORE
+		PopochiuData.GUI_GAME_SCENE, "", ResourceLoader.CACHE_MODE_IGNORE
 	) as PackedScene).instantiate()
 	
 	# If the GUI already has the SimpleClickBar component, then the migration is not needed
@@ -105,7 +105,7 @@ func _add_new_components() -> Completion:
 	_gui_scene.get_node("Popups").move_child(component_scene, 0)
 	
 	# Save the GUI scene with all the changes made by this and previous steps
-	PopochiuSceneHelper.pack_scene(_gui_scene, PopochiuResources.GUI_GAME_SCENE)
+	PopochiuSceneHelper.pack_scene(_gui_scene, PopochiuData.GUI_GAME_SCENE)
 	return Completion.DONE
 
 

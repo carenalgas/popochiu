@@ -47,25 +47,25 @@ var _wavs_to_reimport := []
 var _unassigned_group: TreeItem
 
 var _groups := {
-	PopochiuResources.AudioTypes.MUSIC: {
+	PopochiuProject.AudioTypes.MUSIC: {
 		array = "mx_cues",
 		group = null,
 		icon = preload("res://addons/popochiu/icons/music.svg"),
 		title = "Music",
 	},
-	PopochiuResources.AudioTypes.SOUND_EFFECT: {
+	PopochiuProject.AudioTypes.SOUND_EFFECT: {
 		array = "sfx_cues",
 		group = null,
 		icon = preload("res://addons/popochiu/icons/sfx.svg"),
 		title = "Sound effects",
 	},
-	PopochiuResources.AudioTypes.VOICE: {
+	PopochiuProject.AudioTypes.VOICE: {
 		array = "vo_cues",
 		group = null,
 		icon = preload("res://addons/popochiu/icons/voice.svg"),
 		title = "Voices",
 	},
-	PopochiuResources.AudioTypes.UI: {
+	PopochiuProject.AudioTypes.UI: {
 		array = "ui_cues",
 		group = null,
 		icon = preload("res://addons/popochiu/icons/ui.svg"),
@@ -96,7 +96,7 @@ func _ready() -> void:
 	_btn_scan_files.pressed.connect(search_audio_files)
 	
 	# Connect to helpers' signals
-	PopochiuSignalBus.instance.audio_cues_deleted.connect(delete_rows)
+	PopochiuEditorServices.signal_bus.audio_cues_deleted.connect(delete_rows)
 	
 	# Connect to Editor signals. Wired once here so re-filling the tab after the Setup window
 	# closes does not try to connect the signal again.
@@ -225,15 +225,15 @@ func _on_menu_item_selected(item: TreeItem, id: int) -> void:
 		MenuOptions.DELETE:
 			_remove_audio(item)
 		MenuOptions.ADD_TO_MUSIC:
-			_create_audio_cue(PopochiuResources.AudioTypes.MUSIC, item.get_metadata(COL_TEXT).path, item)
+			_create_audio_cue(PopochiuProject.AudioTypes.MUSIC, item.get_metadata(COL_TEXT).path, item)
 		MenuOptions.ADD_TO_SFX:
 			_create_audio_cue(
-				PopochiuResources.AudioTypes.SOUND_EFFECT, item.get_metadata(COL_TEXT).path, item
+				PopochiuProject.AudioTypes.SOUND_EFFECT, item.get_metadata(COL_TEXT).path, item
 			)
 		MenuOptions.ADD_TO_VOICE:
-			_create_audio_cue(PopochiuResources.AudioTypes.VOICE, item.get_metadata(COL_TEXT).path, item)
+			_create_audio_cue(PopochiuProject.AudioTypes.VOICE, item.get_metadata(COL_TEXT).path, item)
 		MenuOptions.ADD_TO_UI:
-			_create_audio_cue(PopochiuResources.AudioTypes.UI, item.get_metadata(COL_TEXT).path, item)
+			_create_audio_cue(PopochiuProject.AudioTypes.UI, item.get_metadata(COL_TEXT).path, item)
 
 
 func _on_stream_finished() -> void:
@@ -247,7 +247,7 @@ func _on_stream_finished() -> void:
 func _delete_rows_without_audio_cue() -> void:
 	for key: int in _groups:
 		var group: String = _groups[key].array
-		var group_data: Array = PopochiuResources.get_data_value("audio", group, [])
+		var group_data: Array = PopochiuData.get_data_value("audio", group, [])
 		
 		if group_data.is_empty():
 			continue
@@ -265,18 +265,18 @@ func _delete_rows_without_audio_cue() -> void:
 					remove_item(item)
 				
 				# Fix #59 : remove the AudioCue from the A singleton
-				PopochiuResources.remove_audio_autoload(group, audio_cue_name, resource_path)
+				PopochiuEditorServices.project.remove_audio_autoload(group, audio_cue_name, resource_path)
 				return false
 		)
 		
 		if group_data.is_empty():
-			PopochiuResources.erase_data_value("audio", group)
+			PopochiuData.erase_data_value("audio", group)
 		else:
 			group_data.sort_custom(
 				func (a: String, b: String) -> bool:
-					return PopochiuUtils.sort_by_file_name(a, b)
+					return PopochiuUtilsHelper.sort_by_file_name(a, b)
 			)
-			PopochiuResources.set_data_value("audio", group, group_data)
+			PopochiuData.set_data_value("audio", group, group_data)
 	
 	await get_tree().process_frame
 	
@@ -294,7 +294,7 @@ func _put_audio_cues_in_group() -> void:
 	# Put already loaded (in popochiu_data.cfg) PopochiuAudioCues into their corresponding group
 	for key: int in _groups:
 		var group_dic: Dictionary = _groups[key]
-		var group_data: Array = PopochiuResources.get_data_value("audio", group_dic.array, [])
+		var group_data: Array = PopochiuData.get_data_value("audio", group_dic.array, [])
 		
 		if group_data.is_empty():
 			continue
@@ -381,7 +381,7 @@ func _read_files(dir: EditorFileSystemDirectory) -> void:
 		# a group
 		var target := _get_audio_type_for_file(dir.get_file_path(idx))
 		
-		if target != PopochiuResources.AudioTypes.NONE:
+		if target != PopochiuProject.AudioTypes.NONE:
 			_audio_cues_to_create.append([target, dir.get_file_path(idx)])
 		else:
 			# Put the file in the Unassigned group so devs can manually choose the group to which
@@ -389,22 +389,22 @@ func _read_files(dir: EditorFileSystemDirectory) -> void:
 			_create_audio_file_item(dir.get_file_path(idx))
 
 
-# Returns the [enum PopochiuResources.AudioTypes] that matches the file's prefix, or
-# [constant PopochiuResources.AudioTypes.NONE] if no prefix matches.
+# Returns the [enum PopochiuProject.AudioTypes] that matches the file's prefix, or
+# [constant PopochiuProject.AudioTypes.NONE] if no prefix matches.
 func _get_audio_type_for_file(file_path: String) -> int:
 	var file_name := file_path.get_file()
 	var prefix := file_name.get_slice(PopochiuProjectSettings.get_prefix_character(), 0)
 	
 	if prefix in PopochiuProjectSettings.get_music_prefixes():
-		return PopochiuResources.AudioTypes.MUSIC
+		return PopochiuProject.AudioTypes.MUSIC
 	elif prefix in PopochiuProjectSettings.get_sound_effect_prefixes():
-		return PopochiuResources.AudioTypes.SOUND_EFFECT
+		return PopochiuProject.AudioTypes.SOUND_EFFECT
 	elif prefix in PopochiuProjectSettings.get_voice_prefixes():
-		return PopochiuResources.AudioTypes.VOICE
+		return PopochiuProject.AudioTypes.VOICE
 	elif prefix in PopochiuProjectSettings.get_ui_prefixes():
-		return PopochiuResources.AudioTypes.UI
+		return PopochiuProject.AudioTypes.UI
 	
-	return PopochiuResources.AudioTypes.NONE
+	return PopochiuProject.AudioTypes.NONE
 
 
 func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> void:
@@ -423,7 +423,7 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 	# Create the AudioCue and save it in the file system
 	var ac: AudioCue
 	match type:
-		PopochiuResources.AudioTypes.MUSIC:
+		PopochiuProject.AudioTypes.MUSIC:
 			ac = AudioCueMusic.new()
 			ac.loop = true
 		_:
@@ -432,7 +432,7 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 	ac.audio = stream
 	# The resource name becomes the variable name in the A autoload script, so it has to
 	# be a valid identifier even when the developers name the audio files freely (#539)
-	ac.resource_name = PopochiuResources.get_valid_identifier(cue_name)
+	ac.resource_name = PopochiuEditorServices.project.get_valid_identifier(cue_name)
 	var error: int = ResourceSaver.save(ac, "%s/%s" % [path.get_base_dir(), cue_file_name])
 	assert(error == OK, "[Popochiu] Couldn't create PopochiuAudioCue: %s" % cue_file_name)
 	
@@ -440,24 +440,24 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 	var target := ""
 	
 	match type:
-		PopochiuResources.AudioTypes.MUSIC:
+		PopochiuProject.AudioTypes.MUSIC:
 			target = "mx_cues"
-		PopochiuResources.AudioTypes.SOUND_EFFECT:
+		PopochiuProject.AudioTypes.SOUND_EFFECT:
 			target = "sfx_cues"
-		PopochiuResources.AudioTypes.VOICE:
+		PopochiuProject.AudioTypes.VOICE:
 			target = "vo_cues"
-		PopochiuResources.AudioTypes.UI:
+		PopochiuProject.AudioTypes.UI:
 			target = "ui_cues"
 	
-	var target_data: Array = PopochiuResources.get_data_value("audio", target, [])
+	var target_data: Array = PopochiuData.get_data_value("audio", target, [])
 	
 	if not target_data.has(res.resource_path):
 		target_data.append(res.resource_path)
 		target_data.sort_custom(
 			func (a: String, b: String) -> bool:
-				return PopochiuUtils.sort_by_file_name(a, b)
+				return PopochiuUtilsHelper.sort_by_file_name(a, b)
 		)
-		PopochiuResources.set_data_value("audio", target, target_data)
+		PopochiuData.set_data_value("audio", target, target_data)
 	else:
 		await PopochiuEditorUIHelper.frame_processed()
 		return
@@ -465,7 +465,7 @@ func _create_audio_cue(type: int, path: String, audio_item: TreeItem = null) -> 
 	await PopochiuEditorUIHelper.secs_passed(0.1)
 	
 	# Add the AudioCue to the A singleton
-	PopochiuResources.update_autoloads(true)
+	PopochiuEditorServices.project.update_autoloads(true)
 	
 	# Check if the AudioCue was created when assigning the audio file from the "Not assigned" group
 	if is_instance_valid(audio_item):
@@ -565,21 +565,21 @@ func _remove_from_popochiu(item: TreeItem) -> void:
 	var cue_group: String = data.cue_group
 	
 	# Remove the AudioCue from popochiu_data.cfg
-	var group_data: Array = PopochiuResources.get_data_value("audio", cue_group, [])
+	var group_data: Array = PopochiuData.get_data_value("audio", cue_group, [])
 	if group_data:
 		group_data.erase(audio_cue.resource_path)
 		
 		if group_data.is_empty():
-			PopochiuResources.erase_data_value("audio", cue_group)
+			PopochiuData.erase_data_value("audio", cue_group)
 		else:
 			group_data.sort_custom(
 				func (a: String, b: String) -> bool:
-					return PopochiuUtils.sort_by_file_name(a, b)
+					return PopochiuUtilsHelper.sort_by_file_name(a, b)
 			)
-			PopochiuResources.set_data_value("audio", cue_group, group_data)
+			PopochiuData.set_data_value("audio", cue_group, group_data)
 	
 	# Remove the AudioCue from the A singleton
-	PopochiuResources.remove_audio_autoload(
+	PopochiuEditorServices.project.remove_audio_autoload(
 		cue_group, item.get_text(COL_TEXT), audio_cue.resource_path
 	)
 	
@@ -594,7 +594,7 @@ func _remove_from_popochiu(item: TreeItem) -> void:
 		# prefix (e.g. sfx_ -> Sound effects), or put it in Unassigned if it has no recognized
 		# prefix. This mirrors what a project rescan would do.
 		var target := _get_audio_type_for_file(audio_cue.audio.resource_path)
-		if target != PopochiuResources.AudioTypes.NONE:
+		if target != PopochiuProject.AudioTypes.NONE:
 			_create_audio_cue(target, audio_cue.audio.resource_path)
 		else:
 			_create_audio_file_item(audio_cue.audio.resource_path)
@@ -608,14 +608,14 @@ func _delete_audio_cue_files(item: TreeItem) -> void:
 	# Delete the .tres file from the file system
 	var err: int = DirAccess.remove_absolute(path)
 	if err != OK:
-		PopochiuUtils.print_error("Couldn't delete audio cue %s (err_code: %d)" % [path, err])
+		PopochiuLogHelper.print_error("Couldn't delete audio cue %s (err_code: %d)" % [path, err])
 		return
 	
 	# Delete the audio file linked to the cue
 	var audio_file_path := audio_cue.audio.resource_path
 	err = DirAccess.remove_absolute(audio_file_path)
 	if err != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Couldn't delete audio file %s (err_code: %d)" % [audio_file_path, err]
 		)
 		return
@@ -635,7 +635,7 @@ func _delete_audio_file(item: TreeItem) -> void:
 	# Delete the audio file from the file system
 	var err: int = DirAccess.remove_absolute(path)
 	if err != OK:
-		PopochiuUtils.print_error("Couldn't delete audio file %s (err_code: %d)" % [path, err])
+		PopochiuLogHelper.print_error("Couldn't delete audio file %s (err_code: %d)" % [path, err])
 		return
 	
 	# Do this so Godot removes the .import file of the audio file
@@ -659,9 +659,9 @@ func _reimport_wavs() -> void:
 	
 	for stream_dic: Dictionary in streams_to_reimport:
 		var stream: AudioStreamWAV = stream_dic.stream
-		var type: PopochiuResources.AudioTypes = stream_dic.type
+		var type: PopochiuProject.AudioTypes = stream_dic.type
 		stream.loop_mode = (
-			AudioStreamWAV.LOOP_FORWARD if type == PopochiuResources.AudioTypes.MUSIC
+			AudioStreamWAV.LOOP_FORWARD if type == PopochiuProject.AudioTypes.MUSIC
 			else AudioStreamWAV.LOOP_DISABLED
 		)
 	
@@ -672,7 +672,7 @@ func _change_wav_loop_mode(audio_stream: AudioStreamWAV) -> bool:
 	var import_path := audio_stream.resource_path + ".import"
 	
 	if not FileAccess.file_exists(import_path):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"[b]%s[/b]" % audio_stream.resource_name \
 			+ " does not have the correct metadata to loop, please reimport the file" \
 			+ " by setting its Loop Mode to Forward."
@@ -682,7 +682,7 @@ func _change_wav_loop_mode(audio_stream: AudioStreamWAV) -> bool:
 	var config := ConfigFile.new()
 	var err := config.load(import_path)
 	if err != OK:
-		PopochiuUtils.print_error("Couldn't open %s to change its Loop mode." % audio_stream)
+		PopochiuLogHelper.print_error("Couldn't open %s to change its Loop mode." % audio_stream)
 		return false
 	
 	if config.get_value("params", "edit/loop_mode", 0) != 0:

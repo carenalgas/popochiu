@@ -268,8 +268,8 @@ func on_double_click() -> void:
 
 	# Single clicks clear the target when their command ends. Do the same here, or the stale
 	# target would block every later click on this object (#624).
-	if PopochiuUtils.e.clicked == self:
-		PopochiuUtils.e.clicked = null
+	if PopochiuSingletons.e.clicked == self:
+		PopochiuSingletons.e.clicked = null
 
 
 ## Called by the engine when the object is right clicked.
@@ -287,7 +287,7 @@ func on_middle_click() -> void:
 func on_item_used(item: PopochiuInventoryItem) -> void:
 	await _on_item_used(item)
 	# after item has been used return to normal state
-	PopochiuUtils.i.active = null
+	PopochiuSingletons.i.active = null
 
 
 ## Triggers the proper GUI command for the clicked mouse button identified with [param button_idx],
@@ -296,7 +296,7 @@ func on_item_used(item: PopochiuInventoryItem) -> void:
 ## This is a plumbing method called by the engine when the object is clicked,
 ## and it's not intended for game scripts. Use it only if you know what you're doing.
 func handle_command(button_idx: int) -> void:
-	var command: String = PopochiuUtils.e.get_current_command_name().to_snake_case()
+	var command: String = PopochiuSingletons.e.get_current_command_name().to_snake_case()
 	var prefix := "on_%s"
 	var suffix := "click"
 
@@ -312,7 +312,7 @@ func handle_command(button_idx: int) -> void:
 		if has_method(prefix % command_method):
 			suffix = command_method
 
-	PopochiuUtils.e.add_history({
+	PopochiuSingletons.e.add_history({
 		action = suffix if command.is_empty() else command,
 		target = description
 	})
@@ -320,7 +320,7 @@ func handle_command(button_idx: int) -> void:
 	await call(prefix % suffix)
 
 	# Track command usage
-	_increment_command_count(PopochiuUtils.e.current_command)
+	_increment_command_count(PopochiuSingletons.e.current_command)
 
 
 ## Smoothly moves the clickable to [param pos] (absolute)in the current room.
@@ -432,7 +432,7 @@ func queue_teleport_to_prop(id: String, offset := Vector2.ZERO) -> Callable:
 ## Instantly teleports the clickable to the [PopochiuProp] with matching [param id].
 ## You can set an [param offset] relative to the target position.
 func teleport_to_prop(id: String, offset := Vector2.ZERO) -> void:
-	await _teleport_to_node(PopochiuUtils.r.current.get_prop(id), offset)
+	await _teleport_to_node(PopochiuSingletons.r.current.get_prop(id), offset)
 
 
 ## Instantly teleports the clickable to the [PopochiuHotspot] with matching [param id].
@@ -446,7 +446,7 @@ func queue_teleport_to_hotspot(id: String, offset := Vector2.ZERO) -> Callable:
 ## Instantly teleports the clickable to the [PopochiuHotspot] with matching [param id].
 ## You can set an [param offset] relative to the target position.
 func teleport_to_hotspot(id: String, offset := Vector2.ZERO) -> void:
-	await _teleport_to_node(PopochiuUtils.r.current.get_hotspot(id), offset)
+	await _teleport_to_node(PopochiuSingletons.r.current.get_hotspot(id), offset)
 
 
 ## Instantly teleports the clickable to the [Marker2D] with matching [param id].
@@ -460,7 +460,7 @@ func queue_teleport_to_marker(id: String, offset := Vector2.ZERO) -> Callable:
 ## Instantly teleports the clickable to the [Marker2D] with matching [param id].
 ## You can set an [param offset] relative to the target position.
 func teleport_to_marker(id: String, offset := Vector2.ZERO) -> void:
-	await _teleport_to_node(PopochiuUtils.r.current.get_marker(id), offset)
+	await _teleport_to_node(PopochiuSingletons.r.current.get_marker(id), offset)
 
 
 ## Returns [code]true[/code] if the [param command] has ever been invoked on this object.
@@ -507,39 +507,39 @@ func _increment_command_count(command_id: int) -> void:
 
 
 func _on_mouse_entered() -> void:
-	if PopochiuUtils.e.hovered and is_instance_valid(PopochiuUtils.e.hovered) and (
-		PopochiuUtils.e.hovered.get_parent() == self
-		or get_index() < PopochiuUtils.e.hovered.get_index()
+	if PopochiuSingletons.e.hovered and is_instance_valid(PopochiuSingletons.e.hovered) and (
+		PopochiuSingletons.e.hovered.get_parent() == self
+		or get_index() < PopochiuSingletons.e.hovered.get_index()
 	):
-		PopochiuUtils.e.add_hovered(self, true)
+		PopochiuSingletons.e.add_hovered(self, true)
 		return
 
-	PopochiuUtils.e.add_hovered(self)
+	PopochiuSingletons.e.add_hovered(self)
 
-	PopochiuUtils.g.mouse_entered_clickable.emit(self)
+	PopochiuSingletons.g.mouse_entered_clickable.emit(self)
 
 
 func _on_mouse_exited() -> void:
 	last_click_button = -1
 
-	if PopochiuUtils.e.remove_hovered(self):
-		PopochiuUtils.g.mouse_exited_clickable.emit(self)
+	if PopochiuSingletons.e.remove_hovered(self):
+		PopochiuSingletons.g.mouse_exited_clickable.emit(self)
 
 
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
-	if PopochiuUtils.g.is_blocked or not PopochiuUtils.e.hovered or PopochiuUtils.e.hovered != self:
+	if PopochiuSingletons.g.is_blocked or not PopochiuSingletons.e.hovered or PopochiuSingletons.e.hovered != self:
 		return
 
 	if _is_double_click(event):
 		# The OS can report a double click after the single click was committed if its window is
 		# longer than the project setting (#622). While the single command runs, the target is
 		# this object, so drop the late double instead of running both handlers.
-		if PopochiuUtils.e.clicked == self:
+		if PopochiuSingletons.e.clicked == self:
 			_has_double_click = false
 			return
 
 		times_double_clicked += 1
-		PopochiuUtils.e.clicked = self
+		PopochiuSingletons.e.clicked = self
 		on_double_click()
 
 		return
@@ -548,10 +548,10 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 
 	# A click on an object while its command is still running would start a second, concurrent
 	# command (#624). The target is set to this object for the whole command.
-	if PopochiuUtils.e.clicked == self:
+	if PopochiuSingletons.e.clicked == self:
 		return
 
-	var event_index := PopochiuUtils.get_click_button_index(event)
+	var event_index := PopochiuInputHelper.get_click_button_index(event)
 
 	# Record the button even for clicks that end up ignored, so game code can still tell which
 	# event was the last one on this object.
@@ -560,18 +560,18 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 	# Active inventory items are used with left clicks only. Ignore right and middle clicks before
 	# setting the target, or it stays set and the running-command guard ignores later clicks on
 	# this object.
-	if event_index != MOUSE_BUTTON_LEFT and PopochiuUtils.i.active:
+	if event_index != MOUSE_BUTTON_LEFT and PopochiuSingletons.i.active:
 		get_viewport().set_input_as_handled()
 		return
 
-	PopochiuUtils.e.clicked = self
+	PopochiuSingletons.e.clicked = self
 
 	get_viewport().set_input_as_handled()
 
 	match event_index:
 		MOUSE_BUTTON_LEFT:
-			if PopochiuUtils.i.active:
-				await on_item_used(PopochiuUtils.i.active)
+			if PopochiuSingletons.i.active:
+				await on_item_used(PopochiuSingletons.i.active)
 			else:
 				await handle_command(event_index)
 				times_clicked += 1
@@ -585,8 +585,8 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 
 	# Only release the target if it still points here. Another object may have been clicked
 	# while this command was running.
-	if PopochiuUtils.e.clicked == self:
-		PopochiuUtils.e.clicked = null
+	if PopochiuSingletons.e.clicked == self:
+		PopochiuSingletons.e.clicked = null
 
 
 # Instantly move the clickable to the node position
@@ -632,7 +632,7 @@ func _update_input_pickable() -> void:
 # slow double click arrives after the single click was committed: #622 drops it only while the single
 # command is still running.
 #
-# This delay cannot live in PopochiuUtils. Its click predicates are synchronous and are used by
+# This delay cannot live in PopochiuInputHelper. Its click predicates are synchronous and are used by
 # dialog text, popups, GUI templates, inventory items, and room ground clicks, all of which must
 # react immediately. Only object clicks pay the delay. See #198 for the original implementation,
 # #512/#528 for the refactor that left the stale "duplicated functions" note, and #622/#624 for
@@ -640,9 +640,9 @@ func _update_input_pickable() -> void:
 
 # Checks if [param event] is an [InputEventMouseButton] event that is not a double click.
 func _is_click(event: InputEvent) -> bool:
-	if PopochiuUtils.is_click(event) and not PopochiuUtils.is_double_click(event):
+	if PopochiuInputHelper.is_click(event) and not PopochiuInputHelper.is_double_click(event):
 		# Wait to let a potential double-click event arrive and set _has_double_click first.
-		await PopochiuUtils.e.wait(_get_double_click_delay())
+		await PopochiuSingletons.e.wait(_get_double_click_delay())
 
 		if not _has_double_click:
 			return true
@@ -660,7 +660,7 @@ func _is_click_pressed(event: InputEvent) -> bool:
 
 # Checks if [param event] is a double click event.
 func _is_double_click(event: InputEvent) -> bool:
-	if PopochiuUtils.is_double_click(event):
+	if PopochiuInputHelper.is_double_click(event):
 		_has_double_click = true
 		return true
 
@@ -670,13 +670,13 @@ func _is_double_click(event: InputEvent) -> bool:
 # Resets the double click state; the delay ensures the single-click path has already bailed out
 # before the flag is cleared for the next interaction.
 func _reset_double_click(double_click: bool = false) -> void:
-	await PopochiuUtils.e.wait(_get_double_click_delay())
+	await PopochiuSingletons.e.wait(_get_double_click_delay())
 	_has_double_click = double_click
 
 
 # Reads the delay on every use so a changed project setting applies without reloading scenes.
 func _get_double_click_delay() -> float:
-	return PopochiuUtils.e.settings.double_click_delay
+	return PopochiuSingletons.e.settings.double_click_delay
 
 
 #endregion

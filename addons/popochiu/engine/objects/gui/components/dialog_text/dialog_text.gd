@@ -39,25 +39,25 @@ func _ready() -> void:
 	set_meta(DFLT_POSITION, rich_text_label.position)
 	
 	modulate.a = 0.0
-	_secs_per_character = PopochiuUtils.e.text_speed
-	_x_limit = PopochiuUtils.e.width / (
-		PopochiuUtils.e.scale.x if PopochiuUtils.e.settings.scale_gui else 1.0
+	_secs_per_character = PopochiuSingletons.e.text_speed
+	_x_limit = PopochiuSingletons.e.width / (
+		PopochiuSingletons.e.scale.x if PopochiuSingletons.e.settings.scale_gui else 1.0
 	)
-	_y_limit = PopochiuUtils.e.height / (
-		PopochiuUtils.e.scale.y if PopochiuUtils.e.settings.scale_gui else 1.0
+	_y_limit = PopochiuSingletons.e.height / (
+		PopochiuSingletons.e.scale.y if PopochiuSingletons.e.settings.scale_gui else 1.0
 	)
 	
 	# Connect to singletons events
-	PopochiuUtils.e.text_speed_changed.connect(change_speed)
-	PopochiuUtils.c.character_spoke.connect(_show_dialogue)
-	PopochiuUtils.c.character_stopped_talking.connect(_on_character_stopped_talking)
+	PopochiuSingletons.e.text_speed_changed.connect(change_speed)
+	PopochiuSingletons.c.character_spoke.connect(_show_dialogue)
+	PopochiuSingletons.c.character_stopped_talking.connect(_on_character_stopped_talking)
 	
 	continue_icon.hide()
 
 
 func _input(event: InputEvent) -> void:
 	if (
-		not PopochiuUtils.get_click_button_index(event) in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
+		not PopochiuInputHelper.get_click_button_index(event) in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
 		or modulate.a == 0.0
 	):
 		return
@@ -78,7 +78,7 @@ func play_text(props: Dictionary) -> void:
 	_dialog_pos = props.position
 	
 	if PopochiuProjectSettings.should_talk_gibberish():
-		msg = PopochiuUtils.d.create_gibberish(msg)
+		msg = PopochiuSingletons.d.create_gibberish(msg)
 	
 	# Call the virtual method that modifies the size of the RichTextLabel in case the dialog style
 	# requires it.
@@ -143,11 +143,11 @@ func disappear() -> void:
 	
 	set_process_input(false)
 	text_show_finished.emit()
-	PopochiuUtils.g.dialog_line_finished.emit()
+	PopochiuSingletons.g.dialog_line_finished.emit()
 
 
 func change_speed() -> void:
-	_secs_per_character = PopochiuUtils.e.text_speed
+	_secs_per_character = PopochiuSingletons.e.text_speed
 
 
 #endregion
@@ -163,12 +163,12 @@ func _show_dialogue(chr: PopochiuCharacter, msg := "") -> void:
 	play_text({
 		text = msg,
 		color = chr.text_color,
-		position = PopochiuUtils.get_screen_coords_for(chr, chr.get_actual_dialog_pos()).floor() / (
-			PopochiuUtils.e.scale if PopochiuUtils.e.settings.scale_gui else Vector2.ONE
+		position = PopochiuUtilsHelper.get_screen_coords_for(chr, chr.get_actual_dialog_pos()).floor() / (
+			PopochiuSingletons.e.scale if PopochiuSingletons.e.settings.scale_gui else Vector2.ONE
 		),
 	})
 	
-	PopochiuUtils.g.dialog_line_started.emit()
+	PopochiuSingletons.g.dialog_line_started.emit()
 	
 	set_process_input(true)
 	text_show_started.emit()
@@ -240,9 +240,9 @@ func _wait_input() -> void:
 	if is_instance_valid(tween) and tween.finished.is_connected(_wait_input):
 		tween.finished.disconnect(_wait_input)
 	
-	if PopochiuUtils.e.auto_continue_after >= 0.0:
+	if PopochiuSingletons.e.auto_continue_after >= 0.0:
 		_auto_continue = true
-		await get_tree().create_timer(PopochiuUtils.e.auto_continue_after + 0.2).timeout
+		await get_tree().create_timer(PopochiuSingletons.e.auto_continue_after + 0.2).timeout
 		
 		if _auto_continue:
 			_continue(true)
@@ -256,7 +256,7 @@ func _show_icon() -> void:
 	
 	continue_icon_tween = create_tween()
 	
-	if not PopochiuUtils.e.settings.auto_continue_text:
+	if not PopochiuSingletons.e.settings.auto_continue_text:
 		# For manual continuation: make the icon jump
 		continue_icon.value = 100.0
 		continue_icon_tween.tween_property(
@@ -295,7 +295,7 @@ func _notify_completion() -> void:
 
 
 func _continue(forced_continue := false) -> void:
-	if PopochiuUtils.e.settings.auto_continue_text or forced_continue:
+	if PopochiuSingletons.e.settings.auto_continue_text or forced_continue:
 		disappear()
 
 

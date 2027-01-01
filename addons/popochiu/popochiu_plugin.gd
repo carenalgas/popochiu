@@ -36,19 +36,19 @@ func _get_plugin_name():
 
 func _init():
 	if Engine.is_editor_hint():
-		_is_first_install = PopochiuResources.init_file_structure()
+		_is_first_install = PopochiuEditorServices.project.init_file_structure()
 	
 	# Load Popochiu singletons
-	add_autoload_singleton("Globals", PopochiuResources.GLOBALS_SNGL)
-	add_autoload_singleton("Cursor", PopochiuResources.CURSOR_SNGL)
-	add_autoload_singleton("E", PopochiuResources.POPOCHIU_SNGL)
-	add_autoload_singleton("R", PopochiuResources.R_SNGL)
-	add_autoload_singleton("C", PopochiuResources.C_SNGL)
-	add_autoload_singleton("I", PopochiuResources.I_SNGL)
-	add_autoload_singleton("D", PopochiuResources.D_SNGL)
-	add_autoload_singleton("A", PopochiuResources.A_SNGL)
-	add_autoload_singleton("G", PopochiuResources.IGRAPHIC_INTERFACE_SNGL)
-	add_autoload_singleton("T", PopochiuResources.ITRANSITION_LAYER_SNGL)
+	add_autoload_singleton("Globals", PopochiuProject.GLOBALS_SNGL)
+	add_autoload_singleton("Cursor", PopochiuProject.CURSOR_SNGL)
+	add_autoload_singleton("E", PopochiuProject.POPOCHIU_SNGL)
+	add_autoload_singleton("R", PopochiuProject.R_SNGL)
+	add_autoload_singleton("C", PopochiuProject.C_SNGL)
+	add_autoload_singleton("I", PopochiuProject.I_SNGL)
+	add_autoload_singleton("D", PopochiuProject.D_SNGL)
+	add_autoload_singleton("A", PopochiuProject.A_SNGL)
+	add_autoload_singleton("G", PopochiuProject.IGRAPHIC_INTERFACE_SNGL)
+	add_autoload_singleton("T", PopochiuProject.ITRANSITION_LAYER_SNGL)
 
 
 func _enter_tree() -> void:
@@ -87,7 +87,7 @@ func _enter_tree() -> void:
 	add_translation_parser_plugin(_translation_parser_plugin)
 	
 	# ---- Load the Popochiu dock and add it to the Editor -----------------------------------------
-	dock = load(PopochiuResources.MAIN_DOCK_PATH).instantiate()
+	dock = load(PopochiuProject.MAIN_DOCK_PATH).instantiate()
 	dock.focus_mode = Control.FOCUS_ALL
 	dock.ready.connect(_on_dock_ready)
 	
@@ -216,12 +216,12 @@ func _on_dock_ready() -> void:
 	else:
 		dock.check_open_scenes()
 	
-	PopochiuResources.create_auto_loads()
-	PopochiuResources.update_autoloads(true)
+	PopochiuEditorServices.project.create_auto_loads()
+	PopochiuEditorServices.project.update_autoloads(true)
 	_editor_file_system.scan_sources()
 	dock.fill_data()
 	
-	if not PopochiuResources.is_setup_done() or not PopochiuResources.is_gui_set():
+	if not PopochiuEditorServices.project.is_setup_done() or not PopochiuEditorServices.project.is_gui_set():
 		PopochiuEditorUIHelper.show_setup()
 	
 	if not EditorInterface.is_plugin_enabled("popochiu/editor/gizmos"):
@@ -236,11 +236,11 @@ func _on_dock_ready() -> void:
 
 
 func _on_scene_changed(scene_root: Node) -> void:
-	PopochiuSignalBus.instance.scene_changed.emit(scene_root)
+	PopochiuEditorServices.signal_bus.scene_changed.emit(scene_root)
 
 
 func _on_scene_closed(filepath: String) -> void:
-	PopochiuSignalBus.instance.scene_closed.emit(filepath)
+	PopochiuEditorServices.signal_bus.scene_closed.emit(filepath)
 
 
 # Connects to the script editor so opening or activating a script triggers a state check.
@@ -303,7 +303,7 @@ func _check_state_script(script: Script) -> void:
 		"Untyped variables are excluded from save/load in %s: %s. "
 		+ "If they hold game state, use ':=' or an explicit type."
 	) % [script_path, ", ".join(names)]
-	PopochiuUtils.print_warning(message)
+	PopochiuLogHelper.print_warning(message)
 
 
 #endregion

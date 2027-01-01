@@ -79,8 +79,8 @@ func _get_recognized_extensions() -> PackedStringArray:
 func _parse_file(path: String) -> Array[PackedStringArray]:
 	# EditorTranslationParserPlugin extends RefCounted, so there is no _ready() or scene-tree
 	# lifecycle to hook into. Using a constructor (_init) would run too early, before project
-	# settings and PopochiuResources are guaranteed to be available. Lazy initialization on the
-	# first _parse_file() call is therefore the safest point, at the cost of a ugly semaphore
+	# settings and PopochiuProjectSettings are guaranteed to be available. Lazy initialization on
+	# the first _parse_file() call is therefore the safest point, at the cost of a ugly semaphore
 	# variable.
 	if not _is_initialized:
 		_initialize()
@@ -145,14 +145,14 @@ func _is_in_scan_paths(path: String) -> bool:
 
 
 func _get_scan_paths() -> PackedStringArray:
-	var paths: PackedStringArray = [PopochiuResources.GAME_PATH]
+	var paths: PackedStringArray = [PopochiuData.GAME_PATH]
 
 	var extra := PopochiuProjectSettings.get_translation_extra_scan_paths()
 	if not extra.is_empty():
 		for p in extra:
 			var trimmed := p.strip_edges()
 			if not PopochiuEditorPathsHelper.is_valid_godot_path(trimmed):
-				PopochiuUtils.print_warning(
+				PopochiuLogHelper.print_warning(
 					"[i18n] \"%s\" is not a valid scan path!" % p
 				)
 				continue
@@ -190,7 +190,7 @@ func _append_extra_names(names: PackedStringArray, extra: String) -> void:
 	for n in extra.split(",", false):
 		var trimmed := n.strip_edges()
 		if not PopochiuEditorPathsHelper.is_valid_function_name(trimmed):
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"[i18n] Remove \"%s\" entry from Extra (Plural) Function Names in Project Settings."
 				% trimmed
 			)
@@ -385,7 +385,7 @@ func _extract_strings_from_resource(path: String) -> Array[PackedStringArray]:
 # Handles a blank line: if a modifier was pending, it can never apply. Warn and discard.
 func _handle_empty_line() -> void:
 	if _parse_pending_skip or not _parse_pending_comment.is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"[i18n] Modifier at %s:%d not applied, since followed by a blank line."
 			% [_parse_path, _parse_pending_modifier_line]
 		)
@@ -450,7 +450,7 @@ func _apply_inline_modifiers() -> void:
 # Called when no match was found on a code line: if modifiers were set, they will never apply.
 func _check_unused_modifiers() -> void:
 	if _parse_line_skip or not _parse_line_comment.is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"[i18n] Modifier not applied at %s:%d: "
 			% [_parse_path, _parse_idx + 1]
 			+ "no translatable string found on this line."
@@ -560,7 +560,7 @@ func _search_and_warn_non_literal(regex: RegEx, fix_hint: String) -> bool:
 	if not regex.search(_parse_line):
 		return false
 	if not _parse_line_skip:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"[i18n] Cannot extract non-literal string at "
 			+ "%s:%d: \"%s\". " % [_parse_path, _parse_idx + 1,
 				_parse_line_stripped.substr(0, 120)]
@@ -580,7 +580,7 @@ func _line_has_concatenation(match: RegExMatch) -> bool:
 	# concatenation operator, which cannot be extracted.
 	var after_match := _parse_line.substr(match.get_end()).strip_edges()
 	if after_match.begins_with("+"):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"[i18n] Cannot extract concatenated string at "
 			+ "%s:%d: \"%s\". " % [_parse_path, _parse_idx + 1,
 				_parse_line_stripped.substr(0, 120)]

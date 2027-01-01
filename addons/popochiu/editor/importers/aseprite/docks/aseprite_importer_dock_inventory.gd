@@ -87,7 +87,7 @@ func _on_import_pressed():
 	_importing = false
 
 	if typeof(result) == TYPE_INT and result != PopochiuResultCodes.SUCCESS:
-		PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
+		PopochiuLogHelper.print_error(PopochiuResultCodes.get_error_message(result))
 		_finish_import_message("Some errors occurred. Please check output panel.", "Warning!")
 	else:
 		_finish_import_message(
@@ -122,7 +122,7 @@ func _create_inventory_item(name: String) -> PopochiuInventoryItem:
 ## Returns the loaded inventory item scene or null if it doesn't exist.
 func _get_existing_inventory_item(item_name: String) -> PopochiuInventoryItem:
 	# The inventory_items data section is keyed by the PascalCase script_name.
-	var scene_path: String = PopochiuResources.get_object_scene_path(
+	var scene_path: String = PopochiuData.get_object_scene_path(
 		"inventory_items", item_name
 	)
 	if scene_path.is_empty():
@@ -143,7 +143,7 @@ func _save_inventory_item(item: PopochiuInventoryItem) -> int:
 	var packed_scene: PackedScene = PackedScene.new()
 	packed_scene.pack(item)
 	if ResourceSaver.save(packed_scene, item.scene_file_path) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Couldn't save animations for inventory item %s at %s" %
 			[item.name, item.scene_file_path]
 		)
@@ -157,12 +157,12 @@ func _get_scene_path_for_tag(tag_name: String) -> String:
 
 	# For inventory items, the config stores the scene path directly.
 	var item_name: String = tag_name.to_pascal_case()
-	var scene_path: String = PopochiuResources.get_object_scene_path(
+	var scene_path: String = PopochiuData.get_object_scene_path(
 		"inventory_items", item_name
 	)
 
 	if scene_path.is_empty():
-		PopochiuUtils.print_warning("No inventory item scene found for '%s'" % item_name)
+		PopochiuLogHelper.print_warning("No inventory item scene found for '%s'" % item_name)
 		return ""
 
 	return scene_path
@@ -177,7 +177,7 @@ func _select_animation(tag_name: String) -> void:
 	var item_name: String = tag_name.to_pascal_case()
 	var scene_path: String = _get_scene_path_for_tag(tag_name)
 	if scene_path.is_empty():
-		PopochiuUtils.print_warning("No scene path found for inventory item '%s'" % item_name)
+		PopochiuLogHelper.print_warning("No scene path found for inventory item '%s'" % item_name)
 		return
 
 	EditorInterface.open_scene_from_path(scene_path)
@@ -188,7 +188,7 @@ func _select_animation(tag_name: String) -> void:
 	# Get the current scene root (should be the inventory item now)
 	var item_scene_root: Node = EditorInterface.get_edited_scene_root()
 	if not is_instance_valid(item_scene_root):
-		PopochiuUtils.print_warning("Failed to get edited scene root for inventory item '%s'" % item_name)
+		PopochiuLogHelper.print_warning("Failed to get edited scene root for inventory item '%s'" % item_name)
 		return
 
 	# Find the AnimationPlayer in the inventory item scene
@@ -201,19 +201,19 @@ func _delete_animation_for_tag(tag_name: String) -> void:
 	var item_name: String = tag_name.to_pascal_case()
 	var scene_path: String = _get_scene_path_for_tag(tag_name)
 	if scene_path.is_empty():
-		PopochiuUtils.print_warning("No scene path found for inventory item '%s'" % item_name)
+		PopochiuLogHelper.print_warning("No scene path found for inventory item '%s'" % item_name)
 		return
 
 	# Load the scene without opening it in the editor
 	var packed_scene: PackedScene = load(scene_path)
 	if not packed_scene:
-		PopochiuUtils.print_warning("Failed to load scene for inventory item '%s'" % item_name)
+		PopochiuLogHelper.print_warning("Failed to load scene for inventory item '%s'" % item_name)
 		return
 
 	# Instance the scene to work with it in memory
 	var item_scene_root: Node = packed_scene.instantiate()
 	if not is_instance_valid(item_scene_root):
-		PopochiuUtils.print_warning("Failed to instantiate scene for inventory item '%s'" % item_name)
+		PopochiuLogHelper.print_warning("Failed to instantiate scene for inventory item '%s'" % item_name)
 		return
 
 	# Find the AnimationPlayer in the inventory item scene

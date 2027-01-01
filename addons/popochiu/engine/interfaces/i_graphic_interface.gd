@@ -86,7 +86,7 @@ func _init() -> void:
 
 
 func _ready():
-	template = PopochiuResources.get_data_value("ui", "template", "")
+	template = PopochiuData.get_data_value("ui", "template", "")
 
 
 #endregion
@@ -99,18 +99,18 @@ func _ready():
 func show_system_text(msg: String, params: Variant = null) -> void:
 	# NOTE: Not sure if this logic should happen here. Perhaps it could trigger a signal to which
 	# the in-game graphic interface connects, allowing it to handle the logic.
-	if not PopochiuUtils.e.playing_queue and gui.popups_stack.is_empty():
+	if not PopochiuSingletons.e.playing_queue and gui.popups_stack.is_empty():
 		block()
 	
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		await get_tree().process_frame
 		
 		return
 	
-	system_text_shown.emit(PopochiuUtils.e.translate(msg, params))
+	system_text_shown.emit(PopochiuSingletons.e.translate(msg, params))
 	await system_text_hidden
 	
-	if not PopochiuUtils.e.playing_queue and gui.popups_stack.is_empty():
+	if not PopochiuSingletons.e.playing_queue and gui.popups_stack.is_empty():
 		unblock()
 
 
@@ -133,7 +133,7 @@ func show_hover_text(msg := "", params: Variant = null) -> void:
 		hover_text_shown.emit(msg)
 		return
 	
-	hover_text_shown.emit(PopochiuUtils.e.translate(msg, params))
+	hover_text_shown.emit(PopochiuSingletons.e.translate(msg, params))
 
 
 ## Blocks the in-game GUI, preventing player interaction.

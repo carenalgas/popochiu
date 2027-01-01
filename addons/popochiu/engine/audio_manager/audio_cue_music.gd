@@ -9,7 +9,7 @@ extends PopochiuAudioCue
 ## Plays this audio cue. Optionally fades over [param fade_duration] seconds and starts the track
 ## at [param music_position] seconds.
 func play(fade_duration := 0.0, music_position := 0.0) -> void:
-	PopochiuUtils.e.am.play_music_cue(resource_name, fade_duration, music_position)
+	PopochiuSingletons.e.am.play_music_cue(resource_name, fade_duration, music_position)
 
 
 ## Plays this audio cue asynchronously. Optionally fades over [param fade_duration] seconds and starts
@@ -19,7 +19,7 @@ func play(fade_duration := 0.0, music_position := 0.0) -> void:
 func queue_play(fade_duration := 0.0, music_position := 0.0) -> Callable:
 	return func ():
 		await play(fade_duration, music_position)
-		await PopochiuUtils.e.get_tree().process_frame
+		await PopochiuSingletons.e.get_tree().process_frame
 
 
 #endregion

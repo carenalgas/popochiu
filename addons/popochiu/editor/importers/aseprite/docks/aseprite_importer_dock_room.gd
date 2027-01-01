@@ -71,7 +71,7 @@ func _on_import_pressed() -> void:
 
 			# Without frame ranges we cannot export the group spritesheet
 			if group.get("from", -1) < 0 or group.get("to", -1) < group.get("from", -1):
-				PopochiuUtils.print_error(
+				PopochiuLogHelper.print_error(
 					"Aseprite importer: could not determine the frame ranges for group '%s'. "
 					% group.name + "Rescan the file and try again."
 				)
@@ -162,7 +162,7 @@ func _on_import_pressed() -> void:
 
 		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
+			PopochiuLogHelper.print_error(PopochiuResultCodes.get_error_message(result))
 			continue
 
 		# If autotrace is enabled, trace the interaction polygon from the sprite's
@@ -175,7 +175,7 @@ func _on_import_pressed() -> void:
 		result = await _save_prop(prop)
 		if result != PopochiuResultCodes.SUCCESS:
 			has_errors = true
-			PopochiuUtils.print_error(PopochiuResultCodes.get_error_message(result))
+			PopochiuLogHelper.print_error(PopochiuResultCodes.get_error_message(result))
 
 	# TODO: maybe check if this is better done with signals
 	_importing = false
@@ -183,7 +183,7 @@ func _on_import_pressed() -> void:
 	var importer_errors: Array = analysis.get("errors", [])
 
 	for importer_error in importer_errors:
-		PopochiuUtils.print_error(importer_error)
+		PopochiuLogHelper.print_error(importer_error)
 
 	# Validation messages (including the frame-range based ones) are reported at
 	# scan time, where they are actionable. At import only the errors that
@@ -254,7 +254,7 @@ func _save_prop(prop: PopochiuProp) -> int:
 	var packed_scene: PackedScene = PackedScene.new()
 	packed_scene.pack(prop)
 	if ResourceSaver.save(packed_scene, prop.scene_file_path) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Couldn't save animations for prop %s at %s" %
 			[prop.name, prop.scene_file_path]
 		)
@@ -269,7 +269,7 @@ func _get_scene_path_for_prop(prop_name: String) -> String:
 	# In a room, props are in the "Props" node
 	var props_container := target_node.get_node_or_null("Props")
 	if not is_instance_valid(props_container):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"No Props container found in room. Are you sure this is a valid room?"
 		)
 		return ""
@@ -278,7 +278,7 @@ func _get_scene_path_for_prop(prop_name: String) -> String:
 	var prop: PopochiuProp = props_container.get_node_or_null(prop_name)
 
 	if not is_instance_valid(prop):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"No prop named '%s' found in room. Did you import this animation?" % prop_name
 		)
 		return ""
@@ -306,7 +306,7 @@ func _select_animation(tag_name: String) -> void:
 
 	var prop_scene_path := _get_scene_path_for_prop(prop_name)
 	if prop_scene_path.is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Prop '%s' does not have a scene file path. " % prop_name
 			+ "The prop may be corrupted, try to reimport it."
 		)
@@ -321,7 +321,7 @@ func _select_animation(tag_name: String) -> void:
 	# Get the current scene root (should be the prop now)
 	var prop_scene_root: Node = EditorInterface.get_edited_scene_root()
 	if not is_instance_valid(prop_scene_root):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Failed to get edited scene root for prop '%s'. " % prop_name
 			+ "The prop may be corrupted, try to reimport it."
 		)
@@ -341,7 +341,7 @@ func _delete_animation_for_tag(tag_name: String) -> void:
 
 	var prop_scene_path := _get_scene_path_for_prop(prop_name)
 	if prop_scene_path.is_empty():
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Prop '%s' does not have a scene file path. " % prop_name
 			+ "The prop may be corrupted, try to reimport it."
 		)
@@ -350,13 +350,13 @@ func _delete_animation_for_tag(tag_name: String) -> void:
 	# Load the scene without opening it in the editor
 	var packed_scene: PackedScene = load(prop_scene_path)
 	if not packed_scene:
-		PopochiuUtils.print_warning("Failed to load scene for prop '%s'" % prop_name)
+		PopochiuLogHelper.print_warning("Failed to load scene for prop '%s'" % prop_name)
 		return
 
 	# Instance the scene to work with it in memory
 	var prop_scene_root: Node = packed_scene.instantiate()
 	if not is_instance_valid(prop_scene_root):
-		PopochiuUtils.print_warning("Failed to instantiate scene for prop '%s'" % prop_name)
+		PopochiuLogHelper.print_warning("Failed to instantiate scene for prop '%s'" % prop_name)
 		return
 
 	# Find the AnimationPlayer in the prop scene

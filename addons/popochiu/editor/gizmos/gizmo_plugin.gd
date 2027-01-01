@@ -56,16 +56,16 @@ func _enter_tree() -> void:
 	EditorInterface.get_editor_settings().settings_changed.connect(
 		_on_gizmo_settings_changed
 	)
-	PopochiuSignalBus.instance.gizmo_visibility_changed.connect(
+	PopochiuEditorServices.signal_bus.gizmo_visibility_changed.connect(
 		_on_gizmo_visibility_changed
 	)
-	PopochiuSignalBus.instance.gizmo_passive_scope_changed.connect(
+	PopochiuEditorServices.signal_bus.gizmo_passive_scope_changed.connect(
 		_on_gizmo_passive_scope_changed
 	)
-	PopochiuSignalBus.instance.gizmo_walkable_passive_visibility_changed.connect(
+	PopochiuEditorServices.signal_bus.gizmo_walkable_passive_visibility_changed.connect(
 		_on_gizmo_walkable_passive_visibility_changed
 	)
-	PopochiuSignalBus.instance.interaction_polygon_autotraced.connect(
+	PopochiuEditorServices.signal_bus.interaction_polygon_autotraced.connect(
 		_on_interaction_polygon_autotraced
 	)
 

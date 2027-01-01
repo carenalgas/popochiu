@@ -538,7 +538,7 @@ func _delete_files(dir: EditorFileSystemDirectory) -> int:
 	for fp: String in files_paths:
 		var err: int = DirAccess.remove_absolute(fp)
 		if err != OK:
-			PopochiuUtils.print_error("Couldn't delete file %s. err_code:%d" % [fp, err])
+			PopochiuLogHelper.print_error("Couldn't delete file %s. err_code:%d" % [fp, err])
 			return err
 		# Notify the editor fs quietly: removes the entry, its .import companion and the
 		# UID without triggering a full frontend scan (see #539).
@@ -546,7 +546,7 @@ func _delete_files(dir: EditorFileSystemDirectory) -> int:
 	
 	# Delete the rows of audio files and the deleted AudioCues in the Audio tab
 	if not deleted_audios.is_empty():
-		PopochiuSignalBus.instance.audio_cues_deleted.emit(deleted_audios)
+		PopochiuEditorServices.signal_bus.audio_cues_deleted.emit(deleted_audios)
 	
 	# Remove extra files (like .import)
 	for file_name: String in DirAccess.get_files_at(dir.get_path()):
@@ -579,16 +579,16 @@ func _delete_audio_cue_in_data(audio_cue: AudioCue) -> bool:
 	# 		to which it corresponds to.
 	# Delete the [PopochiuAudioCue] in the popochiu_data.cfg
 	for cue_group in ["mx_cues", "sfx_cues", "vo_cues", "ui_cues"]:
-		var cues: Array = PopochiuResources.get_data_value("audio", cue_group, [])
+		var cues: Array = PopochiuData.get_data_value("audio", cue_group, [])
 		if not audio_cue.resource_path in cues:
 			continue
 		
 		cues.erase(audio_cue.resource_path)
-		if PopochiuResources.set_data_value("audio", cue_group, cues) != OK:
+		if PopochiuData.set_data_value("audio", cue_group, cues) != OK:
 			return false
 		
 		# Fix #59 : remove the AudioCue from the A singleton
-		PopochiuResources.remove_audio_autoload(
+		PopochiuEditorServices.project.remove_audio_autoload(
 			cue_group, audio_cue.resource_name, audio_cue.resource_path
 		)
 		break

@@ -3,10 +3,10 @@ class_name PopochiuInventoryItemFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.INVENTORY_ITEM
+	_type = PopochiuProject.Types.INVENTORY_ITEM
 	_type_label = "inventory_item"
 	_type_target = "inventory_items"
-	_path_template = PopochiuResources.INVENTORY_ITEMS_PATH.path_join("%s/inventory_item_%s")
+	_path_template = PopochiuData.INVENTORY_ITEMS_PATH.path_join("%s/inventory_item_%s")
 
 
 #endregion
@@ -34,7 +34,7 @@ func create(obj_name: String) -> int:
 	new_obj.name = "Item" + _pascal_name
 	new_obj.script_name = _pascal_name
 	new_obj.description = _pascal_name.capitalize()
-	new_obj.cursor = PopochiuResources.CURSOR_TYPE.USE
+	new_obj.cursor = PopochiuProject.CURSOR_TYPE.USE
 	new_obj.size_flags_vertical = new_obj.SIZE_SHRINK_CENTER
 
 	new_obj.texture_filter = PopochiuProjectSettings.get_object_texture_filter()

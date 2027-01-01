@@ -27,7 +27,7 @@ func _do_migration() -> bool:
 #region Private ####################################################################################
 ## Add AnimationPlayer nodes to all inventory items that don't already have one.
 func _add_animation_players_to_inventory_items() -> Completion:
-	var inventory_path := PopochiuResources.INVENTORY_ITEMS_PATH
+	var inventory_path := PopochiuData.INVENTORY_ITEMS_PATH
 	if not DirAccess.dir_exists_absolute(inventory_path):
 		return Completion.IGNORED
 	
@@ -44,7 +44,7 @@ func _add_animation_players_to_inventory_items() -> Completion:
 		if dir.current_is_dir():
 			# Fix #474: It was trying to use a Resource file instead of a PackedScene. Thanks to
 			# @idbrii for reporting the issue.
-			var item_scene_path: String = PopochiuResources.get_data_value(
+			var item_scene_path: String = PopochiuData.get_data_value(
 				"inventory_items", file_name.to_pascal_case(), ""
 			).replace(".tres", ".tscn")
 			if item_scene_path != null and FileAccess.file_exists(item_scene_path):
@@ -79,14 +79,14 @@ func _update_inventory_item_by_path(scene_path: String) -> bool:
 	item_instance.add_child(animation_player)
 	animation_player.owner = item_instance
 
-	PopochiuUtils.print_normal(
+	PopochiuLogHelper.print_normal(
 		"Migration %d: added AnimationPlayer to inventory item '%s'." %
 		[VERSION, item_instance.script_name]
 	)
 
 	# Save the scene
 	if PopochiuSceneHelper.pack_scene(item_instance) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Migration %d: Couldn't update [b]%s[/b] after adding AnimationPlayer." %
 			[VERSION, item_instance.script_name]
 		)

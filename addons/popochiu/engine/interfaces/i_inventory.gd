@@ -172,7 +172,7 @@ func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> v
 					)
 				)
 			):
-				PopochiuUtils.print_warning(
+				PopochiuLogHelper.print_warning(
 					"Skipping malformed inventory entry while loading a save file."
 				)
 				continue
@@ -180,26 +180,26 @@ func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> v
 			item_name = entry.get("name", "")
 			quantity = int(saved_quantity)
 		else:
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Skipping malformed inventory entry while loading a save file."
 			)
 			continue
 
 		if item_name.is_empty():
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Skipping inventory entry with an empty item name while loading a save file."
 			)
 			continue
 
 		if quantity <= 0:
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Skipping inventory entry for %s. Quantity must be greater than 0." % item_name
 			)
 			continue
 
 		var item := get_item_instance(item_name)
 		if not is_instance_valid(item):
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Skipping inventory entry for %s. Item could not be instantiated." % item_name
 			)
 			continue
@@ -216,7 +216,7 @@ func apply_inventory_snapshot(character: PopochiuCharacter, entries: Array) -> v
 func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCharacter = null) -> void:
 	var target := _resolve_character(character)
 	if not is_instance_valid(target):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't add %s. No valid character target." % item.script_name
 		)
 		await get_tree().process_frame
@@ -224,7 +224,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 
 	# Stop on negative or null quantities.
 	if quantity <= 0:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't add %d of %s to %s. Quantity must be greater than 0."
 			% [quantity, item.script_name, target.script_name]
 		)
@@ -235,7 +235,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 	if target.get_item_quantity(item.script_name) == 0:
 		# Stop if the inventory is full.
 		if is_full(target):
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Couldn't add %s. %s's inventory is full." % [item.script_name, target.script_name]
 			)
 			await get_tree().process_frame
@@ -249,7 +249,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 
 		# Only the player's inventory is rendered by the GUI, which is the only emitter of
 		# item_add_done. Other characters would wait forever for an animation that never runs.
-		if target == PopochiuUtils.c.player:
+		if target == PopochiuSingletons.c.player:
 			await item_add_done
 		else:
 			item_add_done.emit(item, target)
@@ -259,7 +259,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 	# Stop if we can have only one (or less for good measure, but the value is forced by
 	# a setter, so it should never be possible).
 	if item.max_quantity <= 1:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't add %s. It is already in %s's inventory."
 			% [item.script_name, target.script_name]
 		)
@@ -270,7 +270,7 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 	var actual := _get_addable_quantity(item, quantity, item.max_quantity - owned_quantity)
 	# Stop if there is no room left for this item.
 	if actual <= 0:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't add %s to %s. Max quantity exceeded."
 			% [item.script_name, target.script_name]
 		)
@@ -289,14 +289,14 @@ func add_item(item: PopochiuInventoryItem, quantity := 1, character: PopochiuCha
 func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: PopochiuCharacter = null) -> void:
 	var target := _resolve_character(character)
 	if not is_instance_valid(target):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't remove %s. No valid character target." % item.script_name
 		)
 		await get_tree().process_frame
 		return
 
 	if quantity < 0:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't remove %d of %s from %s. Quantity must be 0 or greater."
 			% [quantity, item.script_name, target.script_name]
 		)
@@ -304,7 +304,7 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 		return
 
 	if not target.inventory.has(item.script_name):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't remove %s. %s doesn't own it." % [item.script_name, target.script_name]
 		)
 		await get_tree().process_frame
@@ -318,7 +318,7 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 
 		# Only the player's inventory is rendered by the GUI, which is the only emitter of
 		# item_remove_done. Other characters would wait forever for an animation that never runs.
-		if target == PopochiuUtils.c.player:
+		if target == PopochiuSingletons.c.player:
 			await item_remove_done
 		else:
 			item_remove_done.emit(item, target)
@@ -336,7 +336,7 @@ func remove_item(item: PopochiuInventoryItem, quantity: int = 0, character: Popo
 func replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, character: PopochiuCharacter = null) -> void:
 	var target := _resolve_character(character)
 	if not is_instance_valid(target):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't replace %s. No valid character target." % item.script_name
 		)
 		await get_tree().process_frame
@@ -356,7 +356,7 @@ func replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryItem, 
 	item_replaced.emit(item, new_item, target)
 
 	# Same as item removal: only the GUI of the player's inventory emits item_replace_done.
-	if target == PopochiuUtils.c.player:
+	if target == PopochiuSingletons.c.player:
 		await item_replace_done
 	else:
 		item_replace_done.emit()
@@ -402,7 +402,7 @@ func set_item_in_inventory_bg(item: PopochiuInventoryItem, value: bool, characte
 
 ## Shows the inventory for [param time] seconds.
 func show_inventory(time := 1.0) -> void:
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		await get_tree().process_frame
 		return
 	
@@ -458,12 +458,12 @@ func get_item_instance(item_name: String) -> PopochiuInventoryItem:
 ## Instantiates and returns the [PopochiuInventoryItem] scene referenced by [param script_name]
 ## from project data. Logs an error and returns [code]null[/code] if not found.
 func get_instance(script_name: String) -> PopochiuInventoryItem:
-	var scene_path: String = PopochiuResources.get_object_scene_path(
+	var scene_path: String = PopochiuData.get_object_scene_path(
 		"inventory_items", script_name
 	)
 	
 	if scene_path.is_empty():
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Inventory item [b]%s[/b] doesn't exist in the project" % script_name
 		)
 		return null
@@ -494,9 +494,9 @@ func is_item_in_inventory(item_name: String, character: PopochiuCharacter = null
 ## Returns [code]true[/code] if the item identified by [param item_name] is in any character's
 ## inventory. Used for props with [member PopochiuProp.link_to_item].
 func is_item_in_any_inventory(item_name: String) -> bool:
-	var characters := PopochiuUtils.c.get_characters().duplicate()
-	if is_instance_valid(PopochiuUtils.c.player):
-		characters[PopochiuUtils.c.player.script_name] = PopochiuUtils.c.player
+	var characters := PopochiuSingletons.c.get_characters().duplicate()
+	if is_instance_valid(PopochiuSingletons.c.player):
+		characters[PopochiuSingletons.c.player.script_name] = PopochiuSingletons.c.player
 
 	for character_name: String in characters:
 		var character: PopochiuCharacter = characters[character_name]
@@ -522,8 +522,8 @@ func is_full(character: PopochiuCharacter = null) -> bool:
 	if not is_instance_valid(target):
 		return false
 	return (
-		PopochiuUtils.e.settings.inventory_limit > 0
-		and PopochiuUtils.e.settings.inventory_limit == target.inventory.size()
+		PopochiuSingletons.e.settings.inventory_limit > 0
+		and PopochiuSingletons.e.settings.inventory_limit == target.inventory.size()
 	)
 
 
@@ -557,14 +557,14 @@ func set_active(value: PopochiuInventoryItem) -> void:
 ## @deprecated Available in 2.2 - Will be removed in 2.3. Use [member PopochiuCharacter.inventory]
 ## instead.
 func _get_items() -> Array:
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"I.items is deprecated. Use C.player.inventory.keys() instead."
 	)
-	return PopochiuUtils.c.player.inventory.keys() if is_instance_valid(PopochiuUtils.c.player) else []
+	return PopochiuSingletons.c.player.inventory.keys() if is_instance_valid(PopochiuSingletons.c.player) else []
 
 
 func _set_items(_value: Array) -> void:
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"I.items is deprecated and read-only. Use add()/remove() instead."
 	)
 
@@ -573,7 +573,7 @@ func _set_items(_value: Array) -> void:
 
 #region Private ####################################################################################
 func _game_state() -> PopochiuGameState:
-	return PopochiuUtils.e.game_state
+	return PopochiuSingletons.e.game_state
 
 
 # Resolves the target character for inventory operations.
@@ -582,8 +582,8 @@ func _game_state() -> PopochiuGameState:
 func _resolve_character(character: PopochiuCharacter) -> PopochiuCharacter:
 	if is_instance_valid(character):
 		return character
-	if is_instance_valid(PopochiuUtils.c.player):
-		return PopochiuUtils.c.player
+	if is_instance_valid(PopochiuSingletons.c.player):
+		return PopochiuSingletons.c.player
 	return null
 
 
@@ -592,7 +592,7 @@ func _get_addable_quantity(
 ) -> int:
 	var actual := mini(requested, available_limit)
 	if actual < requested:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't add all %d of %s. Capped at max_quantity of %d."
 			% [requested, item.script_name, item.max_quantity]
 		)
@@ -605,19 +605,19 @@ func _can_replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryI
 	var new_item_name := new_item.script_name if is_instance_valid(new_item) else "<invalid item>"
 
 	if not is_instance_valid(item) or character.get_item_quantity(item.script_name) <= 0:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't replace %s. Item is not in %s's inventory." % [item_name, character.script_name]
 		)
 		return false
 
 	if not is_instance_valid(new_item):
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't replace %s. Replacement item is invalid." % item_name
 		)
 		return false
 
 	if item == new_item:
-		PopochiuUtils.print_warning(
+		PopochiuLogHelper.print_warning(
 			"Couldn't replace %s with itself." % item_name
 		)
 		return false
@@ -629,7 +629,7 @@ func _can_replace_item(item: PopochiuInventoryItem, new_item: PopochiuInventoryI
 	if new_item.max_quantity > 1 and new_item_quantity < new_item.max_quantity:
 		return true
 
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"Couldn't replace %s with %s. Replacement item can't receive one more unit."
 		% [item_name, new_item_name]
 	)

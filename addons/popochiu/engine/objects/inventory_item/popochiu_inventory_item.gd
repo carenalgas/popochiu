@@ -35,7 +35,7 @@ signal unselected
 ## [member PopochiuCharacter.inventory].
 var quantity_owned: int:
 	get:
-		var player := PopochiuUtils.c.player
+		var player := PopochiuSingletons.c.player
 		return player.get_item_quantity(script_name) if is_instance_valid(player) else 0
 ## @deprecated Available in 2.2 - Will be removed in 2.3. Use
 ## [method PopochiuCharacter.get_item_quantity] instead. Kept for backward compatibility.
@@ -65,7 +65,7 @@ func _get(property: StringName) -> Variant:
 	if property == &"state":
 		if not _state_alias_warned:
 			_state_alias_warned = true
-			PopochiuUtils.print_warning(
+			PopochiuLogHelper.print_warning(
 				"Inventory item state resources are deprecated. Custom state now lives on the "
 				+ "item script; use <item>.<property> instead of <item>.state.<property>."
 			)
@@ -166,7 +166,7 @@ func queue_add(quantity := 1, character: PopochiuCharacter = null) -> Callable:
 ##     await I.Key.add(1, C.Popsy)
 ## [/codeblock]
 func add(quantity := 1, character: PopochiuCharacter = null) -> void:
-	await PopochiuUtils.i.add_item(self, quantity, character)
+	await PopochiuSingletons.i.add_item(self, quantity, character)
 
 
 ## Adds [param quantity] of this item to [param character]'s inventory (default: player character)
@@ -182,7 +182,7 @@ func queue_add_as_active(quantity := 1, character: PopochiuCharacter = null) -> 
 func add_as_active(quantity := 1, character: PopochiuCharacter = null) -> void:
 	await add(quantity, character)
 	
-	PopochiuUtils.i.set_active_item(self)
+	PopochiuSingletons.i.set_active_item(self)
 
 
 ## Removes [param quantity] of this item from [param character]'s inventory (default: player
@@ -218,7 +218,7 @@ func queue_remove(quantity: int = 0, character: PopochiuCharacter = null) -> Cal
 ##         await I.ToyCar.remove()
 ## [/codeblock]
 func remove(quantity: int = 0, character: PopochiuCharacter = null) -> void:
-	await PopochiuUtils.i.remove_item(self, quantity, character)
+	await PopochiuSingletons.i.remove_item(self, quantity, character)
 
 
 ## Replaces this inventory item with [param new_item] in [param character]'s inventory
@@ -254,7 +254,7 @@ func queue_replace(new_item: PopochiuInventoryItem, character: PopochiuCharacter
 ##         await replace(I.RopeWithHook)
 ## [/codeblock]
 func replace(new_item: PopochiuInventoryItem, character: PopochiuCharacter = null) -> void:
-	await PopochiuUtils.i.replace_item(self, new_item, character)
+	await PopochiuSingletons.i.replace_item(self, new_item, character)
 
 
 ## Makes this item the current active item (the cursor will look like the item's texture).
@@ -281,14 +281,14 @@ func on_middle_click() -> void:
 func on_item_used(item: PopochiuInventoryItem) -> void:
 	await _on_item_used(item)
 	# after item has been used return to normal state
-	PopochiuUtils.i.active = null
+	PopochiuSingletons.i.active = null
 
 
 ## Triggers the proper GUI command for the clicked mouse button identified with [param button_idx],
 ## which can be [enum MouseButton].MOUSE_BUTTON_LEFT, [enum MouseButton].MOUSE_BUTTON_RIGHT or
 ## [enum MouseButton].MOUSE_BUTTON_MIDDLE.
 func handle_command(button_idx: int) -> void:
-	var command: String = PopochiuUtils.e.get_current_command_name().to_snake_case()
+	var command: String = PopochiuSingletons.e.get_current_command_name().to_snake_case()
 	var suffix := "click"
 	var prefix := "on_%s"
 	
@@ -304,7 +304,7 @@ func handle_command(button_idx: int) -> void:
 		if has_method(prefix % command_method):
 			suffix = command_method
 	
-	PopochiuUtils.e.add_history({
+	PopochiuSingletons.e.add_history({
 		action = suffix if command.is_empty() else command,
 		target = description
 	})
@@ -312,13 +312,13 @@ func handle_command(button_idx: int) -> void:
 	await call(prefix % suffix)
 
 	# Track command usage
-	_increment_command_count(PopochiuUtils.e.current_command)
+	_increment_command_count(PopochiuSingletons.e.current_command)
 
 
 ## Deselects this item if it is the current [member PopochiuIInventory.active] item.
 func deselect() -> void:
-	if PopochiuUtils.i.active and PopochiuUtils.i.active == self:
-		PopochiuUtils.i.active = null
+	if PopochiuSingletons.i.active and PopochiuSingletons.i.active == self:
+		PopochiuSingletons.i.active = null
 
 
 ## Returns [code]true[/code] if the [param command] has ever been invoked on this object.
@@ -372,11 +372,11 @@ func get_description() -> String:
 # code should use add()/remove() for gameplay flows or PopochiuIInventory.register_existing_item()
 # for GUI bootstrap registration.
 func set_in_inventory(value: bool) -> void:
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"Direct assignment to in_inventory is deprecated and only performs a silent state"
 		+ " change. Use add()/remove() for normal inventory flow."
 	)
-	PopochiuUtils.i.set_item_in_inventory_bg(self, value, PopochiuUtils.c.player)
+	PopochiuSingletons.i.set_item_in_inventory_bg(self, value, PopochiuSingletons.c.player)
 
 
 # Increments the usage count for the specified command
@@ -387,40 +387,40 @@ func _increment_command_count(command_id: int) -> void:
 
 func _toggle_description(is_hover: bool) -> void:
 	if is_hover:
-		PopochiuUtils.g.mouse_entered_inventory_item.emit(self)
+		PopochiuSingletons.g.mouse_entered_inventory_item.emit(self)
 	else:
 		last_click_button = -1
 		
-		PopochiuUtils.g.mouse_exited_inventory_item.emit(self)
+		PopochiuSingletons.g.mouse_exited_inventory_item.emit(self)
 
 
 func _on_gui_input(event: InputEvent) -> void: 
-	if not PopochiuUtils.is_click_pressed(event): return
+	if not PopochiuInputHelper.is_click_pressed(event): return
 	
-	var event_index := PopochiuUtils.get_click_button_index(event)
+	var event_index := PopochiuInputHelper.get_click_button_index(event)
 	
 	# Fix #224 Clean E.clicked when an inventory item is clicked to ensure that the event is not
 	# mishandled by the GUI
-	if PopochiuUtils.e.clicked:
-		PopochiuUtils.e.clicked = null
+	if PopochiuSingletons.e.clicked:
+		PopochiuSingletons.e.clicked = null
 	
-	PopochiuUtils.i.clicked = self
+	PopochiuSingletons.i.clicked = self
 	last_click_button = event_index
 	
 	match event_index:
 		MOUSE_BUTTON_LEFT:
-			if PopochiuUtils.i.active:
-				await on_item_used(PopochiuUtils.i.active)
+			if PopochiuSingletons.i.active:
+				await on_item_used(PopochiuSingletons.i.active)
 			else:
 				if DisplayServer.is_touchscreen_available():
-					PopochiuUtils.g.mouse_entered_inventory_item.emit(self)
+					PopochiuSingletons.g.mouse_entered_inventory_item.emit(self)
 				
 				await handle_command(event_index)
 		MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
-			if not PopochiuUtils.i.active:
+			if not PopochiuSingletons.i.active:
 				await handle_command(event_index)
 	
-	PopochiuUtils.i.clicked = null
+	PopochiuSingletons.i.clicked = null
 
 
 #endregion

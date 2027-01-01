@@ -94,19 +94,19 @@ func queue_face_clicked() -> Callable:
 	return func (): await face_clicked()
 
 
-## Changes the camera owner to [param c]. If [PopochiuUtils.e.cutscene_skipped] is true, the camera
+## Changes the camera owner to [param c]. If [PopochiuSingletons.e.cutscene_skipped] is true, the camera
 ## owner is updated immediately and a frame is yielded to ensure the change takes effect.
 func change_camera_owner(c: PopochiuCharacter) -> void:
-	if PopochiuUtils.e.cutscene_skipped:
+	if PopochiuSingletons.e.cutscene_skipped:
 		camera_owner = c
-		await PopochiuUtils.e.get_tree().process_frame
+		await PopochiuSingletons.e.get_tree().process_frame
 		return
 	
 	camera_owner = c
-	await PopochiuUtils.e.get_tree().process_frame
+	await PopochiuSingletons.e.get_tree().process_frame
 
 
-## Changes the camera owner to [param c]. If [PopochiuUtils.e.cutscene_skipped] is true, the camera
+## Changes the camera owner to [param c]. If [PopochiuSingletons.e.cutscene_skipped] is true, the camera
 ## owner is updated immediately and a frame is yielded to ensure the change takes effect.
 ##
 ## [i]This method is intended to be used inside a [method Popochiu.queue] of instructions.[/i]
@@ -123,7 +123,7 @@ func get_runtime_character(script_name: String) -> PopochiuCharacter:
 	if _characters.has(script_name):
 		character = _characters[script_name]
 	else:
-		PopochiuUtils.print_error("Character %s is not in the room" % script_name)
+		PopochiuLogHelper.print_error("Character %s is not in the room" % script_name)
 	
 	return character
 
@@ -176,10 +176,10 @@ func get_character(script_name: String) -> PopochiuCharacter:
 ## as defined in the Popochiu project data. If the character does not exist in the project,
 ## logs an error and returns [code]null[/code].
 func get_instance(script_name: String) -> PopochiuCharacter:
-	var scene_path: String = PopochiuResources.get_object_scene_path("characters", script_name)
+	var scene_path: String = PopochiuData.get_object_scene_path("characters", script_name)
 
 	if scene_path.is_empty():
-		PopochiuUtils.print_error("Character [b]%s[/b] doesn't exist in the project" % script_name)
+		PopochiuLogHelper.print_error("Character [b]%s[/b] doesn't exist in the project" % script_name)
 		return null
 
 	var character: PopochiuCharacter = (load(scene_path) as PackedScene).instantiate()
@@ -211,7 +211,7 @@ func set_player(value: PopochiuCharacter) -> void:
 
 #region Private ####################################################################################
 func _game_state() -> PopochiuGameState:
-	return PopochiuUtils.e.game_state
+	return PopochiuSingletons.e.game_state
 
 
 #endregion

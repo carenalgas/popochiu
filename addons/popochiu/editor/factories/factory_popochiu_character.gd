@@ -3,10 +3,10 @@ class_name PopochiuCharacterFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.CHARACTER
+	_type = PopochiuProject.Types.CHARACTER
 	_type_label = "character"
 	_type_target = "characters"
-	_path_template = PopochiuResources.CHARACTERS_PATH.path_join("%s/character_%s")
+	_path_template = PopochiuData.CHARACTERS_PATH.path_join("%s/character_%s")
 
 
 #endregion
@@ -34,7 +34,7 @@ func create(obj_name: String, is_pc := false) -> int:
 	new_obj.name = "Character" + _pascal_name
 	new_obj.script_name = _pascal_name
 	new_obj.description = _pascal_name.capitalize()
-	new_obj.cursor = PopochiuResources.CURSOR_TYPE.TALK
+	new_obj.cursor = PopochiuProject.CURSOR_TYPE.TALK
 	
 	new_obj.get_node("Sprite2D").texture_filter = (
 		PopochiuProjectSettings.get_object_texture_filter()
@@ -51,7 +51,7 @@ func create(obj_name: String, is_pc := false) -> int:
 	# ---- LOCAL CODE ------------------------------------------------------------------------------
 	# Set as PC
 	if is_pc:
-		PopochiuSignalBus.instance.pc_changed.emit(new_obj.script_name)
+		PopochiuEditorServices.signal_bus.pc_changed.emit(new_obj.script_name)
 	# ---- END OF LOCAL CODE -----------------------------------------------------------------------
 	
 	return result_code

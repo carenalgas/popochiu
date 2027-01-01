@@ -191,7 +191,7 @@ func remove_from_core(item: TreeItem, should_save_and_delete := true) -> void:
 	# Check if the files should be deleted in the file system
 	if delete_files:
 		dock.delete_from_file_system(path)
-	elif type in PopochiuResources.MAIN_TYPES:
+	elif type in PopochiuProject.MAIN_TYPES:
 		dock.set_dimmed(item, true)
 		data.in_core = false
 	
@@ -212,16 +212,16 @@ func remove_from_core(item: TreeItem, should_save_and_delete := true) -> void:
 func add_to_core(item: TreeItem) -> void:
 	var data := item.get_metadata(dock.COL_TEXT)
 	
-	if PopochiuResources.set_data_value(
+	if PopochiuData.set_data_value(
 		_get_target_array(), data.script_name, data.path
 	) != OK:
-		PopochiuUtils.print_error(
+		PopochiuLogHelper.print_error(
 			"Couldn't add Object [b]%s[/b] to Popochiu." % item.get_text(dock.COL_TEXT)
 		)
 		return
 	
 	# Add the object to its corresponding singleton
-	PopochiuResources.update_autoloads(true)
+	PopochiuEditorServices.project.update_autoloads(true)
 	
 	dock.set_dimmed(item, false)
 	data.in_core = true

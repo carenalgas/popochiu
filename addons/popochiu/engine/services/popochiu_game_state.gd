@@ -221,7 +221,7 @@ func apply_character_snapshot(character: PopochiuCharacter) -> void:
 	if snapshot is Dictionary and not snapshot.is_empty():
 		var custom_properties: Dictionary = snapshot.duplicate(true)
 		custom_properties.erase(SNAPSHOT_CHARACTER_INVENTORY)
-		PopochiuResources.restore_custom_properties(character, custom_properties)
+		PopochiuObjectState.restore_custom_properties(character, custom_properties)
 
 	_characters.erase(character_name)
 	_live_characters[character_name] = weakref(character)
@@ -250,7 +250,7 @@ func apply_inventory_item_snapshot(item: PopochiuInventoryItem) -> void:
 		var custom_properties: Dictionary = snapshot.duplicate(true)
 		custom_properties.erase(_LEGACY_ITEM_QUANTITY_KEY)
 		custom_properties.erase(_ITEM_COLLECTED_KEY)
-		PopochiuResources.restore_custom_properties(item, custom_properties)
+		PopochiuObjectState.restore_custom_properties(item, custom_properties)
 
 		if snapshot.has(_ITEM_COLLECTED_KEY):
 			item.ever_collected = bool(snapshot[_ITEM_COLLECTED_KEY])
@@ -358,7 +358,7 @@ func load_snapshot(snapshot: Dictionary) -> void:
 #region Private ####################################################################################
 func _build_room_snapshot(room: PopochiuRoom) -> Dictionary:
 	var snapshot := {}
-	PopochiuResources.store_custom_properties(snapshot, room)
+	PopochiuObjectState.store_custom_properties(snapshot, room)
 	snapshot.visited_times = room.visited_times
 	snapshot.characters = _build_room_characters_snapshot(room)
 
@@ -387,7 +387,7 @@ func _build_room_children_snapshot(room: PopochiuRoom, category: String) -> Dict
 			continue
 
 		var state := {}
-		PopochiuResources.store_properties(state, child, ignore)
+		PopochiuObjectState.store_properties(state, child, ignore)
 		_capture_child_engine_properties(state, child)
 		snapshot[child_name] = state
 
@@ -462,9 +462,9 @@ func _build_room_characters_snapshot(room: PopochiuRoom) -> Dictionary:
 
 func _build_character_snapshot(character: PopochiuCharacter) -> Dictionary:
 	var snapshot := {}
-	PopochiuResources.store_custom_properties(snapshot, character)
+	PopochiuObjectState.store_custom_properties(snapshot, character)
 
-	var inventory_entries := PopochiuUtils.i.build_inventory_snapshot(character)
+	var inventory_entries := PopochiuSingletons.i.build_inventory_snapshot(character)
 	if not inventory_entries.is_empty():
 		snapshot[SNAPSHOT_CHARACTER_INVENTORY] = inventory_entries
 
@@ -473,7 +473,7 @@ func _build_character_snapshot(character: PopochiuCharacter) -> Dictionary:
 
 func _build_inventory_item_snapshot(item: PopochiuInventoryItem) -> Dictionary:
 	var snapshot := {}
-	PopochiuResources.store_custom_properties(snapshot, item)
+	PopochiuObjectState.store_custom_properties(snapshot, item)
 
 	if item.ever_collected:
 		snapshot[_ITEM_COLLECTED_KEY] = true
@@ -482,44 +482,44 @@ func _build_inventory_item_snapshot(item: PopochiuInventoryItem) -> Dictionary:
 
 
 func _build_dialogs_snapshot() -> Dictionary:
-	if not is_instance_valid(PopochiuUtils.d):
+	if not is_instance_valid(PopochiuSingletons.d):
 		return {}
 
-	return PopochiuUtils.d.build_snapshot()
+	return PopochiuSingletons.d.build_snapshot()
 
 
 func _build_globals_snapshot() -> Dictionary:
 	var snapshot := {}
-	if not is_instance_valid(PopochiuUtils.globals):
+	if not is_instance_valid(PopochiuSingletons.globals):
 		return snapshot
 
-	PopochiuResources.store_custom_properties(snapshot, PopochiuUtils.globals)
+	PopochiuObjectState.store_custom_properties(snapshot, PopochiuSingletons.globals)
 	return snapshot
 
 
 func _apply_dialogs_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
-	if not is_instance_valid(PopochiuUtils.d):
+	if not is_instance_valid(PopochiuSingletons.d):
 		return
 
-	PopochiuUtils.d.apply_snapshot(snapshot)
+	PopochiuSingletons.d.apply_snapshot(snapshot)
 
 
 func _apply_globals_snapshot(snapshot: Dictionary) -> void:
 	if snapshot.is_empty():
 		return
-	if not is_instance_valid(PopochiuUtils.globals):
+	if not is_instance_valid(PopochiuSingletons.globals):
 		return
 
-	PopochiuResources.restore_custom_properties(PopochiuUtils.globals, snapshot)
+	PopochiuObjectState.restore_custom_properties(PopochiuSingletons.globals, snapshot)
 
 
 func _apply_room_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> void:
 	if bool(snapshot.get(_ROOM_PARTIAL_KEY, false)):
 		return
 
-	PopochiuResources.restore_custom_properties(
+	PopochiuObjectState.restore_custom_properties(
 		room, _extract_room_custom_properties(snapshot)
 	)
 	room.visited_times = int(snapshot.get("visited_times", 0))
@@ -559,7 +559,7 @@ func _apply_room_characters_snapshot(room: PopochiuRoom, snapshot: Dictionary) -
 		if not character_state is Dictionary:
 			continue
 
-		var character: PopochiuCharacter = PopochiuUtils.c.get_character(character_name)
+		var character: PopochiuCharacter = PopochiuSingletons.c.get_character(character_name)
 		if not is_instance_valid(character):
 			continue
 
@@ -584,17 +584,17 @@ func _apply_room_characters_snapshot(room: PopochiuRoom, snapshot: Dictionary) -
 		character.baseline = int(character_state.baseline)
 
 		if character_state.has("walk_to_point"):
-			character.walk_to_point = PopochiuUtils.unpack_vector_2(
+			character.walk_to_point = PopochiuUtilsHelper.unpack_vector_2(
 				character_state.walk_to_point
 			)
 
 		if character_state.has("look_at_point"):
-			character.look_at_point = PopochiuUtils.unpack_vector_2(
+			character.look_at_point = PopochiuUtilsHelper.unpack_vector_2(
 				character_state.look_at_point
 			)
 
 		if character_state.has("dialog_pos"):
-			character.dialog_pos = PopochiuUtils.unpack_vector_2(character_state.dialog_pos)
+			character.dialog_pos = PopochiuUtilsHelper.unpack_vector_2(character_state.dialog_pos)
 
 		if character_state.has("follow_character_outside_room"):
 			character.follow_character_outside_room = bool(
@@ -602,12 +602,12 @@ func _apply_room_characters_snapshot(room: PopochiuRoom, snapshot: Dictionary) -
 			)
 
 		if character_state.has("follow_character_offset"):
-			character.follow_character_offset = PopochiuUtils.unpack_vector_2(
+			character.follow_character_offset = PopochiuUtilsHelper.unpack_vector_2(
 				character_state.follow_character_offset
 			)
 
 		if character_state.has("follow_character_threshold"):
-			character.follow_character_threshold = PopochiuUtils.unpack_vector_2(
+			character.follow_character_threshold = PopochiuUtilsHelper.unpack_vector_2(
 				character_state.follow_character_threshold
 			)
 
@@ -620,12 +620,12 @@ func _apply_room_characters_snapshot(room: PopochiuRoom, snapshot: Dictionary) -
 		room.add_character(character)
 
 		if not character.face_character.is_empty():
-			var faced_character := PopochiuUtils.c.get_character(character.face_character)
+			var faced_character := PopochiuSingletons.c.get_character(character.face_character)
 			if is_instance_valid(faced_character) and faced_character.is_inside_tree():
 				character.start_facing_character(faced_character)
 
 		if not character.follow_character.is_empty():
-			var followed_character := PopochiuUtils.c.get_character(
+			var followed_character := PopochiuSingletons.c.get_character(
 				character.follow_character
 			)
 			if (
@@ -672,14 +672,13 @@ func _has_restorable_property(node: Node2D, category: String, property: String) 
 	if property in _get_ignored_properties(category):
 		return false
 
-	return property in _ROOM_CHILD_ENGINE_PROPERTIES or PopochiuResources.has_property(
+	return property in _ROOM_CHILD_ENGINE_PROPERTIES or PopochiuObjectState.has_property(
 		node, property
 	)
 
 
 func _get_ignored_properties(category: String) -> Array:
-	var ignore: Array = PopochiuResources["%s_IGNORE" % category.to_upper()]
-	return ignore
+	return PopochiuObjectState.get_ignore_properties(category)
 
 
 func _restore_node_property(node: Node2D, property: String, value: Variant) -> void:
@@ -716,7 +715,7 @@ func _restore_node_property(node: Node2D, property: String, value: Variant) -> v
 
 func _build_room_state_snapshot(room: PopochiuRoom) -> Dictionary:
 	var snapshot := {}
-	PopochiuResources.store_custom_properties(snapshot, room)
+	PopochiuObjectState.store_custom_properties(snapshot, room)
 	snapshot.visited_times = room.visited_times
 
 	return snapshot
@@ -728,7 +727,7 @@ func _restore_room_state_snapshot(room: PopochiuRoom, snapshot: Dictionary) -> v
 			continue
 		if property_name in _ROOM_SNAPSHOT_KEYS:
 			continue
-		if PopochiuResources.has_property(room, property_name):
+		if PopochiuObjectState.has_property(room, property_name):
 			room[property_name] = snapshot[property_name]
 
 	room.visited_times = int(snapshot.get("visited_times", 0))
@@ -784,20 +783,20 @@ func _apply_character_inventories(inventories: Dictionary) -> void:
 			character_names.append(character_name)
 
 	for character_name: String in character_names:
-		var character := PopochiuUtils.c.get_character(character_name)
+		var character := PopochiuSingletons.c.get_character(character_name)
 		if not is_instance_valid(character):
 			continue
 
 		var entries: Variant = inventories.get(character_name, [])
-		await PopochiuUtils.i.apply_inventory_snapshot(
+		await PopochiuSingletons.i.apply_inventory_snapshot(
 			character, entries if entries is Array else []
 		)
 
 
 func _get_all_characters() -> Dictionary:
-	var characters := PopochiuUtils.c.get_characters().duplicate()
-	if is_instance_valid(PopochiuUtils.c.player):
-		characters[PopochiuUtils.c.player.script_name] = PopochiuUtils.c.player
+	var characters := PopochiuSingletons.c.get_characters().duplicate()
+	if is_instance_valid(PopochiuSingletons.c.player):
+		characters[PopochiuSingletons.c.player.script_name] = PopochiuSingletons.c.player
 
 	return characters
 
@@ -820,7 +819,7 @@ func _apply_pending_snapshots_to_live_objects() -> void:
 			apply_character_snapshot(character)
 
 	for item_name: String in _inventory_items.keys():
-		var item := PopochiuUtils.i.get_item_instance(item_name)
+		var item := PopochiuSingletons.i.get_item_instance(item_name)
 		if is_instance_valid(item):
 			apply_inventory_item_snapshot(item)
 

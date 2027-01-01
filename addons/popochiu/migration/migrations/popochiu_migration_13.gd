@@ -85,7 +85,7 @@ func _strip_animate_from_discard_calls() -> Completion:
 ## so this migration only reports the files that need manual review.
 func _warn_about_in_inventory_assignments() -> Completion:
 	var script_paths: Array = PopochiuMigrationHelper.get_absolute_file_paths_for_file_extensions(
-		PopochiuResources.GAME_PATH,
+		PopochiuData.GAME_PATH,
 		["gd"],
 		["autoloads"]
 	)
@@ -105,7 +105,7 @@ func _warn_about_in_inventory_assignments() -> Completion:
 	for file_path: String in matching_files:
 		files_list += "\n- %s" % file_path
 
-	PopochiuUtils.print_warning(
+	PopochiuLogHelper.print_warning(
 		"Migration %d: Found deprecated in_inventory assignments that require manual review.%s\n"
 		+ "Direct assignment still works as a silent state change, while add()/remove() now run "
 		+ "the full inventory GUI lifecycle. Replace each usage intentionally based on the "

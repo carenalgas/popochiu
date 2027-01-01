@@ -7,7 +7,7 @@ extends Control
 ## 2-click context-sensitive, 9 verbs and Sierra style.
 ## 
 ## Inventory lifecycle is handled by the components holding the items (e.g. SimpleClickBar,
-## PopochiuInventoryGrid), which subscribe to PopochiuUtils.i signals directly.
+## PopochiuInventoryGrid), which subscribe to PopochiuSingletons.i signals directly.
 
 ## The alpha value ([code]modulate.a[/code]) to set to GUI components when they are not selected.
 const UNSELECTED_ALPHA = 0.5
@@ -31,33 +31,33 @@ func _ready():
 		_components_map[node.name] = node
 	
 	# Connect to singleton signals
-	PopochiuUtils.g.blocked.connect(_on_blocked)
-	PopochiuUtils.g.unblocked.connect(_on_unblocked)
-	PopochiuUtils.g.hidden.connect(on_hidden)
-	PopochiuUtils.g.shown.connect(on_shown)
-	PopochiuUtils.g.system_text_shown.connect(_on_system_text_shown)
-	PopochiuUtils.g.system_text_hidden.connect(_on_system_text_hidden)
-	PopochiuUtils.g.mouse_entered_clickable.connect(_on_mouse_entered_clickable)
-	PopochiuUtils.g.mouse_exited_clickable.connect(_on_mouse_exited_clickable)
-	PopochiuUtils.g.mouse_entered_inventory_item.connect(_on_mouse_entered_inventory_item)
-	PopochiuUtils.g.mouse_exited_inventory_item.connect(_on_mouse_exited_inventory_item)
-	PopochiuUtils.g.dialog_line_started.connect(_on_dialog_line_started)
-	PopochiuUtils.g.dialog_line_finished.connect(_on_dialog_line_finished)
-	PopochiuUtils.d.dialog_started.connect(_on_dialog_started)
-	PopochiuUtils.g.dialog_options_shown.connect(_on_dialog_options_shown)
-	PopochiuUtils.d.dialog_finished.connect(_on_dialog_finished)
-	PopochiuUtils.i.item_selected.connect(_on_inventory_item_selected)
-	PopochiuUtils.c.player_changed.connect(_on_player_changed)
-	PopochiuUtils.e.game_saved.connect(_on_game_saved)
-	PopochiuUtils.e.game_loaded.connect(_on_game_loaded)
+	PopochiuSingletons.g.blocked.connect(_on_blocked)
+	PopochiuSingletons.g.unblocked.connect(_on_unblocked)
+	PopochiuSingletons.g.hidden.connect(on_hidden)
+	PopochiuSingletons.g.shown.connect(on_shown)
+	PopochiuSingletons.g.system_text_shown.connect(_on_system_text_shown)
+	PopochiuSingletons.g.system_text_hidden.connect(_on_system_text_hidden)
+	PopochiuSingletons.g.mouse_entered_clickable.connect(_on_mouse_entered_clickable)
+	PopochiuSingletons.g.mouse_exited_clickable.connect(_on_mouse_exited_clickable)
+	PopochiuSingletons.g.mouse_entered_inventory_item.connect(_on_mouse_entered_inventory_item)
+	PopochiuSingletons.g.mouse_exited_inventory_item.connect(_on_mouse_exited_inventory_item)
+	PopochiuSingletons.g.dialog_line_started.connect(_on_dialog_line_started)
+	PopochiuSingletons.g.dialog_line_finished.connect(_on_dialog_line_finished)
+	PopochiuSingletons.d.dialog_started.connect(_on_dialog_started)
+	PopochiuSingletons.g.dialog_options_shown.connect(_on_dialog_options_shown)
+	PopochiuSingletons.d.dialog_finished.connect(_on_dialog_finished)
+	PopochiuSingletons.i.item_selected.connect(_on_inventory_item_selected)
+	PopochiuSingletons.c.player_changed.connect(_on_player_changed)
+	PopochiuSingletons.e.game_saved.connect(_on_game_saved)
+	PopochiuSingletons.e.game_loaded.connect(_on_game_loaded)
 	
-	if PopochiuUtils.e.settings.is_pixel_art_game:
+	if PopochiuSingletons.e.settings.is_pixel_art_game:
 		# Apply this filter so the font doesn't blur
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	
-	if PopochiuUtils.e.settings.scale_gui:
-		size = get_viewport_rect().size / PopochiuUtils.e.scale
-		scale = PopochiuUtils.e.scale
+	if PopochiuSingletons.e.settings.scale_gui:
+		size = get_viewport_rect().size / PopochiuSingletons.e.scale
+		scale = PopochiuSingletons.e.scale
 		
 		# Adjust nodes with a "text" property that is a String in order to try to prevent glitches
 		# when rendering its font
@@ -190,7 +190,7 @@ func _on_game_saved() -> void:
 ## Called when a game is loaded. [param loaded_game] has the loaded data. By default, this emits
 ## the [signal G.load_feedback_finished] signal.
 func _on_game_loaded(loaded_game: Dictionary) -> void:
-	PopochiuUtils.g.load_feedback_finished.emit()
+	PopochiuSingletons.g.load_feedback_finished.emit()
 
 
 ## Called by [b]cursor.gd[/b] to get the name of the cursor texture to show.
@@ -208,7 +208,7 @@ func get_component(component_name: String) -> Control:
 	if _components_map.has(component_name):
 		return _components_map[component_name]
 	else:
-		PopochiuUtils.print_warning("No GUI component with name %s" % component_name)
+		PopochiuLogHelper.print_warning("No GUI component with name %s" % component_name)
 	
 	return null
 

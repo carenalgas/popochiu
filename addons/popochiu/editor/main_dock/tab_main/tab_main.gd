@@ -15,10 +15,10 @@ var rows_paths := []
 var has_data := false
 
 var _rows := {
-	PopochiuResources.Types.ROOM: PopochiuRoomRow,
-	PopochiuResources.Types.CHARACTER: PopochiuCharacterRow,
-	PopochiuResources.Types.INVENTORY_ITEM: PopochiuInventoryItemRow,
-	PopochiuResources.Types.DIALOG: PopochiuDialogRow,
+	PopochiuProject.Types.ROOM: PopochiuRoomRow,
+	PopochiuProject.Types.CHARACTER: PopochiuCharacterRow,
+	PopochiuProject.Types.INVENTORY_ITEM: PopochiuInventoryItemRow,
+	PopochiuProject.Types.DIALOG: PopochiuDialogRow,
 }
 var _row_instances := {}
 
@@ -37,9 +37,9 @@ func _ready() -> void:
 	create_clicked.connect(_on_create_clicked)
 	
 	# Connect to helper signals
-	PopochiuSignalBus.instance.main_scene_changed.connect(_set_main_scene)
-	PopochiuSignalBus.instance.pc_changed.connect(_set_pc)
-	PopochiuSignalBus.instance.main_object_added.connect(_add_to_list)
+	PopochiuEditorServices.signal_bus.main_scene_changed.connect(_set_main_scene)
+	PopochiuEditorServices.signal_bus.pc_changed.connect(_set_pc)
+	PopochiuEditorServices.signal_bus.main_object_added.connect(_add_to_list)
 
 
 #endregion
@@ -94,26 +94,26 @@ func _remove_from_core(item: TreeItem, should_save_and_delete := true) -> void:
 
 #region Signals handlers ###########################################################################
 func _set_main_scene(path: String) -> void:
-	ProjectSettings.set_setting(PopochiuResources.MAIN_SCENE, path)
+	ProjectSettings.set_setting(PopochiuProjectSettings.MAIN_SCENE, path)
 	assert(
 		ProjectSettings.save() == OK,
 		"[Popochiu] Couldn't set %s as the Main Scene in Project Settings" % path
 	)
-	clear_group_tags(_row_instances[PopochiuResources.Types.ROOM].group, "is_main")
+	clear_group_tags(_row_instances[PopochiuProject.Types.ROOM].group, "is_main")
 
 
 func _set_pc(script_name: String) -> void:
-	if PopochiuResources.get_data_value("setup", "pc", "") == script_name:
+	if PopochiuData.get_data_value("setup", "pc", "") == script_name:
 		return
 	
 	assert(
-		PopochiuResources.set_data_value("setup", "pc", script_name) == OK,
+		PopochiuData.set_data_value("setup", "pc", script_name) == OK,
 		"[Popochiu] Couldn't set %s as the Player-controlled Character (PC)" % script_name
 	)
 	
-	clear_group_tags(_row_instances[PopochiuResources.Types.CHARACTER].group, "is_pc")
+	clear_group_tags(_row_instances[PopochiuProject.Types.CHARACTER].group, "is_pc")
 	
-	var item := get_item(_row_instances[PopochiuResources.Types.CHARACTER].group, script_name)
+	var item := get_item(_row_instances[PopochiuProject.Types.CHARACTER].group, script_name)
 	if item:
 		set_tag(item, PLAYER_ICON, true)
 		item.get_metadata(COL_TEXT).is_pc = true
@@ -149,10 +149,10 @@ func _ensure_groups() -> void:
 
 
 func _get_popochiu_object(
-	dir_name: String, type_key: PopochiuResources.Types
+	dir_name: String, type_key: PopochiuProject.Types
 ) -> Variant:
 	var dir_path := (_row_instances[type_key].get_folder_path() as String).path_join(dir_name)
-	var expected_extension := "tres" if type_key == PopochiuResources.Types.DIALOG else "tscn"
+	var expected_extension := "tres" if type_key == PopochiuProject.Types.DIALOG else "tscn"
 	
 	for file_name: String in DirAccess.get_files_at(dir_path):
 		if file_name.get_extension() != expected_extension:
@@ -160,7 +160,7 @@ func _get_popochiu_object(
 
 		var resource: Resource = load(dir_path.path_join(file_name))
 
-		if type_key == PopochiuResources.Types.DIALOG:
+		if type_key == PopochiuProject.Types.DIALOG:
 			if resource is PopochiuDialog:
 				return resource
 			continue
@@ -181,7 +181,7 @@ func _get_popochiu_object(
 		if is_instance_valid(instance):
 			instance.free()
 	
-	PopochiuUtils.print_error(
+	PopochiuLogHelper.print_error(
 		"No data file (.%s) found for [b]%s[/b]" % [expected_extension, dir_path]
 	)
 	return null

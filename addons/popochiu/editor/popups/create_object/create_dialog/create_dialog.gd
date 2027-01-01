@@ -38,7 +38,7 @@ func _create() -> Object:
 
 func _set_info_text() -> void:
 	_new_dialog_name = _name.to_snake_case()
-	_target_folder = PopochiuResources.DIALOGS_PATH.path_join(_new_dialog_name)
+	_target_folder = PopochiuData.DIALOGS_PATH.path_join(_new_dialog_name)
 	
 	info.text = (_info_text % _target_folder).replace("&n", _new_dialog_name)
 

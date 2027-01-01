@@ -48,7 +48,7 @@ static func select_node(node: Node) -> void:
 
 
 static func show_popup(popup_name: String) -> void:
-	PopochiuUtils.print_normal(popup_name)
+	PopochiuLogHelper.print_normal(popup_name)
 
 
 static func add_resource_to_popochiu(target: String, resource: Variant) -> int:
@@ -58,7 +58,7 @@ static func add_resource_to_popochiu(target: String, resource: Variant) -> int:
 	elif resource is Resource:
 		object_path = resource.resource_path
 
-	return PopochiuResources.set_data_value(target, resource.script_name, object_path)
+	return PopochiuData.set_data_value(target, resource.script_name, object_path)
 
 
 static func show_delete_confirmation(

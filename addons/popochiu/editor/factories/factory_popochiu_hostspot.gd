@@ -4,7 +4,7 @@ extends PopochiuRoomObjFactory
 
 #region Godot ######################################################################################
 func _init() -> void:
-	_type = PopochiuResources.Types.HOTSPOT
+	_type = PopochiuProject.Types.HOTSPOT
 	_type_label = "hotspot"
 	_type_method = PopochiuEditorTypesHelper.is_hotspot
 	_obj_room_group = "Hotspots"
@@ -40,7 +40,7 @@ func create(param: PopochiuHotspotFactoryParam) -> int:
 	new_obj.name = _pascal_name
 	new_obj.script_name = _pascal_name
 	new_obj.description = _snake_name.capitalize()
-	new_obj.cursor = PopochiuResources.CURSOR_TYPE.ACTIVE
+	new_obj.cursor = PopochiuProject.CURSOR_TYPE.ACTIVE
 	new_obj.interaction_polygon = param.interaction_polygon
 
 	# Save the hotspot scene (.tscn) and put it into _scene class property
